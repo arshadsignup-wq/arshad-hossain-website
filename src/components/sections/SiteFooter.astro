@@ -18,9 +18,18 @@ const columns: { heading: string; links: { label: string; href: string; built: b
     heading: "Services",
     links: [
       { label: "Meta Ads management", href: "/services/meta-ads-management/", built: true },
-      { label: "Click-to-Messenger ads", href: "/services/messenger-ads/", built: true },
       { label: "SEO & AI search", href: "/services/seo/", built: true },
       { label: "All services", href: "/services/", built: true },
+    ],
+  },
+  {
+    /* Regional hubs only. Individual emirate and city pages are reachable
+       from the hubs, which keeps this column from turning into a list of
+       twenty links nobody scans. */
+    heading: "Locations",
+    links: [
+      { label: "United Arab Emirates", href: "/uae/", built: true },
+      { label: "United States", href: "/usa/", built: true },
     ],
   },
   {

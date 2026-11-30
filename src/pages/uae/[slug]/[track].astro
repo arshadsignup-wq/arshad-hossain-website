@@ -1,0 +1,507 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import ProofBar from "../../../components/sections/ProofBar.astro";
+import ServiceForm from "../../../components/sections/ServiceForm.astro";
+import LocationTrust from "../../../components/sections/LocationTrust.astro";
+import AuditCtaBlock from "../../../components/sections/AuditCtaBlock.astro";
+import SectionHead from "../../../components/ui/SectionHead.astro";
+import Receipt from "../../../components/ui/Receipt.astro";
+import Button from "../../../components/ui/Button.astro";
+import HandNote from "../../../components/ui/HandNote.astro";
+import { facts, identity } from "../../../data/facts";
+import { tracks, uaeLocations, type Location, type TrackId } from "../../../data/locations";
+import { faqPage, breadcrumbs, service, place } from "../../../lib/schema";
+
+/**
+ * One location page per market per service track. The ten-section layout
+ * is the brief's, and eight of the ten are the components the rest of
+ * the site already uses, so a location page cannot drift into looking
+ * like a different website.
+ *
+ * WHAT IS UNIQUE PER PAGE, and why that matters more than the layout:
+ * the hero, the three symptoms, the competitor check, the straight-talk
+ * callout, the coverage answer and four of the six FAQs all come from
+ * the location record. If a future location cannot fill those honestly,
+ * it should not get a page. See the header of src/data/locations.ts.
+ *
+ * KEPT DELIBERATELY LEAN. The first draft reused FourSteps, Testimonials,
+ * WhoYoullWorkWith and PromiseSection whole, which put two location pages
+ * on the same track at 81% textual similarity while the rest of the site
+ * sits near 20%. Sixteen pages that differ only in a place name are the
+ * doorway pattern this build was scoped to avoid, so the shared sections
+ * are condensed (LocationTrust, and the four steps below) and the weight
+ * moved into `firstMoves`, which is different on every page. If you add a
+ * shared section here, re-run the similarity check in the audit notes.
+ *
+ * NO UAE FIGURES. Every number here comes from facts.ts or a case study
+ * receipt, all of which are US, Canada, Singapore, Australia or
+ * Bangladesh. The case section says so in as many words rather than
+ * letting a reader assume the proof is local.
+ */
+
+export function getStaticPaths() {
+  return uaeLocations.flatMap((loc) =>
+    (Object.keys(tracks) as TrackId[]).map((track) => ({
+      params: { slug: loc.slug, track },
+      props: { loc, track },
+    })),
+  );
+}
+
+interface Props {
+  loc: Location;
+  track: TrackId;
+}
+
+const { loc, track } = Astro.props as Props;
+const t = tracks[track];
+const other = tracks[track === "seo" ? "meta-ads" : "seo"];
+const hero = loc.hero[track];
+
+const cases = await getCollection("cases");
+const kase = cases.find((c) => c.id === t.caseSlug)!;
+
+/** Where this clinic's patients come from, in the reader's own geography. */
+const areaList = loc.areas.join(", ");
+
+/* Six FAQs, in the order a sceptical owner asks them: can you even cover
+   me, then the two local questions, then the three about the deal. Every
+   one of these renders below, which is what keeps the FAQPage honest. */
+const faqs = [
+  {
+    q: `Which parts of ${loc.name} do you cover?`,
+    a: `All of it. ${areaList}, and anywhere else in ${loc.kind === "city" ? "the city" : "the emirate"}. The work is remote, so the question that actually matters is not where I sit but how far your patients will travel, and that is what the targeting and the pages are built around.`,
+  },
+  ...loc.faqs[track],
+  ...t.baseFaqs,
+];
+
+const site = Astro.site!.href;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const otherUrl = `/uae/${loc.slug}/${other.id}/`;
+
+const schema = [
+  service({
+    name: `${t.label} for medspas and aesthetic clinics in ${loc.name}`,
+    description: hero.description,
+    url,
+    site,
+    areaServed: place(loc.name, "AE", loc.within),
+  }),
+  faqPage(faqs, url),
+  breadcrumbs(site, [
+    ["United Arab Emirates", `${site}uae/`],
+    [`${loc.name} ${t.label}`, url],
+  ]),
+];
+
+const siblings = uaeLocations.filter((l) => l.slug !== loc.slug);
+---
+
+<Base title={hero.title} description={hero.description} schema={schema}>
+  <div class="container-content pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+        <li><a href="/" class="underline underline-offset-4">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/uae/" class="underline underline-offset-4">UAE</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink">{loc.name} {t.label}</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  {/* ===================== 1. HERO ===================== */}
+  <section class="container-content pt-8 pb-section">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-7">
+        <p class="label-mono text-orange-ink m-0">{t.eyebrow} &middot; {loc.name}</p>
+        <h1 class="mt-4 mb-0" style="font-size: var(--text-h1)">
+          {hero.h1}
+        </h1>
+
+        <p class="mt-7 mb-0 text-muted" style="font-size: var(--text-lead)">
+          {hero.lede}
+        </p>
+
+        <dl class="mt-9 flex flex-wrap gap-x-10 gap-y-6 m-0">
+          <div>
+            <dt class="label-mono text-muted m-0">{facts.adSpendManaged.label}</dt>
+            <dd
+              class="mt-1.5 m-0 font-display font-extrabold tracking-[-0.04em] leading-none text-ink"
+              style="font-size: var(--text-metric-sm)"
+            >
+              {facts.adSpendManaged.value}
+            </dd>
+          </div>
+          <div>
+            <dt class="label-mono text-muted m-0">{facts.experience.label}</dt>
+            <dd
+              class="mt-1.5 m-0 font-display font-extrabold tracking-[-0.04em] leading-none text-ink"
+              style="font-size: var(--text-metric-sm)"
+            >
+              {facts.experience.value}
+            </dd>
+          </div>
+        </dl>
+
+        <p class="mt-9 mb-0 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <Button href="/free-audit/">Get a free audit</Button>
+          <Button href={t.servicePage} variant="link-arrow">
+            How {t.label.toLowerCase()} works
+          </Button>
+        </p>
+
+        <p class="mt-7 mb-0 text-muted text-[length:var(--text-small)]">
+          {identity.timezoneNote}. You hear back within one business day, from me
+          rather than from an account manager.
+        </p>
+      </div>
+
+      <div class="lg:col-span-5">
+        <ServiceForm
+          title={`Get a free ${t.label} audit`}
+          blurb={`Send me your clinic's website and what you're running now. I'll check your tracking, your campaigns and your local search in ${loc.name}, then tell you the three things I'd change first. Within one business day.`}
+          source={`uae/${loc.slug}/${track}`}
+          service={track === "seo" ? "SEO & Content" : "Meta Ads"}
+        />
+      </div>
+    </div>
+  </section>
+
+  {/* ===================== 2. PROOF BAR ===================== */}
+  <ProofBar />
+
+  {/* ===================== 3. PROBLEM AND COMPETITOR CHECK ===================== */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <SectionHead
+        eyebrow={`${loc.name} right now`}
+        title={`What clinic owners in ${loc.name} tell me first`}
+        lede={loc.marketRead}
+      />
+
+      <ul class="mt-14 grid gap-6 list-none m-0 p-0 lg:grid-cols-3">
+        {
+          loc.pains.map((p) => (
+            <li class="rounded-lg bg-white p-7">
+              <p
+                class="m-0 font-display font-extrabold tracking-[-0.03em]"
+                style="font-size: var(--text-h4)"
+              >
+                &ldquo;{p.q}&rdquo;
+              </p>
+              <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">{p.a[track]}</p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-14">
+        <div class="lg:col-span-5">
+          <h3 class="m-0" style="font-size: var(--text-h3)">
+            Check your competition yourself, in ten minutes
+          </h3>
+          <p class="mt-4 mb-0 text-muted">
+            You do not have to take my word for any of this, and you should not
+            have to buy a report to find it out. Four checks, all free, all
+            public.
+          </p>
+          <div class="mt-7 rounded-md border-l-2 border-orange-ink bg-white p-5">
+            <p class="label-mono text-muted m-0">The straight answer</p>
+            <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">
+              {loc.straightTalk}
+            </p>
+          </div>
+        </div>
+        <ol class="lg:col-span-7 list-none m-0 p-0 flex flex-col gap-px bg-line rounded-lg overflow-hidden">
+          {
+            loc.competitorChecks.map((c, i) => (
+              <li class="bg-white p-6 grid gap-3 sm:grid-cols-12 sm:gap-6">
+                <p class="label-mono text-orange-ink m-0 sm:col-span-1">
+                  {String(i + 1).padStart(2, "0")}
+                </p>
+                <p class="m-0 sm:col-span-11 text-[length:var(--text-small)]">{c}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  {/* ===================== 4. WHAT IS INCLUDED ===================== */}
+  <section class="container-content py-section">
+    <SectionHead
+      eyebrow="What you get"
+      title="The first seven days, and every month after"
+      lede="Week one is spent making sure the numbers are real. Everything after it depends on that."
+    />
+
+    <div class="mt-12 rounded-lg bg-white p-7 sm:p-9">
+      <div class="grid gap-8 sm:grid-cols-2 sm:gap-12">
+        <div>
+          <p class="label-mono text-orange-ink m-0">Days 1 to 7</p>
+          <ul class="mt-5 list-none m-0 p-0 flex flex-col gap-3">
+            {
+              t.quickWins.map((q) => (
+                <li class="flex gap-3 text-[length:var(--text-small)]">
+                  <span class="text-orange-ink shrink-0 font-semibold" aria-hidden="true">&check;</span>
+                  <span>{q}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <p class="label-mono text-orange-ink m-0">Every month after</p>
+          <ul class="mt-5 list-none m-0 p-0 flex flex-col gap-3">
+            {
+              t.ongoing.map((q) => (
+                <li class="flex gap-3 text-[length:var(--text-small)]">
+                  <span class="text-orange-ink shrink-0 font-semibold" aria-hidden="true">&check;</span>
+                  <span>{q}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+      <p class="mt-7 mb-0 pt-6 border-t border-line text-[length:var(--text-small)]">
+        <a href={t.servicePage} class="underline underline-offset-4">
+          The full scope, pricing structure and terms
+        </a>
+        <span class="text-muted"> are on the {t.label.toLowerCase()} page, and they do not change by emirate.</span>
+      </p>
+    </div>
+
+    {/* The most convincing thing on the page: a specific plan for this
+        market, not a generic scope list. Unique per location and track. */}
+    <div class="mt-10 rounded-lg bg-white p-7 sm:p-9">
+      <div class="grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <div class="lg:col-span-4">
+          <p class="label-mono text-orange-ink m-0">Where I would start</p>
+          <h3 class="mt-4 mb-0" style="font-size: var(--text-h3)">
+            The first three moves in {loc.name}
+          </h3>
+          <p class="mt-4 mb-0 text-muted text-[length:var(--text-small)]">
+            Not a generic checklist. This is what I would do in your market,
+            in this order, and the audit tells you whether I was right before
+            you pay for any of it.
+          </p>
+        </div>
+        <ol class="lg:col-span-8 list-none m-0 p-0 flex flex-col gap-5">
+          {
+            loc.firstMoves[track].map((m, i) => (
+              <li class="flex gap-5">
+                <span
+                  class="grid place-items-center shrink-0 w-9 h-9 rounded-full bg-peach font-display font-extrabold text-ink text-[length:var(--text-small)]"
+                  aria-hidden="true"
+                >
+                  {i + 1}
+                </span>
+                <p class="m-0 pt-1.5">{m}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+
+    {/* Ads vs SEO decision helper, plus the local channel note. */}
+    <div class="mt-10 rounded-lg border border-line bg-paper p-7 sm:p-9">
+      <div class="grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <div class="lg:col-span-5">
+          <h3 class="m-0" style="font-size: var(--text-h3)">Ads or SEO first?</h3>
+          <p class="mt-4 mb-0 text-muted text-[length:var(--text-small)]">
+            Most clinics need both, in that order: ads for bookings this month,
+            SEO so that next year's bookings cost less. If the budget only
+            covers one, I will tell you which, and it is not always the one I
+            would rather be paid for.
+          </p>
+          <p class="mt-6 mb-0">
+            <Button href={otherUrl} variant="link-arrow">
+              {other.label} in {loc.name}
+            </Button>
+          </p>
+        </div>
+        <dl class="lg:col-span-7 m-0 grid gap-6 sm:grid-cols-2">
+          <div>
+            <dt class="m-0 font-semibold text-[length:var(--text-small)]">Start with Meta Ads if</dt>
+            <dd class="m-0 mt-1.5 text-muted text-[length:var(--text-small)]">
+              You need consultations booked this month, you have one treatment
+              with a clear offer, and someone can answer an enquiry within the
+              hour.
+            </dd>
+          </div>
+          <div>
+            <dt class="m-0 font-semibold text-[length:var(--text-small)]">Start with SEO if</dt>
+            <dd class="m-0 mt-1.5 text-muted text-[length:var(--text-small)]">
+              You want enquiries that do not stop when you stop paying, you can
+              wait a quarter for them to compound, and some bookings already
+              come from Google.
+            </dd>
+          </div>
+          <div class="sm:col-span-2 pt-5 border-t border-line">
+            <dt class="m-0 font-semibold text-[length:var(--text-small)]">
+              How enquiries arrive in {loc.name}
+            </dt>
+            <dd class="m-0 mt-1.5 text-muted text-[length:var(--text-small)]">{loc.funnelNote}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  {/* ===================== 5. CASE STUDY ===================== */}
+  <section class="section-inverse">
+    <div class="container-content py-section">
+      <SectionHead
+        tone="dark"
+        eyebrow="The nearest documented case"
+        title={kase.data.title}
+        lede={t.caseIntro}
+      />
+
+      <div class="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-14 lg:items-start">
+        <div class="lg:col-span-5">
+          <Receipt
+            receipt={kase.data.receipts[0]}
+            context={`${kase.data.client} · ${kase.data.market}`}
+            tone="dark"
+            caseHref={`/cases/${kase.id}/`}
+            caseTitle={kase.data.client}
+            id={`loc-${loc.slug}-${track}`}
+          />
+        </div>
+        <div class="lg:col-span-7">
+          <p class="m-0 text-on-inverse-muted" style="font-size: var(--text-lead)">
+            {kase.data.lesson.headline}.
+          </p>
+
+          <div class="mt-7 rounded-md border-l-2 border-orange bg-white/10 p-5">
+            <p class="label-mono text-orange m-0">What this is not</p>
+            <p class="mt-2 mb-0 text-on-inverse-muted text-[length:var(--text-small)]">
+              It is not a {loc.name} result and I will not present it as one. No
+              UAE account is published here yet, so there is no local figure to
+              show you and I will not borrow somebody else's. Judge the method on
+              an account you can check, then judge the {loc.name} work on your
+              own numbers from the first month.
+            </p>
+          </div>
+
+          <p class="mt-7 mb-0 flex flex-wrap gap-x-8 gap-y-3">
+            <Button href={`/cases/${kase.id}/`} variant="link-arrow">
+              Read the {kase.data.client} case study
+            </Button>
+            <Button href="/cases/" variant="link-arrow">All case studies</Button>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ===================== 6. HOW IT WORKS ===================== */}
+  {/* The four steps, one line each. The full FourSteps section lives on
+      the homepage; sixteen copies of it is what made these pages read as
+      the same page. */}
+  <section class="bg-white">
+    <div class="container-content py-section">
+      <SectionHead
+        eyebrow="How the work runs"
+        title="Four steps, in this order"
+        lede="The order is the point. Measuring before spending is what separates a real improvement from a number that moved on its own."
+      />
+      <ol class="mt-12 grid gap-x-8 gap-y-10 list-none m-0 p-0 md:grid-cols-2 lg:grid-cols-4">
+        {
+          [
+            ["Audit", "Account, tracking, rankings and your nearest competitor. Three fixes named in writing."],
+            ["Measure", "Tracking verified before any budget moves, because wrong numbers poison everything after them."],
+            ["Fix and test", "Tested in stages, so we know which change did what. Nothing ships without your approval."],
+            ["Report", "One monthly report: what changed, what it did, what is next."],
+          ].map(([h, p], i) => (
+            <li>
+              <span
+                class="grid place-items-center w-11 h-11 rounded-full bg-orange text-ink font-display font-extrabold text-[length:var(--text-small)]"
+                aria-hidden="true"
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 class="mt-5 mb-0" style="font-size: var(--text-h3)">{h}</h3>
+              <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">{p}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  {/* ============ 7 AND 8. TESTIMONIAL, WHO YOU HIRE, PROMISES ============ */}
+  <LocationTrust />
+
+  {/* ===================== 9. FAQS ===================== */}
+  <section class="bg-white">
+    <div class="container-content py-section">
+      <SectionHead
+        align="center"
+        eyebrow="Before you get in touch"
+        title={`${t.label} in ${loc.name}: the questions I get asked`}
+      />
+      <div class="mt-12 max-w-3xl mx-auto border-t border-line">
+        {
+          faqs.map((f) => (
+            <details class="border-b border-line group">
+              <summary class="flex items-center justify-between gap-6 cursor-pointer list-none py-5 min-h-11 font-display font-extrabold tracking-[-0.03em] text-[length:var(--text-h4)]">
+                {f.q}
+                <span
+                  aria-hidden="true"
+                  class="shrink-0 grid place-items-center w-8 h-8 rounded-full bg-orange text-ink transition-transform duration-200 group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <p class="mt-0 mb-6 max-w-[68ch] text-muted">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+
+      {/* Sibling markets. Keeps every location page two clicks from every
+          other one, and gives the hub a second route in. */}
+      <div class="mt-16 pt-10 border-t border-line">
+        <div class="flex flex-wrap items-baseline justify-between gap-4">
+          <h3 class="m-0" style="font-size: var(--text-h4)">
+            {t.label} for clinics elsewhere in the UAE
+          </h3>
+          <a href="/uae/" class="underline underline-offset-4 text-[length:var(--text-small)]">
+            All UAE locations
+          </a>
+        </div>
+        <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-3 list-none m-0 p-0 text-[length:var(--text-small)]">
+          {
+            siblings.map((s) => (
+              <li>
+                <a href={`/uae/${s.slug}/${track}/`} class="underline underline-offset-4">
+                  {s.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <HandNote direction="down-right" class="mt-8 hidden lg:flex">
+          Not sure which of these is really your market? Ask me.
+        </HandNote>
+      </div>
+    </div>
+  </section>
+
+  {/* ===================== 10. FINAL CTA ===================== */}
+  <AuditCtaBlock source={`uae/${loc.slug}/${track}/audit-block`} />
+</Base>
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

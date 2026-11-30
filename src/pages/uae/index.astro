@@ -1,0 +1,305 @@
+---
+import Base from "../../layouts/Base.astro";
+import ProofBar from "../../components/sections/ProofBar.astro";
+import ServiceForm from "../../components/sections/ServiceForm.astro";
+import AuditCtaBlock from "../../components/sections/AuditCtaBlock.astro";
+import SectionHead from "../../components/ui/SectionHead.astro";
+import Button from "../../components/ui/Button.astro";
+import HandNote from "../../components/ui/HandNote.astro";
+import { facts, identity } from "../../data/facts";
+import { tracks, uaeLocations } from "../../data/locations";
+import { faqPage, breadcrumbs, service, place } from "../../lib/schema";
+
+/**
+ * The UAE hub. Routes a visitor to their emirate and their service track,
+ * and does the one job a location hub usually fails at: saying what is
+ * not proven yet.
+ *
+ * `facts.countries.caveat` already names the UAE among the countries
+ * reached, which is the only UAE claim on this site that has a source
+ * behind it. No UAE case study, testimonial or cost figure exists, so
+ * none appears here. Said plainly in "What I can and cannot show you"
+ * below, because a clinic owner in Dubai will ask within a minute and
+ * the answer is better coming from the page.
+ */
+
+const regulators = [
+  {
+    body: "Dubai Health Authority",
+    short: "DHA",
+    covers: "Clinics licensed in Dubai",
+  },
+  {
+    body: "Department of Health Abu Dhabi",
+    short: "DoH",
+    covers: "Clinics licensed in Abu Dhabi and Al Ain",
+  },
+  {
+    body: "Ministry of Health and Prevention",
+    short: "MOHAP",
+    covers: "Clinics licensed in Sharjah, Ajman, Ras Al Khaimah, Fujairah and Umm Al Quwain",
+  },
+];
+
+const faqs = [
+  {
+    q: "Do you have UAE clients?",
+    a: "Yes, the UAE is among the countries I have worked in. What I do not have is a published UAE case study, because no UAE client has cleared one with screenshots yet. Rather than describe results I cannot show you, the case studies on this site are from the US, Canada, Singapore, Australia and Bangladesh, and you can check every figure on them.",
+  },
+  {
+    q: "Are you based in the UAE?",
+    a: "No, and I am not going to pretend otherwise by putting an address on a page. The work is remote, I work across US, European and Asian time zones, and you get a reply within one business day from me rather than from an account manager. If you need someone who can walk into your clinic, hire locally.",
+  },
+  {
+    q: "Can you handle advertising approvals?",
+    a: "I build campaigns inside the wording your licence and your regulator have already approved, so send me what was cleared before I write an ad. Your licensing consultant signs off the medical claim; my job is to make sure the campaign never needs one it cannot make. Meta applies its own rules on before and after imagery and health claims on top of that.",
+  },
+  {
+    q: "Do you work in Arabic?",
+    a: "Arabic creative and Arabic pages are part of the work where your market needs them, written by a native speaker rather than machine translated, with hreflang set so Google serves the right version. I do not speak Arabic myself and I will not claim to.",
+  },
+  {
+    q: "Why is there no page for my district?",
+    a: "Because a page for every district in the country would be fifty versions of the same page, and a page that exists only to repeat a place name is the kind Google treats as a doorway. Your districts are named on your emirate's page. If there is real demand behind one, it earns its own page with its own content.",
+  },
+];
+
+const site = Astro.site!.href;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+const schema = [
+  service({
+    name: "Meta Ads and SEO for medspas and aesthetic clinics in the UAE",
+    description:
+      "Meta Ads management and SEO for medspas and aesthetic clinics across all seven emirates, run by one independent specialist.",
+    url,
+    site,
+    areaServed: place("United Arab Emirates", "AE"),
+  }),
+  faqPage(faqs, url),
+  breadcrumbs(site, [["United Arab Emirates", url]]),
+];
+---
+
+<Base
+  title="Meta Ads and SEO for UAE Medspas"
+  description="Meta Ads and SEO for medspas and aesthetic clinics across all seven emirates. One specialist, month to month, every figure traced to a screenshot."
+  schema={schema}
+>
+  <div class="container-content pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+        <li><a href="/" class="underline underline-offset-4">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink">United Arab Emirates</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  {/* ---------------- hero ---------------- */}
+  <section class="container-content pt-8 pb-section">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-7">
+        <p class="label-mono text-orange-ink m-0">United Arab Emirates</p>
+        <h1 class="mt-4 mb-0" style="font-size: var(--text-h1)">
+          Meta Ads and SEO for <span class="blob">UAE clinics</span>
+        </h1>
+        <p class="mt-7 mb-0 text-muted" style="font-size: var(--text-lead)">
+          {identity.onelinePosition} In the UAE that means two very different
+          jobs depending on where you are: a crowded, expensive auction in Dubai
+          and Abu Dhabi, and a thin one in the Northern Emirates where a
+          finished Google Business Profile does more than a budget.
+        </p>
+        <p class="mt-7 mb-0 text-muted">
+          Pick your emirate below. Each page says what I would do there, what
+          the local competition is already doing, and where I would tell you not
+          to spend.
+        </p>
+        <p class="mt-9 mb-0 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <Button href="/free-audit/">Get a free audit</Button>
+          <Button href="#locations" variant="link-arrow">Jump to the emirates</Button>
+        </p>
+      </div>
+      <div class="lg:col-span-5">
+        <ServiceForm
+          title="Ask about your clinic"
+          blurb="Tell me which emirate you are in and what you are running now. I'll tell you honestly whether ads or local search is the better first spend for your market, and what I would change first. Within one business day."
+          source="uae/hub"
+        />
+      </div>
+    </div>
+  </section>
+
+  <ProofBar />
+
+  {/* ---------------- locations ---------------- */}
+  <section id="locations" class="bg-peach scroll-mt-28">
+    <div class="container-content py-section">
+      <SectionHead
+        eyebrow="Seven emirates"
+        title="Find your market"
+        lede="Every emirate gets its own page per service, because the right move in Dubai is not the right move in Umm Al Quwain. Your districts are named on your emirate's page."
+      />
+
+      <ul class="mt-14 grid gap-6 list-none m-0 p-0 md:grid-cols-2 lg:grid-cols-3">
+        {
+          uaeLocations.map((loc) => (
+            <li class="flex flex-col rounded-lg bg-white p-7">
+              <h3 class="m-0" style="font-size: var(--text-h3)">
+                {loc.name}
+              </h3>
+              {loc.within && (
+                <p class="label-mono text-muted m-0 mt-2">In {loc.within}</p>
+              )}
+              <p class="mt-4 mb-0 text-muted text-[length:var(--text-small)] grow">
+                {loc.straightTalk}
+              </p>
+              <p class="mt-6 mb-0 flex flex-wrap gap-x-6 gap-y-2 text-[length:var(--text-small)]">
+                <a
+                  href={`/uae/${loc.slug}/meta-ads/`}
+                  class="font-semibold text-ink underline decoration-2 decoration-orange underline-offset-4"
+                >
+                  {tracks["meta-ads"].label}
+                </a>
+                <a
+                  href={`/uae/${loc.slug}/seo/`}
+                  class="font-semibold text-ink underline decoration-2 decoration-orange underline-offset-4"
+                >
+                  {tracks.seo.label}
+                </a>
+              </p>
+              <p class="mt-4 mb-0 text-muted text-[length:var(--text-small)]">
+                {loc.areas.slice(0, 4).join(", ")} and more
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {/* ---------------- honesty ---------------- */}
+  <section class="container-content py-section">
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-5">
+        <SectionHead
+          eyebrow="Read this first"
+          title="What I can and cannot show you"
+          lede="This is the part most location pages leave out, and it is the part a clinic owner should ask about within the first minute."
+        />
+        <HandNote direction="down-right" class="mt-8 hidden lg:flex">
+          Ask me for the screenshots. That is the point of them.
+        </HandNote>
+      </div>
+      <div class="lg:col-span-7">
+        <dl class="grid gap-px bg-line rounded-lg overflow-hidden m-0">
+          <div class="bg-white p-7">
+            <dt class="m-0 font-semibold">What is documented</dt>
+            <dd class="m-0 mt-2 text-muted text-[length:var(--text-small)]">
+              {facts.adSpendManaged.value} in ad spend across {facts.clients.value}{" "}
+              clients and {facts.countries.value} countries, with the UAE among
+              them. Every case study on this site carries the screenshot its
+              number came from, alongside two published cost benchmarks.
+            </dd>
+          </div>
+          <div class="bg-white p-7">
+            <dt class="m-0 font-semibold">What is not documented</dt>
+            <dd class="m-0 mt-2 text-muted text-[length:var(--text-small)]">
+              A UAE case study. No UAE client has cleared one with screenshots
+              yet, so there is no local cost per lead, no local ranking claim
+              and no UAE testimonial anywhere on this site. The published cost
+              data is from the US and Canada, and from Bangladesh for
+              conversational campaigns.
+            </dd>
+          </div>
+          <div class="bg-white p-7">
+            <dt class="m-0 font-semibold">What that should mean to you</dt>
+            <dd class="m-0 mt-2 text-muted text-[length:var(--text-small)]">
+              Judge the method on accounts you can check, then judge the work on
+              your own numbers from the first month. If a competing proposal
+              shows you UAE figures, ask which account they came from and ask to
+              see the screenshot. That question is the whole reason this site is
+              built the way it is.
+            </dd>
+          </div>
+        </dl>
+        <p class="mt-7 mb-0 flex flex-wrap gap-x-8 gap-y-3">
+          <Button href="/cases/" variant="link-arrow">All case studies</Button>
+          <Button href="/benchmarks/" variant="link-arrow">The published cost data</Button>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* ---------------- approvals ---------------- */}
+  <section class="bg-white">
+    <div class="container-content py-section">
+      <SectionHead
+        eyebrow="Before any ad runs"
+        title="Your approved wording comes first"
+        lede="Health advertising in the UAE is permit based, and which body you answer to depends on where you are licensed. I build campaigns inside the wording that has already been cleared, rather than writing an ad and hoping."
+      />
+      <div class="mt-12 overflow-x-auto">
+        <table class="w-full border-collapse text-left">
+          <caption class="sr-only">Which body regulates clinic advertising in each emirate</caption>
+          <thead>
+            <tr class="border-b border-line">
+              <th scope="col" class="label-mono text-muted font-medium py-4 pr-6">Regulator</th>
+              <th scope="col" class="label-mono text-muted font-medium py-4">Covers</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              regulators.map((r) => (
+                <tr class="border-b border-line">
+                  <th scope="row" class="align-top py-4 pr-6 font-semibold whitespace-nowrap">
+                    {r.body} <span class="text-muted font-normal">({r.short})</span>
+                  </th>
+                  <td class="py-4 align-top text-muted">{r.covers}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-8 mb-0 max-w-[68ch] text-muted text-[length:var(--text-small)]">
+        I am not your compliance adviser and this is not legal advice. Your
+        licensing consultant signs off what you may claim; I make sure the
+        campaign does not depend on a claim you cannot make. Meta's own policies
+        on before and after imagery and personal health attributes apply on top,
+        and they are the most common reason an aesthetic account gets rejected.
+      </p>
+    </div>
+  </section>
+
+  {/* ---------------- faq ---------------- */}
+  <section class="container-content py-section">
+    <SectionHead align="center" eyebrow="Before you get in touch" title="Questions UAE clinics ask" />
+    <div class="mt-12 max-w-3xl mx-auto border-t border-line">
+      {
+        faqs.map((f) => (
+          <details class="border-b border-line group">
+            <summary class="flex items-center justify-between gap-6 cursor-pointer list-none py-5 min-h-11 font-display font-extrabold tracking-[-0.03em] text-[length:var(--text-h4)]">
+              {f.q}
+              <span
+                aria-hidden="true"
+                class="shrink-0 grid place-items-center w-8 h-8 rounded-full bg-orange text-ink transition-transform duration-200 group-open:rotate-45"
+              >
+                +
+              </span>
+            </summary>
+            <p class="mt-0 mb-6 max-w-[68ch] text-muted">{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <AuditCtaBlock source={"uae/hub/audit-block"} />
+</Base>
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

@@ -7,17 +7,22 @@ import { facts, identity } from "../../data/facts";
 /**
  * Services hub (brief 10.3).
  *
- * The three main services get equal weight on purpose: Arshad sells Meta
+ * The two main services get equal weight on purpose: Arshad sells Meta
  * Ads and SEO equally and asked that the content not lean toward either
  * (30 Nov 2026). "Also available" is kept separate and explicitly says
  * there are no case studies behind it, which is how the old site had it.
+ *
+ * Click-to-Messenger had its own page until 30 Nov 2026, when Arshad said
+ * it belongs inside Meta Ads management rather than beside it. The page is
+ * 301'd to /services/meta-ads-management/, which now carries the proof and
+ * the market caveat in its own section. Do not split it out again.
  */
 
 const main = [
   {
     title: "Meta Ads management",
     href: "/services/meta-ads-management/",
-    body: "Facebook and Instagram lead generation and e-commerce campaigns. Targeting, creative testing, Conversions API, and daily optimisation.",
+    body: "Facebook and Instagram lead generation and e-commerce campaigns, including click-to-Messenger where buying happens in a chat. Targeting, creative testing, Conversions API, and daily optimisation.",
     proof: "$86 → $3.91",
     proofLabel: "Best documented cost per lead, The Scalp Shop",
     proofHref: "/cases/scalp-shop/",
@@ -29,14 +34,6 @@ const main = [
     proof: "Page 1 in 3 months",
     proofLabel: "From zero organic traffic, Alami Clinic",
     proofHref: "/cases/alami-clinic/",
-  },
-  {
-    title: "Click-to-Messenger ads",
-    href: "/services/messenger-ads/",
-    body: "Conversational campaigns that open a chat instead of a checkout. My highest-volume channel, and the one with the clearest limits on where it travels.",
-    proof: "12,813 for $576.51",
-    proofLabel: "Conversations at about four cents, Bangladesh",
-    proofHref: "/cases/wardrobe-by-syra/",
   },
 ];
 
@@ -71,8 +68,8 @@ const notIncluded = [
 ---
 
 <Base
-  title="Meta Ads, SEO and Messenger campaign services"
-  description="Meta Ads management, SEO and AI search, and click-to-Messenger campaigns. Run by one person, month to month, with every figure traced to a screenshot."
+  title="Meta Ads and SEO services"
+  description="Meta Ads management, including click-to-Messenger campaigns, and SEO and AI search. Run by one person, month to month, with every figure traced to a screenshot."
 >
   <div class="container-content pt-10">
     <nav aria-label="Breadcrumb">
@@ -86,7 +83,7 @@ const notIncluded = [
 
   <section class="container-content pt-8 pb-section">
     <h1 class="m-0 max-w-[24ch]" style="font-size: var(--text-h1)">
-      Three services, and the one person who runs them
+      Two services, and the one person who runs them
     </h1>
     <p class="mt-7 mb-0 max-w-[64ch] text-muted" style="font-size: var(--text-lead)">
       {identity.role}. Since {facts.since.value} I've managed more than
@@ -96,7 +93,7 @@ const notIncluded = [
     </p>
 
     {/* ---------- the three ---------- */}
-    <ul class="mt-14 grid gap-6 list-none m-0 p-0 lg:grid-cols-3">
+    <ul class="mt-14 grid gap-6 list-none m-0 p-0 md:grid-cols-2">
       {
         main.map((s) => (
           <li class="flex flex-col h-full rounded-lg bg-white p-8">

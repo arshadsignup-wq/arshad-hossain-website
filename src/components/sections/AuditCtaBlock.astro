@@ -16,6 +16,18 @@ import { forms } from "../../data/facts";
  * myself"). Do not imply an instant automated report until one exists.
  */
 
+interface Props {
+  /**
+   * Which page produced the lead. Defaults to the homepage block, which
+   * is where this section started. The location pages pass their own, so
+   * Arshad can tell a Dubai enquiry from a Sharjah one in his inbox
+   * rather than seeing sixteen leads all labelled "home".
+   */
+  source?: string;
+}
+
+const { source = "home/audit-block" } = Astro.props;
+
 const steps = [
   "You send your clinic's web address",
   "I check tracking, campaigns and your nearest competitor",
@@ -68,10 +80,10 @@ const scores = [
             method="POST"
             class="mt-9 flex flex-col sm:flex-row gap-3 sm:gap-0 sm:items-center sm:bg-white sm:rounded-pill sm:p-1.5 sm:max-w-xl"
           >
-            <input type="hidden" name="_subject" value="Audit request - homepage orange block" />
+            <input type="hidden" name="_subject" value={`Audit request - ${source}`} />
             <input type="hidden" name="_next" value="https://www.arshadhossain.com/free-audit/thanks/" />
             <input type="hidden" name="form_type" value="audit" />
-            <input type="hidden" name="source_page" value="home/audit-block" />
+            <input type="hidden" name="source_page" value={source} />
             <div class="hidden" aria-hidden="true">
               <label>Leave this empty<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
             </div>

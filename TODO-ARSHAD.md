@@ -41,6 +41,29 @@ August 2026, Roofing is 2026 and still running.
 
 ---
 
+## 3a. The UAE proof gap (new, 30 Nov 2026)
+
+The site now has sixteen UAE location pages and a UAE hub. **Not one UAE
+figure is published on any of them**, because nothing is documented: no
+UAE case study, no UAE testimonial, no UAE cost per lead. Every location
+page therefore has to say plainly that its proof comes from somewhere
+else, and the hub carries a "what I can and cannot show you" block.
+
+One cleared UAE account with Ads Manager or Search Console screenshots
+would improve all seventeen pages in a single commit. If you have a UAE
+client who would agree, this is now the highest-value thing you can send
+me, ahead of everything else on this list.
+
+**Two figures from your brief are not on the site, and I need the source
+before they can be:**
+
+| Claim | Why it is not published |
+| --- | --- |
+| The Scalp Shop: consultations rose from 41 to 126 in 7 weeks | Nowhere in this repo, and the published receipt says 27 website leads across 35 campaigns over 2024-2025. Send the Ads Manager screenshot and the date range and it goes in as a second receipt. |
+| BrightLocal 2026: 97% read reviews, 45% use AI assistants | Third-party figures I cannot verify. Send the report link and they can be cited properly, with the study named. |
+
+---
+
 ## 3. The medspa proof gap
 
 The homepage claims **#1 rankings for clinic clients within three months**

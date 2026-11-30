@@ -47,6 +47,17 @@ export function service(opts: {
   description: string;
   url: string;
   site: string;
+  /**
+   * Where the service is offered, for the location pages. A string or a
+   * Place node.
+   *
+   * Deliberately NOT a LocalBusiness or ProfessionalService node. Those
+   * assert a place of business, and Arshad has no premises in the UAE or
+   * the US. `Service` with `areaServed` says the true thing: the work is
+   * sold into that market, from outside it. Do not "upgrade" this to
+   * ProfessionalService for rich results.
+   */
+  areaServed?: string | Record<string, unknown>;
 }) {
   return {
     "@type": "Service",
@@ -55,7 +66,17 @@ export function service(opts: {
     description: opts.description,
     url: opts.url,
     provider: { "@id": `${opts.site}#arshad` },
-    areaServed: "Worldwide",
+    areaServed: opts.areaServed ?? "Worldwide",
+  };
+}
+
+/** An administrative area, for a location page's `areaServed`. */
+export function place(name: string, country: string, within?: string) {
+  return {
+    "@type": "AdministrativeArea",
+    name,
+    ...(within ? { containedInPlace: { "@type": "AdministrativeArea", name: within } } : {}),
+    address: { "@type": "PostalAddress", addressCountry: country },
   };
 }
 

@@ -1,0 +1,123 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import portrait from "../../assets/arshad-hossain.jpg";
+import Button from "../ui/Button.astro";
+import { identity } from "../../data/facts";
+
+/**
+ * Sections 7 and 8 of the location blueprint, deliberately compact.
+ *
+ * The full `WhoYoullWorkWith` + `PromiseSection` + `Testimonials` trio
+ * runs to about a thousand words, which is fine once on the homepage and
+ * wrong sixteen times across the location pages: it pushed sibling pages
+ * to 81% textual similarity when the rest of this site sits at 20%. That
+ * is the doorway-page smell the whole no-district-pages decision exists
+ * to avoid, so these three sections are condensed into one here and the
+ * long versions stay where they belong.
+ *
+ * Still does all three jobs: a real face, what is and is not promised,
+ * and a client in their own words.
+ */
+
+const testimonials = await getCollection("testimonials");
+/* The clinic quote, because this page is read by a clinic owner. */
+const quote = testimonials.find((t) => t.id === "scalp-shop")!;
+
+const promises = [
+  "A fixed monthly fee, agreed before I start. Never a percentage of your ad spend.",
+  "The person who audits your account is the person who runs it. No juniors, no handover.",
+  "You own the ad account, the Pixel, the site and the data. All in your name.",
+  "A monthly report in plain language, including the months that went sideways.",
+];
+
+const never = [
+  "A particular position on Google. Google decides that, not me.",
+  "A guaranteed number of bookings. Too much of that is your pricing and your front desk.",
+  "Numbers you cannot check yourself in your own Ads Manager and Search Console.",
+];
+---
+
+<section class="container-content py-section">
+  <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+    {/* ---- who ---- */}
+    <div class="lg:col-span-5">
+      <div class="flex items-center gap-5">
+        <Image
+          src={portrait}
+          alt="Arshad Hossain, independent Meta Ads and SEO specialist."
+          width={160}
+          height={160}
+          widths={[160, 320]}
+          sizes="5rem"
+          class="w-20 h-20 rounded-full object-cover [object-position:50%_22%] bg-peach shrink-0"
+          loading="lazy"
+        />
+        <div>
+          <p class="m-0 font-display font-extrabold tracking-[-0.03em] text-[length:var(--text-h4)]">
+            {identity.name}
+          </p>
+          <p class="m-0 mt-1 text-muted text-[length:var(--text-small)]">{identity.role}</p>
+        </div>
+      </div>
+
+      <p class="mt-7 mb-0 text-muted">
+        You are hiring one person, not an agency. I read the account, I make the
+        changes, and I write the report.
+      </p>
+
+      <blockquote class="mt-8 mb-0 rounded-lg bg-white p-7">
+        <p class="m-0 font-display font-extrabold tracking-[-0.025em] leading-snug text-[length:var(--text-h4)]">
+          &ldquo;{quote.data.quote}&rdquo;
+        </p>
+        <footer class="mt-5 pt-5 border-t border-line text-[length:var(--text-small)]">
+          <strong class="font-semibold">{quote.data.fullName ?? quote.data.name}</strong>
+          <span class="block text-muted">
+            {quote.data.role}, {quote.data.company}
+            {quote.data.location && <> &middot; {quote.data.location}</>}
+          </span>
+        </footer>
+      </blockquote>
+
+      <p class="mt-7 mb-0 flex flex-wrap gap-x-8 gap-y-3">
+        <Button href="/about/" variant="link-arrow">More about how I work</Button>
+        <Button href="/cases/" variant="link-arrow">All case studies</Button>
+      </p>
+    </div>
+
+    {/* ---- promises ---- */}
+    <div class="lg:col-span-7 grid gap-6 sm:grid-cols-2 sm:gap-8 content-start">
+      <div>
+        <h2 class="m-0 flex items-center gap-3" style="font-size: var(--text-h4)">
+          <span
+            class="grid place-items-center shrink-0 w-7 h-7 rounded-full bg-orange text-ink text-[length:var(--text-small)]"
+            aria-hidden="true">&check;</span>
+          This I promise
+        </h2>
+        <ul class="mt-5 list-none m-0 p-0 flex flex-col gap-4">
+          {
+            promises.map((x) => (
+              <li class="text-muted text-[length:var(--text-small)]">{x}</li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2 class="m-0 flex items-center gap-3" style="font-size: var(--text-h4)">
+          <span
+            class="grid place-items-center shrink-0 w-7 h-7 rounded-full border border-line text-muted text-[length:var(--text-small)]"
+            aria-hidden="true">&times;</span>
+          This I never will
+        </h2>
+        <ul class="mt-5 list-none m-0 p-0 flex flex-col gap-4">
+          {
+            never.map((x) => (
+              <li class="text-muted text-[length:var(--text-small)]">{x}</li>
+            ))
+          }
+        </ul>
+
+      </div>
+    </div>
+  </div>
+</section>

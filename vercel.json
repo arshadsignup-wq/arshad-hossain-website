@@ -144,6 +144,11 @@
       "permanent": true
     },
     {
+      "source": "/services/messenger-ads/",
+      "destination": "/services/meta-ads-management/",
+      "permanent": true
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/sitemap-index.xml",
       "permanent": true

@@ -55,12 +55,30 @@ TEXT = {u: html.unescape(re.sub(r"<[^>]+>", " ", t)) for u, t in P.items()}
 
 
 # ---------------------------------------------------------------- 1. URLs
+def redirect_sources() -> set[str]:
+    """Literal redirect sources in vercel.json.
+
+    An old URL may be retired rather than rebuilt, as long as the same
+    commit sends it somewhere with a 301 (CLAUDE.md, deployment rules).
+    Patterns with a capture group are ignored: only an exact source can
+    be proved to cover a specific old URL.
+    """
+    vercel = ROOT / "vercel.json"
+    if not vercel.exists():
+        return set()
+    cfg = json.loads(vercel.read_text(encoding="utf-8"))
+    return {r["source"] for r in cfg["redirects"] if "(" not in r["source"]}
+
+
 def check_old_urls() -> None:
     required = set()
     for line in (ROOT / "_migration" / "urls.txt").read_text().split():
         required.add("/" if line == "/" else "/" + line.lstrip("/"))
+    redirected = redirect_sources()
     for u in sorted(required - set(P)):
-        fail(f"old URL missing from build: {u}")
+        if u in redirected:
+            continue
+        fail(f"old URL missing from build, with no redirect: {u}")
 
 
 # ------------------------------------------------- 2. internal links resolve
@@ -246,6 +264,52 @@ def check_assets() -> None:
             fail(f"redirect {r['source']} points at missing page {dest}")
 
 
+# -------------------------------------------------- 9b. near-duplicate pages
+def check_duplicate_bodies() -> None:
+    """
+    No two indexable pages may be near-copies of each other.
+
+    This exists because of the location pages. The first draft of
+    /uae/<emirate>/<track>/ reused four whole shared sections, which put
+    two same-track pages at 81% textual similarity while the rest of the
+    site sat near 20%. Sixteen pages differing only in a place name is
+    the doorway-page pattern, and the brief that asked for 45 districts
+    would have produced a hundred of them.
+
+    The build cannot see this. A page that is 95% identical to another
+    builds perfectly and ranks for nothing, so it is checked here.
+
+    Measured as 8-gram containment against the smaller page, which
+    ignores length differences and catches a page padded with one unique
+    paragraph. Current worst pair is about 68% (two Northern Emirates SEO
+    pages, which share a service description because the service is the
+    same). The rest of the site peaks at 33%.
+    """
+    import itertools
+
+    def shingles(text: str, n: int = 8) -> set[str]:
+        w = text.split()
+        return {" ".join(w[i : i + n]) for i in range(len(w) - n + 1)}
+
+    bodies = {}
+    for url, body in P.items():
+        if url == "/404" or url in INTERNAL:
+            continue
+        if 'name="robots"' in body and "noindex" in body:
+            continue
+        stripped = re.sub(r"<script.*?</script>|<style.*?</style>", " ", body, flags=re.S)
+        sh = shingles(re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", stripped))))
+        if sh:
+            bodies[url] = sh
+
+    for (ua, a), (ub, b) in itertools.combinations(bodies.items(), 2):
+        overlap = len(a & b) / min(len(a), len(b))
+        if overlap >= 0.80:
+            fail(f"{ua} and {ub} are {overlap:.0%} the same page. Give one a reason to exist or delete it")
+        elif overlap >= 0.72:
+            warn(f"{ua} and {ub} are {overlap:.0%} the same page, which is close to the limit")
+
+
 # ---------------------------------------------------------- 9. GA4 placement
 def check_analytics() -> None:
     for url, body in P.items():
@@ -268,6 +332,7 @@ for check in (
     check_forms,
     check_assets,
     check_analytics,
+    check_duplicate_bodies,
 ):
     check()
 

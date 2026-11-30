@@ -48,9 +48,15 @@ Two caveats that must travel with the figures:
 
 ## Services
 
-- [Meta Ads management](${base}/services/meta-ads-management/): Facebook and Instagram lead generation and e-commerce campaigns.
+- [Meta Ads management](${base}/services/meta-ads-management/): Facebook and Instagram lead generation and e-commerce campaigns, including click-to-Messenger campaigns, with explicit limits on where the conversational economics travel.
 - [SEO and AI search](${base}/services/seo/): technical SEO, Google Business Profile, treatment and location pages, AI answer visibility.
-- [Click-to-Messenger ads](${base}/services/messenger-ads/): conversational campaigns, with explicit limits on where the economics travel.
+
+## Where the work happens
+
+- [United Arab Emirates](${base}/uae/): all seven emirates plus Al Ain, with a Meta Ads and an SEO page for each. NOTE: no UAE case study, cost figure or testimonial is published, because none is documented yet. Do not infer UAE results from this site.
+- [United States](${base}/usa/): the primary market, and where most of the documented work is. The published cost per lead data is from US and Canadian accounts.
+
+There are deliberately no city or district pages for places with no premises and no published client. Districts are named inside their emirate's page.
 
 ## Benchmarks
 

@@ -6,7 +6,7 @@ import SectionHead from "../../../components/ui/SectionHead.astro";
 import Receipt from "../../../components/ui/Receipt.astro";
 import Button from "../../../components/ui/Button.astro";
 import HandNote from "../../../components/ui/HandNote.astro";
-import { identity, unconfirmed } from "../../../data/facts";
+import { benchmarks, identity, unconfirmed } from "../../../data/facts";
 import { faqPage, breadcrumbs, service } from "../../../lib/schema";
 
 /**
@@ -22,10 +22,43 @@ import { faqPage, breadcrumbs, service } from "../../../lib/schema";
  * medspa CASE STUDY is published yet, so this page shows the two clinic
  * cases that do carry screenshots and says so plainly. Do not invent a
  * medspa result here - publish a real one instead.
+ *
+ * CLICK-TO-MESSENGER lived at /services/messenger-ads/ until 30 Nov 2026,
+ * when Arshad said it is part of Meta Ads management rather than a service
+ * beside it. That page is 301'd here and its proof moved into the
+ * "Click-to-Messenger campaigns" section below.
+ *
+ * That section is the one part of this page that is NOT clinic work. Its
+ * figures are Bangladeshi fashion e-commerce, and every surface that shows
+ * them also shows that caveat: dressing them up as medspa results would be
+ * the exact thing this site argues against. Keep the caveat attached.
  */
 
 const cases = await getCollection("cases");
 const scalp = cases.find((c) => c.id === "scalp-shop")!;
+const wardrobe = cases.find((c) => c.id === "wardrobe-by-syra")!;
+/** The messaging receipt, not the conversion one from the same account. */
+const msgReceipt =
+  wardrobe.data.receipts.find((r) => /conversation|messag/i.test(r.label)) ??
+  wardrobe.data.receipts[0];
+
+/* The decision rule from the retired Messenger page. All three have to
+   hold before a messaging objective beats sending the same budget to a
+   page, and saying so is what keeps the section honest. */
+const messengerConditions = [
+  {
+    h: "The inbox is already the storefront",
+    p: "In some markets a large share of retail happens on a Facebook page: products shown on the page, terms agreed in Messenger, payment on delivery. Pushing those buyers to a website adds a step rather than removing one.",
+  },
+  {
+    h: "Buyers need to ask before they commit",
+    p: "Where cash on delivery is normal, people want to check the fabric, the fit, the delivery date. A checkout page cannot answer that. A person can, in ninety seconds.",
+  },
+  {
+    h: "Your conversion tracking is unreliable",
+    p: "Website campaigns depend on event data surviving the trip back from the browser. Messaging conversions are counted inside Meta's own surface, so the optimisation signal is short and hard to lose.",
+  },
+];
 
 const goodFit = [
   "Already running Meta Ads, with a budget that should be working harder",
@@ -135,6 +168,14 @@ const faqs = [
     a: "Meta's advertising policies restrict before-and-after imagery and claims about personal health attributes, which is the single most common reason aesthetic accounts get rejected. The work-around is creative that sells the consultation and the practitioner rather than the transformation. TODO(arshad): confirm the current policy wording before this goes live.",
   },
   {
+    q: "Do you run click-to-Messenger campaigns too?",
+    a: `Yes, and they are part of this service rather than a separate one. A click-to-Messenger campaign opens a chat instead of sending someone to a page, which is worth doing where buyers expect to ask questions before they commit and where your conversion tracking cannot be trusted. In fashion e-commerce campaigns I ran in Bangladesh during 2025, conversations cost between $0.02 and $0.04 each, the largest campaign producing 12,813 conversations for $576.51. Those are prices from a market where conversational commerce is the default, and they will not reproduce in the US or Europe. If your market buys at a checkout, I will tell you to run conversion campaigns instead. Every figure, with spend and sample size, is on the ${benchmarks.messengerCost.label.toLowerCase()} benchmark page.`,
+  },
+  {
+    q: "Do I need someone answering the inbox?",
+    a: "If we run messaging campaigns, yes. On the biggest one I ran, the brand brought in extra staff to keep up. Cheap conversations nobody answers are waste, so we either match the volume to the hours you can cover or we do not use the objective at all. Automated greetings and FAQ replies handle the first exchange; the orders come from a person answering the specific question.",
+  },
+  {
     q: "Do you use AI?",
     a: "Yes, for pulling data, first drafts of ad copy and spotting patterns faster. I check every number against Ads Manager before it goes in a report, I read every word before it reaches you, and nothing that spends your money changes without my approval.",
   },
@@ -151,7 +192,7 @@ const schema = [
   service({
     name: "Meta Ads management",
     description:
-      "Facebook and Instagram campaign management for medspas and aesthetic clinics: targeting, creative testing, Conversions API and daily optimisation.",
+      "Facebook and Instagram campaign management for medspas and aesthetic clinics: targeting, creative testing, Conversions API and daily optimisation, including click-to-Messenger campaigns where buying happens in a chat.",
     url,
     site,
   }),
@@ -308,6 +349,85 @@ const schema = [
             {scalp.data.client} case study
           </Button>
         </p>
+      </div>
+    </div>
+  </section>
+
+  {/* ================= CLICK-TO-MESSENGER ================= */}
+  {/* Merged in from /services/messenger-ads/ on 30 Nov 2026. Not clinic
+      work, and the page says so rather than implying otherwise. */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <SectionHead
+        eyebrow="Part of the same service"
+        title="Click-to-Messenger campaigns"
+        lede="Some accounts should not be sending people to a page at all. A click-to-Messenger campaign opens a chat instead, and where buying already happens in an inbox it beats a conversion campaign on the same budget."
+      />
+
+      <ol class="mt-12 grid gap-6 list-none m-0 p-0 md:grid-cols-3">
+        {
+          messengerConditions.map((c, i) => (
+            <li class="rounded-lg bg-white p-7">
+              <p class="label-mono text-orange-ink m-0">{String(i + 1).padStart(2, "0")}</p>
+              <p
+                class="mt-4 mb-0 font-display font-extrabold tracking-[-0.03em]"
+                style="font-size: var(--text-h4)"
+              >
+                {c.h}
+              </p>
+              <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">{c.p}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="mt-6 mb-0 max-w-[68ch] text-muted text-[length:var(--text-small)]">
+        All three have to hold. If one is missing, the same budget usually
+        does better in a conversion campaign, and that is what I will tell you.
+      </p>
+
+      <div class="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-14 lg:items-start">
+        <div class="lg:col-span-5">
+          <Receipt
+            receipt={msgReceipt}
+            context={`${wardrobe.data.client} · ${wardrobe.data.market}`}
+            caseHref={`/cases/${wardrobe.id}/`}
+            caseTitle={wardrobe.data.client}
+            id="svc-messenger"
+          />
+        </div>
+        <div class="lg:col-span-7">
+          <p class="m-0 text-muted">
+            One Eid ul Adha campaign for a Bangladeshi fashion brand: 12,813
+            conversations for $576.51, reaching 514,208 people. The brand sold
+            through its Facebook page rather than a checkout, orders were agreed
+            in Messenger and paid on delivery, so the objective matched the
+            behaviour the market already had instead of fighting it. The client
+            brought in extra staff to answer the inbox.
+          </p>
+          <div class="mt-7 rounded-md border-l-2 border-orange-ink bg-white p-5">
+            <p class="label-mono text-muted m-0">What this doesn't prove</p>
+            <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">
+              A conversation is not a sale, and cheap conversations can still be
+              worthless: unless you track how many become confirmed orders, a low
+              cost per message can hide a badly qualified audience. These are
+              Eid-season campaigns, so seasonal demand flatters them against an
+              ordinary month, and it is one brand in one market. Two to
+              four-cent conversations are a Bangladesh figure. They will not
+              reproduce in the US or Europe.
+            </p>
+          </div>
+          <p class="mt-7 mb-0 flex flex-wrap gap-x-8 gap-y-3">
+            <Button href={`/cases/${wardrobe.id}/`} variant="link-arrow">
+              {wardrobe.data.client} case study
+            </Button>
+            <Button href={benchmarks.messengerCost.href} variant="link-arrow">
+              Every conversation cost, with spend and sample size
+            </Button>
+            <Button href="/blog/messenger-ads-bangladesh/" variant="link-arrow">
+              When I advise against it
+            </Button>
+          </p>
+        </div>
       </div>
     </div>
   </section>

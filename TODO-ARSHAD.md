@@ -179,13 +179,38 @@ It is that almost nothing has been crawled since the rebuild.
 
 **So, in order:**
 
-1. **Create the Search Console Domain property and submit the sitemap.**
-   DNS TXT record at the registrar. This has been open since August and it
-   is now demonstrably the thing holding the site back. Nothing else on
-   this list comes close.
-2. **After the next deploy, run `python3 tools/submit_indexnow.py`.** That
-   pushes all 209 URLs to Bing, which is what feeds Copilot. It refuses to
-   run if the pages are not live yet, so deploy first.
+1. **Create the Search Console property and submit the sitemap.** This is
+   the only item left and it is now the single thing holding the site
+   back. Everything else below is done.
+
+   **The fastest route, because you already have GA4 on every page:**
+   go to search.google.com/search-console, add a **URL prefix** property
+   for `https://www.arshadhossain.com/`, and choose **Google Analytics**
+   as the verification method. Your GA4 property `G-9K49EJGCFB` is on
+   every page already, so that verifies instantly with no DNS and no code
+   change.
+
+   **The better route, if you can edit DNS:** add a **Domain** property
+   for `arshadhossain.com` and verify with the DNS TXT record the screen
+   gives you. A Domain property covers www, the apex, http and https in
+   one, which a URL-prefix property does not.
+
+   Then, in that property: **Sitemaps → add
+   `https://www.arshadhossain.com/sitemap-index.xml`** (that is the one
+   robots.txt points at; it indexes `sitemap-0.xml`, which carries all 209
+   URLs).
+
+   Finally, paste `https://www.arshadhossain.com/about/` into **URL
+   Inspection** and press **Request indexing**. That page is the one
+   currently serving Google the old "$250,000" copy, so it is the single
+   most valuable manual recrawl you can request.
+
+   If you would rather I did the sitemap submission by API in future runs,
+   run `/seo google setup` once and I can do it from here.
+2. ~~After the next deploy, run IndexNow.~~ **Done 1 Dec 2026**: all 209
+   URLs accepted by IndexNow (HTTP 200). Re-run
+   `python3 tools/submit_indexnow.py` after any future deploy that adds or
+   changes pages.
 3. **Make LinkedIn and Upwork link back to `/about/`.** Your name is
    contested in search: a Wikipedia entity of the same name and several
    unrelated marketers outrank you for it. Reciprocal links are what turn

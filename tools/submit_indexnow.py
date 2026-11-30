@@ -115,8 +115,14 @@ def main() -> None:
             if r.status in (200, 202):
                 print("Accepted. Submission is a hint, not a guarantee of indexing.")
     except urllib.error.HTTPError as e:
-        print(f"HTTP {e.code}: {e.read().decode(errors='replace')[:300]}")
-        print("422 usually means the key file is not live yet. Deploy first, then retry.")
+        body = e.read().decode(errors="replace")[:300]
+        print(f"HTTP {e.code}: {body}")
+        if e.code == 403 and "SiteVerification" in body:
+            print("The key file is live but Bing has not finished verifying it yet.")
+            print("This is their async check, not a configuration error. Retry in "
+                  "a few minutes; first-ever submission for a host often needs one retry.")
+        elif e.code == 422:
+            print("422 means the key file is not reachable. Deploy first, then retry.")
         sys.exit(1)
 
 

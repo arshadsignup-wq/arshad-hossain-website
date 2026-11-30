@@ -205,3 +205,38 @@ noindex the rest until Search Console justifies them.
 - Two blog posts fall under the 1,500-word gate: `local-seo-clinic-page-one`
   and `messenger-ads-bangladesh`. Expanding them needs Arshad's material,
   not mine.
+
+---
+
+## Deployed, 1 December 2026
+
+Pushed to `main` as `b27acb4` (US location pages) and `b450fed` (SEO
+fixes). Vercel deployed both. Verified live:
+
+- **209 URLs in the sitemap, up from 49.** 161 US, 17 UAE.
+- Spot-checked 200s across the new set: `/usa/`, `/usa/wyoming/seo/`,
+  `/usa/alaska/meta-ads/`, `/usa/texas/el-paso/meta-ads/`,
+  `/uae/dubai/seo/`, `/contact/`, `/about/`.
+- `/services/messenger-ads/` still 308s to the Meta Ads page.
+- `Content-Signal: search=yes, ai-input=yes, ai-train=yes` serving.
+- `/about/` title now "About Arshad Hossain, Meta Ads and SEO specialist",
+  and the live page does not contain the superseded $250,000 figure. That
+  figure exists only in Google's cached copy, which is the whole problem.
+
+### IndexNow: submitted
+`python3 tools/submit_indexnow.py` returned **HTTP 200, 209 URLs
+accepted**. The first attempt returned 403 `SiteVerificationNotCompleted`,
+which is Bing's asynchronous check of the key file rather than a
+misconfiguration: the key file was already serving 200 with the correct
+contents. A retry about a minute later succeeded. The script now says that
+instead of blaming the key file.
+
+Bing feeds Microsoft Copilot, so this is the AI-citation half of the
+indexation problem handled.
+
+### Search Console: NOT done, and not something I can do
+No Google credentials are configured on this machine (`google_auth.py
+--check` reports tier -1, nothing present), and creating plus verifying a
+property requires signing in as Arshad. Steps are in TODO-ARSHAD.md item
+9. Until that is done, the Google half of the stale-index problem is
+untouched, and it is the larger half.

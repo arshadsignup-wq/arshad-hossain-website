@@ -1,5 +1,5 @@
 ---
-import { identity, benchmarks } from "../../data/facts";
+import { identity } from "../../data/facts";
 
 /**
  * Brief 8.2. Four columns, then a bottom row carrying the one-line position,
@@ -75,21 +75,13 @@ const columns: { heading: string; links: { label: string; href: string; built: b
 
     <hr class="border-0 border-t border-white/12 my-10" />
 
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-      <div class="max-w-xl">
-        {/* The one-line position, same sentence everywhere (brief 14.1). */}
-        <p class="m-0 text-[length:var(--text-lead)] text-white">
-          {identity.onelinePosition}
-        </p>
-        <p class="m-0 mt-3 text-[length:var(--text-small)] text-on-inverse-muted">
-          {identity.location} &middot; working with {identity.worksWith}
-        </p>
-        <p class="m-0 mt-1.5 text-[length:var(--text-small)] text-on-inverse-muted">
-          Benchmarks published under {benchmarks.license}.
-        </p>
-      </div>
-
-      <div class="flex flex-col gap-2 lg:items-end">
+    {/* The one-line position, the location line and the CC BY 4.0 note
+        used to sit here. Arshad had them removed (30 Nov 2026). The
+        position still appears in the hero, the meta description, the
+        About page, Person schema and llms.txt, all from facts.ts, so
+        nothing downstream depends on this block. */}
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
         <a
           href={identity.linkedin}
           rel="me noopener"

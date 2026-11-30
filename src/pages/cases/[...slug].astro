@@ -29,12 +29,6 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 
-const all = (await getCollection("cases"))
-  .filter((c) => !c.data.draft)
-  .sort((a, b) => a.data.order - b.data.order);
-const idx = all.findIndex((c) => c.id === entry.id);
-const next = all[(idx + 1) % all.length];
-
 const testimonials = await getCollection("testimonials");
 const quote = d.testimonialRef
   ? testimonials.find((t) => t.id === d.testimonialRef)
@@ -235,37 +229,6 @@ const facts: [string, string | undefined][] = [
       </section>
     )
   }
-
-  {/* ---------- next / CTA ---------- */}
-  <section class="section-inverse">
-    <div class="container-content py-section">
-      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
-        <div class="lg:col-span-7">
-          <h2 class="m-0 text-on-inverse" style="font-size: var(--text-h2)">
-            Want a read on your account like this one?
-          </h2>
-          <p class="mt-5 mb-0 text-on-inverse-muted max-w-[52ch]" style="font-size: var(--text-lead)">
-            Three problems, not thirty, within one business day. If I can't beat
-            what you already have, the audit will say so.
-          </p>
-          <p class="mt-7 mb-0">
-            <a
-              href={`/cases/${next.id}/`}
-              class="link-standalone text-orange font-semibold underline decoration-2 underline-offset-4"
-            >
-              Next case: {next.data.client} &rarr;
-            </a>
-          </p>
-        </div>
-        <div class="lg:col-span-5 lg:text-right">
-          <Button href="/free-audit/" variant="primary">Get a free audit</Button>
-          <p class="mt-4 mb-0 text-on-inverse-muted text-[length:var(--text-small)]">
-            {identity.timezoneNote}.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
 </Base>
 
 <style is:global>

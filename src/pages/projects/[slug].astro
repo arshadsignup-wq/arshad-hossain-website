@@ -10,9 +10,6 @@ export const getStaticPaths = (() =>
   projects.map((p) => ({ params: { slug: p.slug }, props: { project: p } }))) satisfies GetStaticPaths;
 
 const { project: p } = Astro.props;
-
-const idx = projects.findIndex((x) => x.slug === p.slug);
-const next = projects[(idx + 1) % projects.length];
 ---
 
 <Base title={p.name} description={p.summary} noindex>
@@ -80,31 +77,4 @@ const next = projects[(idx + 1) % projects.length];
       </div>
     </div>
   </article>
-
-  <section class="section-inverse">
-    <div class="container-content py-section">
-      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
-        <div class="lg:col-span-7">
-          <h2 class="m-0 text-on-inverse" style="font-size: var(--text-h2)">
-            Need something like this built?
-          </h2>
-          <p class="mt-5 mb-0 text-on-inverse-muted max-w-[52ch]" style="font-size: var(--text-lead)">
-            I build these because I need them. If you need one, tell me what it
-            has to do.
-          </p>
-          <p class="mt-7 mb-0">
-            <a
-              href={`/projects/${next.slug}/`}
-              class="link-standalone text-orange font-semibold underline decoration-2 underline-offset-4"
-            >
-              Next project: {next.name} &rarr;
-            </a>
-          </p>
-        </div>
-        <div class="lg:col-span-5 lg:text-right">
-          <Button href="/contact/" variant="primary">Start a conversation</Button>
-        </div>
-      </div>
-    </div>
-  </section>
 </Base>

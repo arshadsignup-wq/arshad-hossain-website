@@ -26,9 +26,6 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 
-const cases = await getCollection("cases");
-const related = d.relatedCase ? cases.find((c) => c.id === d.relatedCase) : undefined;
-
 const words = entry.body?.split(/\s+/).length ?? 0;
 const readTime = Math.max(1, Math.round(words / 220));
 
@@ -149,32 +146,6 @@ const schema = [
   </section>
 
   {/* ---------- related + CTA ---------- */}
-  <section class="section-inverse">
-    <div class="container-content py-section">
-      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
-        <div class="lg:col-span-7">
-          <h2 class="m-0 text-on-inverse" style="font-size: var(--text-h2)">
-            Want this looked at on your account?
-          </h2>
-          <p class="mt-5 mb-0 text-on-inverse-muted max-w-[52ch]" style="font-size: var(--text-lead)">
-            A free written audit within one business day. Three problems, not
-            thirty.
-          </p>
-          {related && (
-            <p class="mt-7 mb-0">
-              <a href={`/cases/${related.id}/`}
-                class="link-standalone text-orange font-semibold underline decoration-2 underline-offset-4">
-                Read the {related.data.client} case study &rarr;
-              </a>
-            </p>
-          )}
-        </div>
-        <div class="lg:col-span-5 lg:text-right">
-          <Button href="/free-audit/" variant="primary">Get a free audit</Button>
-        </div>
-      </div>
-    </div>
-  </section>
 </Base>
 
 <style is:global>

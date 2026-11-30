@@ -240,3 +240,66 @@ No Google credentials are configured on this machine (`google_auth.py
 property requires signing in as Arshad. Steps are in TODO-ARSHAD.md item
 9. Until that is done, the Google half of the stale-index problem is
 untouched, and it is the larger half.
+
+---
+
+## Search Console: done, 1 December 2026
+
+Done through the browser, in the right account. Correcting two things I
+got wrong earlier in the day.
+
+### Correction 1: the property existed all along
+I reported "no property exists" after checking Search Console. That check
+was in the wrong Google account. Chrome was signed into
+`smarshadhossain@gmail.com`; the site lives under
+`arshadhossain.work@gmail.com`, which holds a **verified URL-prefix
+property for `https://www.arshadhossain.com/`** alongside bravezone.ca,
+daag-bd.com, prettypartyplatters.com and quill-bill.com. Nothing needed
+creating or verifying.
+
+### Correction 2: "almost nothing is indexed" was wrong
+The Page indexing report gives the real figures, as of 27 Nov 2026:
+
+- **Indexed: 32**
+- **Not indexed: 2**, and the only reason listed is "Excluded by 'noindex'
+  tag", which is `/projects/`, `/thanks/` and `/styleguide/` behaving as
+  designed.
+
+My earlier claim rested on a `site:` query through a search tool
+surfacing one page, and I had labelled that evidence weak. It was weaker
+than I thought: 32 pages are indexed, not one. **The stale-index
+diagnosis survives, the magnitude did not.** What is indexed is 32 pages
+of the pre-rebuild site, and the report predates both the 30 Nov rebuild
+and today's deploy.
+
+### What was actually done
+1. **Sitemap submitted**: `/sitemap-index.xml`. The Sitemaps report showed
+   "Couldn't fetch" immediately afterwards, which is the queued state, not
+   a fault: the file serves 200 as Googlebot with 209 `<loc>` entries, and
+   within minutes URL Inspection on `/uae/` was already reporting
+   `https://www.arshadhossain.com/sitemap-index.xml` as its referring
+   sitemap. Google read it; the report lags.
+2. **Indexing requested on five URLs**, each confirmed "added to a priority
+   crawl queue": `/about/`, `/`, `/usa/`, `/uae/`,
+   `/services/meta-ads-management/`. Stopped at five to stay inside the
+   daily manual quota.
+
+### What URL Inspection showed, per URL
+| URL | Verdict before the request |
+| --- | --- |
+| `/about/` | Indexed. This is the one serving the "$250,000" copy |
+| `/` | Indexed |
+| `/services/meta-ads-management/` | Indexed |
+| `/uae/` | **Discovered, currently not indexed**, sitemap already detected |
+| `/usa/` | **Unknown to Google.** No referring sitemap, no referring page |
+
+`/usa/` is the clean proof of the diagnosis, in Google's own words: 160
+pages deployed today that Google had never heard of.
+
+### Still outstanding
+- The property is **URL-prefix**, not Domain. It covers
+  `https://www.` only. A Domain property via DNS TXT would also cover the
+  apex and http. Worth doing, not urgent, since everything 308s to www.
+- No Google API credentials, so I still cannot query this from the CLI.
+  `/seo google setup` would let me run `inspect-batch` across all 209 URLs
+  instead of five at a time.

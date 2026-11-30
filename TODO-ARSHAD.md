@@ -166,58 +166,37 @@ pages themselves are a short job to restore.
 
 ---
 
-## 9. The SEO pass found one thing only you can fix (1 Dec 2026)
+## 9. SEO pass, 1 Dec 2026: done, including Search Console
 
-**Google is still serving the old site.** A search on 1 Dec returned one
-page of yours, `/about/`, and the copy it returned said "$250,000 in ad
-spend across 40+ client accounts" and "based in Dhaka, Bangladesh". You
-replaced both on 30 Nov. A second search for the medspa positioning
-returned nothing from your domain at all.
+**Search Console is handled.** The property already existed under
+`arshadhossain.work@gmail.com` (I had looked in the wrong Google account
+first). Sitemap submitted, indexing requested on `/about/`, `/`, `/usa/`,
+`/uae/` and `/services/meta-ads-management/`.
 
-That is not a content problem and not a technical one. The build is clean.
-It is that almost nothing has been crawled since the rebuild.
+**Real indexation numbers, as of 27 Nov:** 32 pages indexed, 2 excluded by
+noindex (which is `/projects/`, `/thanks/`, `/styleguide/`, as designed).
+All 32 are from the pre-rebuild site. `/usa/` came back "unknown to
+Google", which is the whole problem in one line.
 
-**So, in order:**
+**What to watch, and when:**
+- **2 to 7 days:** Sitemaps report should flip from "Couldn't fetch" to
+  "Success" with ~209 discovered pages. If it still says "Couldn't fetch"
+  after a week, tell me: the file is provably fine, so that would mean
+  something changed.
+- **1 to 2 weeks:** `/about/` should stop showing "$250,000" in search
+  results. That is the single clearest signal the recrawl worked.
+- **2 to 4 weeks:** Page indexing count should climb from 32 toward 209.
+  It will not reach 209, and it should not: expect the state pages to
+  index more slowly than the money pages, and some may not index at all.
+  That is the honest test of whether 176 location pages was the right
+  call.
 
-1. **Create the Search Console property and submit the sitemap.** This is
-   the only item left and it is now the single thing holding the site
-   back. Everything else below is done.
-
-   **The fastest route, because you already have GA4 on every page:**
-   go to search.google.com/search-console, add a **URL prefix** property
-   for `https://www.arshadhossain.com/`, and choose **Google Analytics**
-   as the verification method. Your GA4 property `G-9K49EJGCFB` is on
-   every page already, so that verifies instantly with no DNS and no code
-   change.
-
-   **The better route, if you can edit DNS:** add a **Domain** property
-   for `arshadhossain.com` and verify with the DNS TXT record the screen
-   gives you. A Domain property covers www, the apex, http and https in
-   one, which a URL-prefix property does not.
-
-   Then, in that property: **Sitemaps → add
-   `https://www.arshadhossain.com/sitemap-index.xml`** (that is the one
-   robots.txt points at; it indexes `sitemap-0.xml`, which carries all 209
-   URLs).
-
-   Finally, paste `https://www.arshadhossain.com/about/` into **URL
-   Inspection** and press **Request indexing**. That page is the one
-   currently serving Google the old "$250,000" copy, so it is the single
-   most valuable manual recrawl you can request.
-
-   If you would rather I did the sitemap submission by API in future runs,
-   run `/seo google setup` once and I can do it from here.
-2. ~~After the next deploy, run IndexNow.~~ **Done 1 Dec 2026**: all 209
-   URLs accepted by IndexNow (HTTP 200). Re-run
-   `python3 tools/submit_indexnow.py` after any future deploy that adds or
-   changes pages.
-3. **Make LinkedIn and Upwork link back to `/about/`.** Your name is
-   contested in search: a Wikipedia entity of the same name and several
-   unrelated marketers outrank you for it. Reciprocal links are what turn
-   the schema claim into a confirmed entity. I added `Person.image` from
-   this side; this is the other half and I cannot do it.
-4. **Case study dates**, or confirm they stay absent. See item 1. The
-   `Article` schema now has a slot for a real `updatedDate` and it is
-   deliberately empty rather than guessed.
+**Three things left, none urgent:**
+1. Consider adding a **Domain** property (DNS TXT) alongside the
+   URL-prefix one, so apex and http are covered too.
+2. Make LinkedIn and Upwork link back to `/about/`. Still the other half
+   of the brand-name disambiguation, still only you can do it.
+3. Run `/seo google setup` if you want me to query indexation from the
+   CLI. It would let me check all 209 URLs at once instead of five.
 
 Everything I could do from the code is in `SEO-CHANGELOG.md`.

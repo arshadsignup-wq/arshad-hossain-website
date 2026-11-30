@@ -51,7 +51,13 @@ import { facts, identity } from "../../data/facts";
     <div class="mt-10 flex flex-col items-center gap-4">
       <div class="flex flex-wrap items-center justify-center gap-3">
         <Button href="/free-audit/" variant="primary">Get a free audit</Button>
-        <Button href="/services/meta-ads-management/" variant="secondary" arrow={false}>
+        {/* Points at the services hub, not at Meta Ads. A button labelled
+            "How it works" that lands on one specific service is wrong twice:
+            it answers a different question than the one asked, and it leans
+            the homepage toward ads when both services carry equal weight
+            (Arshad, 30 Nov 2026). The hub explains both and what is in and
+            out of scope. */}
+        <Button href="/services/" variant="secondary" arrow={false}>
           How it works
         </Button>
       </div>

@@ -28,10 +28,51 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { entry } = Astro.props;
+const cases = await getCollection("cases");
 const { Content } = await render(entry);
 const d = entry.data;
 
 const testimonials = await getCollection("testimonials");
+
+/**
+ * "Keep reading", and why it exists.
+ *
+ * `relatedBenchmark` and `relatedPosts` have been in the content schema
+ * and populated in every case's frontmatter since the rebuild, and were
+ * never rendered. The result: a case study's only body links were its own
+ * breadcrumb, so all eleven were interlinking dead ends and nothing
+ * pointed from the proof back at the thing being sold. The old site had
+ * this interlinking and the Astro rebuild lost it (noted 14 Aug 2026:
+ * "the two new cases went from 1 internal inbound link to 3").
+ *
+ * Everything below is derived from the case's own frontmatter. Nothing is
+ * hand-maintained per case, so it cannot rot the way the last one did.
+ */
+const SERVICE_PAGES: Record<string, { href: string; label: string }> = {
+  "meta-ads": { href: "/services/meta-ads-management/", label: "Meta Ads management" },
+  // Click-to-Messenger folded into Meta Ads on 30 Nov 2026.
+  "messenger-ads": { href: "/services/meta-ads-management/", label: "Meta Ads management" },
+  seo: { href: "/services/seo/", label: "SEO and AI search" },
+};
+const serviceLinks = [
+  ...new Map(
+    d.services.map((s) => [SERVICE_PAGES[s]?.href, SERVICE_PAGES[s]]).filter(([h]) => h),
+  ).values(),
+];
+
+const allPosts = await getCollection("posts");
+const relatedPosts = d.relatedPosts
+  .map((slug) => allPosts.find((x) => x.id === slug))
+  .filter(Boolean);
+
+/* Other cases: ones that share a service, nearest first, then anything. */
+const others = cases
+  .filter((c) => c.id !== entry.id)
+  .sort((a, b) => {
+    const share = (c: typeof entry) => c.data.services.filter((x) => d.services.includes(x)).length;
+    return share(b) - share(a) || a.data.order - b.data.order;
+  })
+  .slice(0, 3);
 
 /**
  * A real image for the Article node.
@@ -259,6 +300,96 @@ const facts: [string, string | undefined][] = [
       </section>
     )
   }
+
+  {/* ---------- keep reading ---------- */}
+  <section class="bg-white">
+    <div class="container-content py-section">
+      <SectionHead
+        eyebrow="Keep reading"
+        title="Where to go from here"
+        lede="The service this came from, the numbers behind it, and the accounts nearest to it."
+      />
+
+      <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {
+          serviceLinks.map((sv) => (
+            <a
+              href={sv.href}
+              class="group block rounded-lg bg-paper p-7 no-underline transition-colors hover:bg-peach"
+            >
+              <p class="label-mono text-orange-ink m-0">The service</p>
+              <p class="mt-3 mb-0 font-display font-extrabold tracking-[-0.03em] text-ink" style="font-size: var(--text-h4)">
+                {sv.label}
+              </p>
+              <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">
+                How this work is actually run, month to month.
+              </p>
+            </a>
+          ))
+        }
+
+        {
+          d.relatedBenchmark && (
+            <a
+              href={d.relatedBenchmark}
+              class="group block rounded-lg bg-paper p-7 no-underline transition-colors hover:bg-peach"
+            >
+              <p class="label-mono text-orange-ink m-0">The data</p>
+              <p class="mt-3 mb-0 font-display font-extrabold tracking-[-0.03em] text-ink" style="font-size: var(--text-h4)">
+                The benchmark behind this number
+              </p>
+              <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">
+                Every figure with its spend, its window and its sample size.
+              </p>
+            </a>
+          )
+        }
+
+        {
+          relatedPosts.map((post) => (
+            <a
+              href={`/blog/${post!.id}/`}
+              class="group block rounded-lg bg-paper p-7 no-underline transition-colors hover:bg-peach"
+            >
+              <p class="label-mono text-orange-ink m-0">The write-up</p>
+              <p class="mt-3 mb-0 font-display font-extrabold tracking-[-0.03em] text-ink" style="font-size: var(--text-h4)">
+                {post!.data.title}
+              </p>
+              <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">
+                The reasoning in full, including what did not work.
+              </p>
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="mt-12 pt-10 border-t border-line">
+        <div class="flex flex-wrap items-baseline justify-between gap-4">
+          <h3 class="m-0" style="font-size: var(--text-h4)">Nearest accounts to this one</h3>
+          <a href="/cases/" class="underline underline-offset-4 text-[length:var(--text-small)]">
+            All case studies
+          </a>
+        </div>
+        <ul class="mt-6 grid gap-6 list-none m-0 p-0 md:grid-cols-3">
+          {
+            others.map((c) => (
+              <li>
+                <a href={`/cases/${c.id}/`} class="group block no-underline">
+                  <p class="label-mono text-muted m-0">{c.data.market}</p>
+                  <p class="mt-2 mb-0 font-semibold text-ink group-hover:underline decoration-2 decoration-orange underline-offset-4">
+                    {c.data.client}
+                  </p>
+                  <p class="mt-1 mb-0 text-muted text-[length:var(--text-small)]">
+                    {c.data.headlineMetric}
+                  </p>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
 </Base>
 
 <style is:global>

@@ -36,6 +36,9 @@ import { faqPage, breadcrumbs, service } from "../../../lib/schema";
 
 const cases = await getCollection("cases");
 const scalp = cases.find((c) => c.id === "scalp-shop")!;
+const serviceCases = cases
+  .filter((c) => c.data.services.some((x) => x === "meta-ads" || x === "messenger-ads"))
+  .sort((a, b) => a.data.order - b.data.order);
 const wardrobe = cases.find((c) => c.id === "wardrobe-by-syra")!;
 /** The messaging receipt, not the conversion one from the same account. */
 const msgReceipt =
@@ -432,6 +435,44 @@ const schema = [
     </div>
   </section>
 
+
+  {/* ========== EVERY DOCUMENTED ACCOUNT ON THIS SERVICE ========== */}
+  {/* Derived from the content collection, not a hand-kept list: the page
+      linked one case while 6 existed, and a hand-kept list is exactly
+      how that happens again. Publishing a case adds it here. */}
+  <section class="bg-white">
+    <div class="container-content py-section">
+      <SectionHead
+        eyebrow="All the proof"
+        title="Every Meta Ads account published here"
+        lede="Not all of my work is on this site, so this is not a client list. It is every account I can show you with the screenshot, the date range and the sample size attached."
+      />
+      <ul class="mt-12 grid gap-6 list-none m-0 p-0 md:grid-cols-2 lg:grid-cols-3">
+        {
+          serviceCases.map((c) => (
+            <li>
+              <a href={`/cases/${c.id}/`} class="group block h-full rounded-lg bg-paper p-7 no-underline transition-colors hover:bg-peach">
+                <p class="label-mono text-muted m-0">{c.data.market}</p>
+                <p class="mt-3 mb-0 font-display font-extrabold tracking-[-0.03em] text-ink" style="font-size: var(--text-h4)">
+                  {c.data.client}
+                </p>
+                <p class="mt-2 mb-0 font-semibold text-orange-ink text-[length:var(--text-small)]">
+                  {c.data.headlineMetric}
+                </p>
+                <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">{c.data.oneLiner}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-10 mb-0 flex flex-wrap gap-x-8 gap-y-3">
+        <Button href="/cases/" variant="link-arrow">All case studies</Button>
+        <Button href="/benchmarks/facebook-ads-cost-per-lead/" variant="link-arrow">Cost per lead across five accounts</Button>
+        <Button href="/blog/" variant="link-arrow">How I think about this work</Button>
+      </p>
+    </div>
+  </section>
+
   {/* ================= WORRY -> WHAT I DO ================= */}
   <section class="section-inverse">
     <div class="container-content py-section">
@@ -515,6 +556,25 @@ const schema = [
               }
             </tbody>
           </table>
+          {/* Outbound citations. This page describes two mechanics as if
+              they were my opinion; they are Meta's documented behaviour,
+              and a reader should be able to check that without taking my
+              word for it. Same sources the blog posts already cite. */}
+          <p class="mt-8 mb-0 text-muted text-[length:var(--text-small)] max-w-[68ch]">
+            Two of those are Meta's documented behaviour rather than my
+            preference, and you can read them yourself:{" "}
+            <a
+              href="https://developers.facebook.com/docs/marketing-api/conversions-api"
+              rel="noopener"
+              class="underline underline-offset-4"
+            >server-side events through the Conversions API</a>, and{" "}
+            <a
+              href="https://www.facebook.com/business/help/112167992830700"
+              rel="noopener"
+              class="underline underline-offset-4"
+            >the learning phase</a>, which is why a budget split across too
+            many ad sets never settles.
+          </p>
         </div>
       </div>
     </div>

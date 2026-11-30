@@ -26,6 +26,9 @@ import { identity, unconfirmed } from "../../../data/facts";
 
 const cases = await getCollection("cases");
 const platters = cases.find((c) => c.id === "pretty-party-platters")!;
+const serviceCases = cases
+  .filter((c) => c.data.services.includes("seo"))
+  .sort((a, b) => a.data.order - b.data.order);
 
 const goodFit = [
   "A clinic people search for by treatment, not by your name",
@@ -305,6 +308,44 @@ const schema = [
     </div>
   </section>
 
+
+  {/* ========== EVERY DOCUMENTED ACCOUNT ON THIS SERVICE ========== */}
+  {/* Derived from the content collection, not a hand-kept list: the page
+      linked one case while 5 existed, and a hand-kept list is exactly
+      how that happens again. Publishing a case adds it here. */}
+  <section class="bg-white">
+    <div class="container-content py-section">
+      <SectionHead
+        eyebrow="All the proof"
+        title="Every SEO account published here"
+        lede="Not all of my work is on this site, so this is not a client list. It is every account I can show you with the screenshot, the date range and the sample size attached."
+      />
+      <ul class="mt-12 grid gap-6 list-none m-0 p-0 md:grid-cols-2 lg:grid-cols-3">
+        {
+          serviceCases.map((c) => (
+            <li>
+              <a href={`/cases/${c.id}/`} class="group block h-full rounded-lg bg-paper p-7 no-underline transition-colors hover:bg-peach">
+                <p class="label-mono text-muted m-0">{c.data.market}</p>
+                <p class="mt-3 mb-0 font-display font-extrabold tracking-[-0.03em] text-ink" style="font-size: var(--text-h4)">
+                  {c.data.client}
+                </p>
+                <p class="mt-2 mb-0 font-semibold text-orange-ink text-[length:var(--text-small)]">
+                  {c.data.headlineMetric}
+                </p>
+                <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">{c.data.oneLiner}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-10 mb-0 flex flex-wrap gap-x-8 gap-y-3">
+        <Button href="/cases/" variant="link-arrow">All case studies</Button>
+        <Button href="/benchmarks/" variant="link-arrow">The published benchmark data</Button>
+        <Button href="/blog/" variant="link-arrow">How I think about this work</Button>
+      </p>
+    </div>
+  </section>
+
   {/* ================= WORRY -> WHAT I DO ================= */}
   <section class="section-inverse">
     <div class="container-content py-section">
@@ -339,6 +380,24 @@ const schema = [
         <HandNote direction="down-right" class="mt-8 hidden lg:flex">
           Nothing publishes without your approval.
         </HandNote>
+        {/* Outbound citations, for the two claims on this page that are
+            Google's documentation rather than my opinion. */}
+        <p class="mt-8 mb-0 text-muted text-[length:var(--text-small)]">
+          The two claims on this page that are not mine to make are
+          Google's own:{" "}
+          <a
+            href="https://support.google.com/business/answer/7091"
+            rel="noopener"
+            class="underline underline-offset-4"
+          >local results rank on relevance, distance and prominence</a>, and
+          its guidance on{" "}
+          <a
+            href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
+            rel="noopener"
+            class="underline underline-offset-4"
+          >helpful, people-first content</a>, which is what the treatment
+          pages are written against.
+        </p>
       </div>
 
       <ol class="lg:col-span-7 list-none m-0 p-0 flex flex-col gap-px bg-line rounded-lg overflow-hidden">

@@ -1,0 +1,62 @@
+---
+import Base from "../../../layouts/Base.astro";
+import UsMarketPage from "../../../components/sections/UsMarketPage.astro";
+import { tracks, type StateMarket, type TrackId } from "../../../data/usa-locations";
+import { statePaths, states } from "../../../data/usa-markets";
+import { buildDescription, buildFaqs, buildTitle } from "../../../lib/us-pages";
+import { breadcrumbs, faqPage, place, service } from "../../../lib/schema";
+
+/** One page per state with content, per service track. See src/data/usa-locations.ts. */
+export function getStaticPaths() {
+  return statePaths.map(({ state, track }) => ({
+    params: { state: state.slug, track },
+    props: { state, track },
+  }));
+}
+
+const { state, track } = Astro.props as { state: StateMarket; track: TrackId };
+const t = tracks[track];
+
+const faqs = buildFaqs(state, track);
+const title = buildTitle(state, track);
+const description = buildDescription(state, track);
+
+const site = Astro.site!.href;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+const schema = [
+  service({
+    name: `${t.label} for medspas and aesthetic clinics in ${state.name}`,
+    description,
+    url,
+    site,
+    areaServed: place(state.name, "US"),
+  }),
+  faqPage(faqs, url),
+  breadcrumbs(site, [
+    ["United States", `${site}usa/`],
+    [`${state.name} ${t.label}`, url],
+  ]),
+];
+
+/* Metros where they exist, otherwise the other states in the same
+   region, so no state page is a dead end. */
+const siblings = state.cities.length
+  ? state.cities.map((c) => ({ name: c.name, href: `/usa/${state.slug}/${c.slug}/${track}/` }))
+  : states
+      .filter((s) => s.region === state.region && s.slug !== state.slug)
+      .map((s) => ({ name: s.name, href: `/usa/${s.slug}/${track}/` }));
+const siblingsLabel = state.cities.length
+  ? `${state.name} markets with their own ${t.label} page`
+  : `Other ${state.region} states`;
+---
+
+<Base title={title} description={description} schema={schema}>
+  <UsMarketPage
+    market={state}
+    track={track}
+    siblings={siblings}
+    siblingsLabel={siblingsLabel}
+    faqs={faqs}
+  />
+</Base>

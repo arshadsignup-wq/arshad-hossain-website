@@ -1,5 +1,5 @@
 ---
-import { proofBar } from "../../data/facts";
+import { proofBar, type Stat } from "../../data/facts";
 
 /**
  * The strip under the hero. Five figures, supplied by Arshad on
@@ -10,7 +10,17 @@ import { proofBar } from "../../data/facts";
  * and saying so beside the claim is what keeps it honest (rule 9).
  */
 
-const stats = proofBar();
+interface Props {
+  /**
+   * Override the five tiles. The US location pages swap "countries
+   * reached" for the documented cost per lead drop, because an American
+   * clinic owner cares that it happened in El Paso and not that it
+   * happened in fifteen countries. Everything still comes from facts.ts.
+   */
+  stats?: Stat[];
+}
+
+const { stats = proofBar() } = Astro.props;
 ---
 
 <section class="border-y border-line bg-paper">

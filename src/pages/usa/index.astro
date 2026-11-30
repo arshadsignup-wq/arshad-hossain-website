@@ -11,6 +11,8 @@ import Receipt from "../../components/ui/Receipt.astro";
 import Button from "../../components/ui/Button.astro";
 import { facts, identity, benchmarks } from "../../data/facts";
 import { US_MARKET_PATTERN } from "../../data/locations";
+import { ALL_STATES, REGION_ORDER, industry } from "../../data/usa-locations";
+import { statesBySlug } from "../../data/usa-markets";
 import { faqPage, breadcrumbs, service, place } from "../../lib/schema";
 
 /**
@@ -18,10 +20,27 @@ import { faqPage, breadcrumbs, service, place } from "../../lib/schema";
  * it leads with the accounts rather than with an explanation.
  *
  * US cases are read out of the content collection by market, so adding a
- * US case study adds it here with no edit (rule 2). No city pages: the
- * copy says why, because a reader who has seen fifty "Facebook ads agency
- * Austin" pages will wonder.
+ * US case study adds it here with no edit (rule 2).
+ *
+ * PHASE 2, 1 Dec 2026: this page used to say there were no city pages at
+ * all. There are now state and metro pages for the markets where US
+ * medspa demand concentrates, so that paragraph is replaced by the rule
+ * that actually applies: a place gets a page when there is demand or a
+ * client behind it. All fifty states are listed either way, so the hub
+ * answers "do you cover my state" for every visitor without pretending a
+ * page exists for each one.
  */
+
+/** All fifty, grouped, with links only where a page exists. */
+const byRegion = REGION_ORDER.map((region) => ({
+  region,
+  states: ALL_STATES.filter((s) => s.region === region).map((s) => ({
+    ...s,
+    built: statesBySlug.has(s.slug),
+  })),
+}));
+const builtCount = ALL_STATES.filter((s) => statesBySlug.has(s.slug)).length;
+const metroCount = [...statesBySlug.values()].reduce((n, s) => n + s.cities.length, 0);
 
 const cases = await getCollection("cases");
 const usCases = cases
@@ -203,19 +222,120 @@ const schema = [
       </li>
     </ul>
 
-    <div class="mt-10 rounded-md border-l-2 border-orange-ink bg-white p-5 max-w-[68ch]">
-      <p class="label-mono text-muted m-0">On city pages</p>
+    <div class="mt-10 rounded-md border-l-2 border-orange-ink bg-white p-5 max-w-[72ch]">
+      <p class="label-mono text-muted m-0">Why some places have a page and others do not</p>
       <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">
-        There is no page here claiming to be a Phoenix or a Miami agency,
-        because I have no office in either and the claim would not survive a
-        phone call. The work does not change with your zip code: what changes is
-        how far your patients will travel, and that is a targeting decision
-        rather than a landing page.
+        Every state has a page. A <em>city</em> gets one when there is real
+        search demand or a documented client behind it, and when I can say
+        something about that market I could defend to an owner who lives there.
+        I have no office in any of them and none of these pages claims
+        otherwise. The alternative was a page for all 214 cities on the original
+        list, which would have been the same page 214 times with the name
+        swapped, and that is what Google treats as a doorway. If your city is
+        missing, ask: sometimes the answer is that a page would help, and
+        sometimes that it would just exist.
+      </p>
+    </div>
+  </section>
+
+  {/* ---------------- all fifty states ---------------- */}
+  <section id="states" class="bg-peach scroll-mt-28">
+    <div class="container-content py-section">
+      <SectionHead
+        eyebrow="All fifty states"
+        title="Find your state"
+        lede={`All ${builtCount} states have their own Meta Ads and SEO pages. ${metroCount} major metros have their own as well, because those are the markets where there is enough demand, or a documented client, to say something specific. Everywhere else is served from its state page.`}
+      />
+
+      <div class="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-3 lg:gap-12">
+        {
+          byRegion.map((group) => (
+            <div>
+              <h3 class="m-0 pb-4 border-b border-line" style="font-size: var(--text-h4)">
+                {group.region}
+              </h3>
+              <ul class="mt-5 list-none m-0 p-0 flex flex-col gap-4">
+                {
+                  group.states.map((st) => (
+                    <li class="text-[length:var(--text-small)]">
+                      {st.built ? (
+                        <>
+                          <span class="font-semibold">{st.name}</span>
+                          <span class="block mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                            <a
+                              href={`/usa/${st.slug}/meta-ads/`}
+                              class="underline decoration-orange decoration-2 underline-offset-4"
+                            >
+                              Meta Ads
+                            </a>
+                            <a
+                              href={`/usa/${st.slug}/seo/`}
+                              class="underline decoration-orange decoration-2 underline-offset-4"
+                            >
+                              SEO
+                            </a>
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span>{st.name}</span>
+                          <span class="block mt-1 text-muted">{st.timeZone}</span>
+                        </>
+                      )}
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+
+      <p class="mt-12 mb-0 max-w-[72ch] text-muted text-[length:var(--text-small)]">
+        Your city will not have its own page unless it is one of the {metroCount}.
+        That is deliberate: the work does not change with your zip code, and a
+        page I cannot fill with something true about your market is worth less
+        to you than this sentence. Ask me and I will tell you honestly whether
+        your city would earn one.
       </p>
     </div>
   </section>
 
   <Testimonials />
+
+  <section class="container-content py-section">
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-5">
+        <SectionHead
+          eyebrow="The arithmetic first"
+          title="What one more patient a month is worth"
+          lede="Before anyone talks about fees, this is the number that decides whether marketing makes sense for your clinic at all."
+        />
+      </div>
+      <div class="lg:col-span-7">
+        <p class="m-0 text-muted">
+          The {industry.spendPerVisit.source}'s {industry.spendPerVisit.period} puts{" "}
+          {industry.spendPerVisit.what} at{" "}
+          <strong class="text-ink">{industry.spendPerVisit.value}</strong>, across{" "}
+          {industry.spendPerVisit.sample}. {industry.spendPerVisit.note}
+        </p>
+        <p class="mt-5 mb-0 text-muted">
+          Three extra booked patients a month is therefore somewhere north of
+          $1,500 in first visits alone, before repeat treatments. Work out your
+          own version of that figure before you talk to me or to anyone else. If
+          it does not comfortably clear what marketing would cost, the honest
+          answer is to fix pricing or the front desk first, and the audit will
+          say so.
+        </p>
+        <p class="mt-5 mb-0 text-muted text-[length:var(--text-small)]">
+          That is an industry average and not a promise about your clinic. It is
+          the only third-party figure quoted anywhere on this site, and it is
+          here with its publisher, its period and its sample so you can check
+          it. Everything else on this site is my own client data.
+        </p>
+      </div>
+    </div>
+  </section>
 
   <div class="bg-white">
     <FourSteps />

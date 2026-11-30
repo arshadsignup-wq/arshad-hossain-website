@@ -1,0 +1,504 @@
+---
+import { getCollection } from "astro:content";
+import ProofBar from "./ProofBar.astro";
+import ServiceForm from "./ServiceForm.astro";
+import LocationTrust from "./LocationTrust.astro";
+import AuditCtaBlock from "./AuditCtaBlock.astro";
+import SectionHead from "../ui/SectionHead.astro";
+import Receipt from "../ui/Receipt.astro";
+import Button from "../ui/Button.astro";
+import HandNote from "../ui/HandNote.astro";
+import { facts } from "../../data/facts";
+import {
+  COMPLIANCE,
+  industry,
+  tierCompare,
+  tierCopy,
+  tracks,
+  type Faq,
+  type Market,
+  type StateMarket,
+  type TrackId,
+} from "../../data/usa-locations";
+import { buildH1 } from "../../lib/us-pages";
+
+/**
+ * The body of every US state and city page.
+ *
+ * STATE AND CITY PAGES RENDER DIFFERENT SECTIONS ON PURPOSE. A state
+ * page routes and gives the state-level read; a city page makes the local
+ * argument. When both rendered the same ten sections, a state page and
+ * its own largest city measured 78% identical, and two same-tier cities
+ * in different states hit 79%, against a fail threshold of 80%.
+ *
+ * So: the comparison table, the first three moves, the scope list and the
+ * four steps are city-page sections. The metro directory and the
+ * state-level economics are state-page sections. Everything unique to a
+ * market lives in its record in src/data/usa-locations.ts.
+ *
+ * The comparison table invents nothing. It names what decides a booking
+ * and where most clinics sit against the one beating them, and it is
+ * written three times, once per market tier.
+ */
+
+interface Props {
+  market: Market | StateMarket;
+  track: TrackId;
+  /** Set on a city page. Absent on a state page. */
+  parent?: StateMarket;
+  siblings: { name: string; href: string }[];
+  siblingsLabel: string;
+  faqs: Faq[];
+}
+
+const { market, track, parent, siblings, siblingsLabel, faqs } = Astro.props;
+
+const isCity = Boolean(parent);
+const t = tracks[track];
+const other = tracks[track === "seo" ? "meta-ads" : "seo"];
+const tier = tierCopy[market.tier][track];
+const cities = isCity ? [] : ((market as StateMarket).cities ?? []);
+
+const base = parent ? `/usa/${parent.slug}/${market.slug}` : `/usa/${market.slug}`;
+const otherUrl = `${base}/${other.id}/`;
+const source = `${base.slice(1)}/${track}`;
+
+const cases = await getCollection("cases");
+const kase = cases.find((c) => c.id === (market.caseSlug ?? t.caseSlug))!;
+/* Which scope the documented case actually covers, so a Nevada case is
+   never presented as a Las Vegas one. */
+const caseScope = kase.data.market.includes(market.name)
+  ? market.name
+  : parent && kase.data.market.includes(parent.name)
+    ? parent.name
+    : null;
+
+const proofStats = [
+  facts.adSpendManaged,
+  facts.bestCplReduction,
+  facts.rankingClaim,
+  facts.experience,
+  facts.clients,
+];
+
+const tierLabel: Record<string, string> = {
+  "ultra-competitive": "Chain territory",
+  "growth-metro": "Still growing",
+  "emerging-market": "Winnable early",
+};
+---
+
+<div class="container-content pt-10">
+  <nav aria-label="Breadcrumb">
+    <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+      <li><a href="/" class="underline underline-offset-4">Home</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a href="/usa/" class="underline underline-offset-4">USA</a></li>
+      {
+        parent && (
+          <>
+            <li aria-hidden="true">/</li>
+            <li>
+              <a href={`/usa/${parent.slug}/${track}/`} class="underline underline-offset-4">
+                {parent.name}
+              </a>
+            </li>
+          </>
+        )
+      }
+      <li aria-hidden="true">/</li>
+      <li><span class="text-ink">{market.name} {t.label}</span></li>
+    </ol>
+  </nav>
+</div>
+
+{/* ===================== 1. HERO ===================== */}
+<section class="container-content pt-8 pb-section">
+  <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+    <div class="lg:col-span-7">
+      <p class="label-mono text-orange-ink m-0">
+        {t.eyebrow} &middot; {market.name}{parent && <>, {parent.name}</>}
+      </p>
+      <h1 class="mt-4 mb-0" style="font-size: var(--text-h1)">{buildH1(market, track)}</h1>
+
+      <p class="mt-7 mb-0 text-muted" style="font-size: var(--text-lead)">{market.lede[track]}</p>
+
+      <p class="mt-6 mb-0 text-muted">
+        {facts.adSpendManaged.value} in ad spend managed since {facts.since.value}, and every figure
+        on this site links to the screenshot it came from.
+        {" "}{parent ? parent.timeZone : (market as StateMarket).timeZone} time, reply within one
+        business day, from me.
+      </p>
+
+      <p class="mt-9 mb-0 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <Button href="/free-audit/">Get a free audit</Button>
+        <Button href={otherUrl} variant="link-arrow">{other.label} in {market.name}</Button>
+      </p>
+    </div>
+
+    <div class="lg:col-span-5">
+      <ServiceForm
+        title={`Get a free ${t.label} audit`}
+        blurb={`Send me your clinic's website and what you're running now. I'll check your tracking, your campaigns and your local search in ${market.name}, then tell you the three things I'd change first. Within one business day.`}
+        source={source}
+        service={track === "seo" ? "SEO & Content" : "Meta Ads"}
+      />
+    </div>
+  </div>
+</section>
+
+{/* ===================== 2. PROOF BAR ===================== */}
+<ProofBar stats={proofStats} />
+
+{/* ===================== 3. THE LOCAL PROBLEM ===================== */}
+<section class="bg-peach">
+  <div class="container-content py-section">
+    <SectionHead
+      eyebrow={`${market.name} right now`}
+      title={`What clinic owners in ${market.name} tell me first`}
+      lede={market.marketRead}
+    />
+
+    <ul class="mt-12 grid gap-6 list-none m-0 p-0 lg:grid-cols-3">
+      {
+        market.pains.map((p) => (
+          <li class="rounded-lg bg-white p-7">
+            <p class="m-0 font-display font-extrabold tracking-[-0.03em]" style="font-size: var(--text-h4)">
+              &ldquo;{p.q}&rdquo;
+            </p>
+            <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">{p.a[track]}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    {/* City pages only: the competitor comparison. */}
+    {
+      isCity && (
+        <div class="mt-14">
+          <h3 class="m-0" style="font-size: var(--text-h3)">
+            Your clinic against the one taking your bookings in {market.name}
+          </h3>
+          <p class="mt-4 mb-0 max-w-[68ch] text-muted">{tier.frame}</p>
+
+          <div class="mt-9 overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+              <caption class="sr-only">
+                What decides a booking in {market.name}, where most clinics sit, and where the
+                leading local clinic sits
+              </caption>
+              <thead>
+                <tr class="border-b border-line">
+                  <th scope="col" class="label-mono text-muted font-medium py-4 pr-6">What decides it</th>
+                  <th scope="col" class="label-mono text-muted font-medium py-4 pr-6">Most clinics</th>
+                  <th scope="col" class="label-mono text-muted font-medium py-4">The one beating you</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  tierCompare[market.tier].map((r) => (
+                    <tr class="border-b border-line align-top">
+                      <th scope="row" class="py-5 pr-6 font-semibold max-w-[22ch]">{r.decides}</th>
+                      <td class="py-5 pr-6 text-muted text-[length:var(--text-small)] max-w-[26ch]">{r.most}</td>
+                      <td class="py-5 text-[length:var(--text-small)] max-w-[26ch]">{r.best}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-5 mb-0 text-muted text-[length:var(--text-small)] max-w-[80ch]">
+            {industry.readReviews.value} of consumers read reviews and{" "}
+            {industry.aiForLocal.value} now use an AI assistant to find local businesses, up from 6%
+            a year earlier:{" "}
+            <a href={industry.readReviews.url} class="underline underline-offset-4" rel="nofollow">
+              {industry.readReviews.source}
+            </a>, {industry.readReviews.sample}. The rest of the table is what I find in accounts,
+            not a published statistic.
+          </p>
+        </div>
+      )
+    }
+
+    <div class="mt-12 rounded-md border-l-2 border-orange-ink bg-white p-5 max-w-[72ch]">
+      <p class="label-mono text-muted m-0">The straight answer</p>
+      <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">{market.straightTalk}</p>
+    </div>
+  </div>
+</section>
+
+{/* ============ 4a. STATE PAGES: THE METROS ============ */}
+{
+  !isCity && (
+    <section class="container-content py-section">
+      {cities.length > 0 && (
+      <SectionHead
+        eyebrow="Inside the state"
+        title={`The ${market.name} markets with their own page`}
+        lede={`These are not the same market and they do not get the same work. Each page says what I would do there and where I would tell you not to spend.`}
+      />
+      )}
+      {cities.length > 0 && (
+      <ul class="mt-12 grid gap-6 list-none m-0 p-0 md:grid-cols-2">
+        {
+          cities.map((c) => (
+            <li class="flex flex-col rounded-lg bg-white p-7">
+              <div class="flex items-baseline justify-between gap-4">
+                <h3 class="m-0" style="font-size: var(--text-h3)">{c.name}</h3>
+                <span class="label-mono text-orange-ink shrink-0">{tierLabel[c.tier]}</span>
+              </div>
+              <p class="mt-4 mb-0 text-muted text-[length:var(--text-small)] grow">{c.straightTalk}</p>
+              <p class="mt-6 mb-0 flex flex-wrap gap-x-6 gap-y-2 text-[length:var(--text-small)]">
+                <a
+                  href={`/usa/${market.slug}/${c.slug}/meta-ads/`}
+                  class="font-semibold text-ink underline decoration-2 decoration-orange underline-offset-4"
+                >
+                  Meta Ads
+                </a>
+                <a
+                  href={`/usa/${market.slug}/${c.slug}/seo/`}
+                  class="font-semibold text-ink underline decoration-2 decoration-orange underline-offset-4"
+                >
+                  SEO
+                </a>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+      )}
+
+      {cities.length === 0 && (
+        <SectionHead
+          eyebrow="How this state is served"
+          title={`One person, working across ${market.name}`}
+          lede={`There is no separate page for each ${market.name} city, because a page that only repeats a place name is worth less to you than this sentence. The work is the same wherever you are in the state, and the targeting follows how far your patients actually travel.`}
+        />
+      )}
+
+      <div class="mt-10 rounded-lg border border-line bg-paper p-7 max-w-[72ch]">
+        <h3 class="m-0" style="font-size: var(--text-h4)">Work out what a patient is worth first</h3>
+        <p class="mt-4 mb-0 text-muted text-[length:var(--text-small)]">
+          The {industry.spendPerVisit.source}'s {industry.spendPerVisit.period} puts{" "}
+          {industry.spendPerVisit.what} at <strong class="text-ink">{industry.spendPerVisit.value}</strong>,
+          across {industry.spendPerVisit.sample}. Work out what three extra booked patients a month
+          is worth to you, repeat treatments included, before you talk to me or anyone else about
+          fees. If it does not comfortably clear what marketing costs, fix pricing or the front desk
+          first and the audit will say so. That is an industry average, not a promise about your
+          clinic.
+        </p>
+      </div>
+    </section>
+  )
+}
+
+{/* ============ 4b. CITY PAGES: SCOPE AND THE FIRST THREE MOVES ============ */}
+{
+  isCity && (
+    <section class="container-content py-section">
+      <SectionHead
+        eyebrow="What you get"
+        title={`The first three moves in ${market.name}`}
+        lede="Not a generic checklist. This is what I would do in your market, in this order, and the free audit tells you whether I was right before you pay for any of it."
+      />
+
+      <div class="mt-12 grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <ol class="lg:col-span-7 list-none m-0 p-0 flex flex-col gap-5">
+          {
+            market.firstMoves[track].map((m, i) => (
+              <li class="flex gap-5">
+                <span
+                  class="grid place-items-center shrink-0 w-9 h-9 rounded-full bg-peach font-display font-extrabold text-ink text-[length:var(--text-small)]"
+                  aria-hidden="true"
+                >
+                  {i + 1}
+                </span>
+                <p class="m-0 pt-1.5">{m}</p>
+              </li>
+            ))
+          }
+        </ol>
+
+        <div class="lg:col-span-5 rounded-lg bg-white p-7">
+          <p class="label-mono text-orange-ink m-0">Days 1 to 7</p>
+          <ul class="mt-5 list-none m-0 p-0 flex flex-col gap-3">
+            {
+              tier.quickWins.map((q) => (
+                <li class="flex gap-3 text-[length:var(--text-small)]">
+                  <span class="text-orange-ink shrink-0 font-semibold" aria-hidden="true">&check;</span>
+                  <span>{q}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="label-mono text-orange-ink m-0 mt-7 pt-6 border-t border-line">Every month after</p>
+          <ul class="mt-5 list-none m-0 p-0 flex flex-col gap-3">
+            {
+              tier.ongoing.map((q) => (
+                <li class="flex gap-3 text-[length:var(--text-small)]">
+                  <span class="text-orange-ink shrink-0 font-semibold" aria-hidden="true">&check;</span>
+                  <span>{q}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="mt-7 mb-0 pt-6 border-t border-line text-[length:var(--text-small)]">
+            <a href={t.servicePage} class="underline underline-offset-4">Full scope and terms</a>
+            <span class="text-muted">, which do not change by city.</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-10 rounded-md border-l-2 border-orange-ink bg-white p-5 max-w-[72ch]">
+        <p class="label-mono text-muted m-0">{COMPLIANCE.heading}</p>
+        <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">{COMPLIANCE.body}</p>
+        <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">{COMPLIANCE.claims}</p>
+      </div>
+    </section>
+  )
+}
+
+{/* ===================== 5. CASE STUDY ===================== */}
+<section class="section-inverse">
+  <div class="container-content py-section">
+    <SectionHead
+      tone="dark"
+      eyebrow={caseScope ? `Documented in ${caseScope}` : "The nearest documented case"}
+      title={kase.data.title}
+      lede={kase.data.lesson.headline}
+    />
+
+    <div class="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-14 lg:items-start">
+      <div class="lg:col-span-5">
+        <Receipt
+          receipt={kase.data.receipts[0]}
+          context={`${kase.data.client} · ${kase.data.market}`}
+          tone="dark"
+          caseHref={`/cases/${kase.id}/`}
+          caseTitle={kase.data.client}
+          id={`us-${market.slug}-${track}`}
+        />
+      </div>
+      <div class="lg:col-span-7">
+        <div class="rounded-md border-l-2 border-orange bg-white/10 p-5">
+          <p class="label-mono text-orange m-0">
+            {caseScope ? "Why this one is here" : "What this is not"}
+          </p>
+          <p class="mt-2 mb-0 text-on-inverse-muted text-[length:var(--text-small)]">
+            {
+              caseScope
+                ? `This account was run in ${caseScope}, which makes it the fairest place on this site to judge me: hold your own numbers against a documented one from your own market. The caveats on the case study matter as much as the headline, and it is not a medspa.`
+                : `This one is not from ${market.name}. It is American work with the screenshot attached, which is a weaker claim than a local result, and you should know which of the two you are looking at.`
+            }
+          </p>
+        </div>
+        <p class="mt-7 mb-0 flex flex-wrap gap-x-8 gap-y-3">
+          <Button href={`/cases/${kase.id}/`} variant="link-arrow">
+            Read the {kase.data.client} case study
+          </Button>
+          <Button href="/cases/" variant="link-arrow">All case studies</Button>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{/* ===================== 6. HOW IT WORKS (city pages) ===================== */}
+{
+  isCity && (
+    <section class="bg-white">
+      <div class="container-content py-section">
+        <SectionHead
+          eyebrow="How the work runs"
+          title="Four steps, in this order"
+          lede="Measuring before spending is what separates a real improvement from a number that moved on its own."
+        />
+        <ol class="mt-12 grid gap-x-8 gap-y-10 list-none m-0 p-0 md:grid-cols-2 lg:grid-cols-4">
+          {
+            [
+              ["Audit", "Account, tracking, rankings, nearest competitor. Three fixes in writing."],
+              ["Measure", "Verified before any budget moves."],
+              ["Fix and test", "In stages, so we know which change did what."],
+              ["Report", "Monthly, in plain language, weak months included."],
+            ].map(([h, p], i) => (
+              <li>
+                <span
+                  class="grid place-items-center w-11 h-11 rounded-full bg-orange text-ink font-display font-extrabold text-[length:var(--text-small)]"
+                  aria-hidden="true"
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 class="mt-5 mb-0" style="font-size: var(--text-h3)">{h}</h3>
+                <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">{p}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+{/* ============ 7 AND 8. TESTIMONIAL, WHO YOU HIRE, PROMISES ============ */}
+<LocationTrust />
+
+{/* ===================== 9. FAQS AND LINKS ===================== */}
+<section class="bg-white">
+  <div class="container-content py-section">
+    <SectionHead
+      align="center"
+      eyebrow="Before you get in touch"
+      title={`${t.label} in ${market.name}: the questions I get asked`}
+    />
+    <div class="mt-12 max-w-3xl mx-auto border-t border-line">
+      {
+        faqs.map((f) => (
+          <details class="border-b border-line group">
+            <summary class="flex items-center justify-between gap-6 cursor-pointer list-none py-5 min-h-11 font-display font-extrabold tracking-[-0.03em] text-[length:var(--text-h4)]">
+              {f.q}
+              <span
+                aria-hidden="true"
+                class="shrink-0 grid place-items-center w-8 h-8 rounded-full bg-orange text-ink transition-transform duration-200 group-open:rotate-45"
+              >
+                +
+              </span>
+            </summary>
+            <p class="mt-0 mb-6 max-w-[68ch] text-muted">{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+
+    {siblings.length > 0 && (
+      <div class="mt-16 pt-10 border-t border-line">
+        <div class="flex flex-wrap items-baseline justify-between gap-4">
+          <h3 class="m-0" style="font-size: var(--text-h4)">{siblingsLabel}</h3>
+          <a href="/usa/" class="underline underline-offset-4 text-[length:var(--text-small)]">
+            All US locations
+          </a>
+        </div>
+        <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-3 list-none m-0 p-0 text-[length:var(--text-small)]">
+          {
+            siblings.map((s) => (
+              <li>
+                <a href={s.href} class="underline underline-offset-4">{s.name}</a>
+              </li>
+            ))
+          }
+        </ul>
+        <HandNote direction="down-right" class="mt-8 hidden lg:flex">
+          Your city not here? Ask. I would rather say no than build a page for it.
+        </HandNote>
+      </div>
+    )}
+  </div>
+</section>
+
+{/* ===================== 10. FINAL CTA ===================== */}
+<AuditCtaBlock source={`${source}/audit-block`} />
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

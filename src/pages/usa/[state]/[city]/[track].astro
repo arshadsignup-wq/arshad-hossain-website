@@ -1,0 +1,61 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import UsMarketPage from "../../../../components/sections/UsMarketPage.astro";
+import { tracks, type Market, type StateMarket, type TrackId } from "../../../../data/usa-locations";
+import { cityPaths } from "../../../../data/usa-markets";
+import { buildDescription, buildFaqs, buildTitle } from "../../../../lib/us-pages";
+import { breadcrumbs, faqPage, place, service } from "../../../../lib/schema";
+
+/** One page per major metro, per service track. */
+export function getStaticPaths() {
+  return cityPaths.map(({ state, city, track }) => ({
+    params: { state: state.slug, city: city.slug, track },
+    props: { state, city, track },
+  }));
+}
+
+const { state, city, track } = Astro.props as { state: StateMarket; city: Market; track: TrackId };
+const t = tracks[track];
+
+const faqs = buildFaqs(city, track, state);
+const title = buildTitle(city, track);
+const description = buildDescription(city, track);
+
+const site = Astro.site!.href;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const stateUrl = `${site}usa/${state.slug}/${track}/`;
+
+const schema = [
+  service({
+    name: `${t.label} for medspas and aesthetic clinics in ${city.name}, ${state.name}`,
+    description,
+    url,
+    site,
+    areaServed: place(city.name, "US", state.name),
+  }),
+  faqPage(faqs, url),
+  breadcrumbs(site, [
+    ["United States", `${site}usa/`],
+    [`${state.name} ${t.label}`, stateUrl],
+    [`${city.name} ${t.label}`, url],
+  ]),
+];
+
+const siblings = [
+  { name: `All of ${state.name}`, href: `/usa/${state.slug}/${track}/` },
+  ...state.cities
+    .filter((c) => c.slug !== city.slug)
+    .map((c) => ({ name: c.name, href: `/usa/${state.slug}/${c.slug}/${track}/` })),
+];
+---
+
+<Base title={title} description={description} schema={schema}>
+  <UsMarketPage
+    market={city}
+    track={track}
+    parent={state}
+    siblings={siblings}
+    siblingsLabel={`Other ${state.name} markets`}
+    faqs={faqs}
+  />
+</Base>

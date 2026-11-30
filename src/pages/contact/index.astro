@@ -1,0 +1,244 @@
+---
+import Base from "../../layouts/Base.astro";
+import SectionHead from "../../components/ui/SectionHead.astro";
+import { forms, identity, facts } from "../../data/facts";
+import { breadcrumbs } from "../../lib/schema";
+
+/**
+ * Contact (brief 10.8). The lower-commitment path for someone who isn't
+ * ready to hand over an account: a short form, no qualifying questions,
+ * and a pointer to /free-audit/ for anyone who wants the full review.
+ *
+ * Field names are carried over from the old page so Formspree submissions
+ * keep the same shape in Arshad's inbox: name, email, company, service,
+ * message, plus the _gotcha honeypot and _subject.
+ *
+ * NO EMAIL ADDRESS ANYWHERE, and that is deliberate (the old site's
+ * CLAUDE.md is explicit about it). identity.email is null until Arshad
+ * says otherwise; everything routes through the form.
+ */
+
+const services = [
+  "Meta Ads",
+  "SEO & Content",
+  "Messenger & Conversation Ads",
+  "Full-Funnel Strategy",
+  "Analytics & Tracking",
+  "Audit & Consulting",
+  "Other",
+];
+
+const atAGlance = [
+  ["Response time", "Within one business day"],
+  ["Working with", facts.countries.caveat!],
+  ["How it runs", identity.timezoneNote],
+];
+
+const site = Astro.site!.href;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+const schema = [
+  { "@type": "ContactPage", "@id": `${url}#contact`, url, mainEntity: { "@id": `${site}#arshad` } },
+  breadcrumbs(site, [["Contact", url]]),
+];
+
+---
+
+<Base
+  title="Contact Arshad Hossain"
+  description="Tell me what you're seeing in the account and I'll tell you what I think is going on. Reply within one business day, no call unless you want one."
+  schema={schema}
+>
+  <div class="container-content pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+        <li><a href="/" class="underline underline-offset-4">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink">Contact</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  <section class="container-content pt-8 pb-section">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      {/* ---------- left: the pitch ---------- */}
+      <div class="lg:col-span-5">
+        <h1 class="m-0 max-w-[18ch]" style="font-size: var(--text-h1)">
+          Not sure what you need yet?
+        </h1>
+        <p class="mt-7 mb-0 text-muted" style="font-size: var(--text-lead)">
+          That's fine: most people aren't. Tell me what you're seeing. Leads
+          that stopped converting, a cost per result that keeps climbing,
+          competitors outranking you. I'll tell you what I think is going on.
+        </p>
+        <p class="mt-6 mb-0 text-muted">
+          If you'd rather I looked at the account first, use the
+          {" "}<a href="/free-audit/" class="font-semibold text-ink underline decoration-2 decoration-orange underline-offset-4">free audit form</a>{" "}
+          instead. It asks the questions I need to do a proper review.
+        </p>
+
+        <dl class="mt-12 m-0 flex flex-col gap-px bg-line rounded-lg overflow-hidden">
+          {
+            atAGlance.map(([k, v]) => (
+              <div class="bg-white p-6">
+                <dt class="label-mono text-muted m-0">{k}</dt>
+                <dd class="mt-1.5 m-0 font-semibold">{v}</dd>
+              </div>
+            ))
+          }
+          <div class="bg-white p-6">
+            <dt class="label-mono text-muted m-0">LinkedIn</dt>
+            <dd class="mt-1.5 m-0">
+              <a
+                href={identity.linkedin}
+                rel="me noopener"
+                class="font-semibold text-ink underline decoration-2 decoration-orange underline-offset-4"
+              >
+                {identity.name}
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      {/* ---------- right: the form ---------- */}
+      <div class="lg:col-span-7">
+        <div class="rounded-lg bg-white p-8 sm:p-10">
+          <h2 class="m-0 font-display font-extrabold tracking-[-0.03em]" style="font-size: var(--text-h3)">
+            Send me a message
+          </h2>
+          <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">
+            Everything except the service is required. I read every one myself.
+          </p>
+
+          <form action={forms.contact} method="POST" class="mt-8 flex flex-col gap-5">
+            <input type="hidden" name="_subject" value="Contact - contact page" />
+            <input type="hidden" name="form_type" value="contact" />
+            <input type="hidden" name="source_page" value="contact" />
+            <input type="hidden" name="_next" value="https://www.arshadhossain.com/contact/thanks/" />
+            <div class="hidden" aria-hidden="true">
+              <label>Leave this empty
+                <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+              </label>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="k-name" class="block label-mono text-muted mb-1.5">
+                  Name <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="k-name" name="name" type="text" required autocomplete="name"
+                  class="w-full min-h-12 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)]"
+                />
+              </div>
+              <div>
+                <label for="k-email" class="block label-mono text-muted mb-1.5">
+                  Email <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="k-email" name="email" type="email" required autocomplete="email"
+                  class="w-full min-h-12 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)]"
+                />
+              </div>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="k-company" class="block label-mono text-muted mb-1.5">
+                  Company <span class="normal-case tracking-normal">(optional)</span>
+                </label>
+                <input
+                  id="k-company" name="company" type="text" autocomplete="organization"
+                  class="w-full min-h-12 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)]"
+                />
+              </div>
+              <div>
+                <label for="k-service" class="block label-mono text-muted mb-1.5">
+                  Service <span class="normal-case tracking-normal">(optional)</span>
+                </label>
+                <select
+                  id="k-service" name="service"
+                  class="w-full min-h-12 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)]"
+                >
+                  <option value="">Select a service</option>
+                  {services.map((s) => <option value={s}>{s}</option>)}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="k-msg" class="block label-mono text-muted mb-1.5">
+                What's going on? <span aria-hidden="true">*</span>
+              </label>
+              <textarea
+                id="k-msg" name="message" rows="6" required
+                placeholder="e.g. Our cost per lead has doubled since August and I can't tell whether it's the creative or the tracking."
+                class="w-full py-3 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)] placeholder:text-muted"
+              ></textarea>
+            </div>
+
+            {/* TODO(arshad): no /privacy/ page exists yet, so this consent
+                line deliberately does not link anywhere. A consent
+                checkbox pointing at a 404 is worse than none. */}
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox" name="consent" required
+                class="mt-1 shrink-0 w-5 h-5 accent-[var(--color-orange-ink)]"
+              />
+              <span class="text-[length:var(--text-small)] text-muted">
+                I'm happy for Arshad to use these details to reply to my enquiry.
+                <span aria-hidden="true"> *</span>
+              </span>
+            </label>
+
+            <button
+              type="submit"
+              class="group inline-flex items-center justify-center gap-3 self-start rounded-pill min-h-12 pl-6 pr-1.5 bg-ink text-paper font-medium transition-colors hover:bg-black"
+            >
+              Send message
+              <span
+                aria-hidden="true"
+                class="grid place-items-center w-9 h-9 shrink-0 rounded-full bg-orange text-ink transition-transform duration-200 ease-soft group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2.5 8h11m0 0L9 3.5M13.5 8 9 12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </button>
+
+            <p class="m-0 text-muted text-[length:var(--text-small)]">
+              Your details are only used to reply to you. No list, no
+              newsletter, nothing passed on.
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ---------- what happens next ---------- */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <SectionHead
+        eyebrow="What happens next"
+        title="No funnel, no sequence, no call you didn't ask for"
+      />
+      <ol class="mt-12 grid gap-6 list-none m-0 p-0 md:grid-cols-3">
+        {
+          [
+            ["Within one business day", "A written reply from me, not an auto-responder. If I need more detail to answer properly, I'll ask for exactly what."],
+            ["A straight read", "What I think is happening, and whether it's worth paying anyone to fix. Sometimes the answer is that your current setup is fine."],
+            ["Your call after that", "If it's a fit I'll suggest the next step, which is usually the free audit. If it isn't, I'll say so and point you somewhere better."],
+          ].map(([h, p], i) => (
+            <li class="rounded-lg bg-white p-7">
+              <p class="label-mono text-orange-ink m-0">{String(i + 1).padStart(2, "0")}</p>
+              <p class="mt-4 mb-0 font-semibold" style="font-size: var(--text-h4)">{h}</p>
+              <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">{p}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</Base>

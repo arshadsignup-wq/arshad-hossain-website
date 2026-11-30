@@ -1,0 +1,226 @@
+---
+import Base from "../../layouts/Base.astro";
+import Button from "../../components/ui/Button.astro";
+import SectionHead from "../../components/ui/SectionHead.astro";
+import { benchmarks, identity } from "../../data/facts";
+
+/**
+ * Benchmark hub (brief 2.5). Two data pages with enough comparable
+ * accounts behind them, plus the results that don't yet form a set and
+ * therefore live as individual cases.
+ *
+ * The "other documented results" table exists so the record is complete.
+ * Five results with one account each are not a benchmark, and promoting
+ * them to one would be exactly the thing this section criticises.
+ */
+
+const sets = [
+  {
+    eyebrow: "Meta Ads &middot; US & Canada",
+    title: "Facebook Ads cost per lead",
+    range: benchmarks.facebookCpl.range,
+    body: "Five accounts, 2023-2026. Cost per lead from $3.91 to $12.23, with vertical, country, spend and sample size for each.",
+    href: benchmarks.facebookCpl.href,
+  },
+  {
+    eyebrow: "Messenger Ads &middot; Bangladesh",
+    title: "Click-to-Messenger ad costs",
+    range: benchmarks.messengerCost.range,
+    body: "Three campaigns, 2025. Conversations at $0.02 to $0.04, including one producing 12,813 for $576.51.",
+    href: benchmarks.messengerCost.href,
+  },
+];
+
+const others = [
+  {
+    result: "121 purchases at $0.71 average, best product $0.32",
+    channel: "Facebook conversion ads",
+    client: "Fashion e-commerce, Bangladesh",
+    slug: "wardrobe-by-syra",
+  },
+  {
+    result: "333,110 Reel views, 96% non-followers, 40,000 Tk extra outlet sales in 2 days",
+    channel: "Organic creative",
+    client: "Fashion e-commerce, Bangladesh",
+    slug: "wardrobe-by-syra",
+  },
+  {
+    result: "Page 1 in three months from zero organic traffic, +75% traffic, 516 clicks",
+    channel: "Medical SEO",
+    client: "Clinic, Singapore",
+    slug: "alami-clinic",
+  },
+  {
+    result: "#1 for “takaful insurance in canada” and “shariah insurance in canada”",
+    channel: "SEO",
+    client: "Islamic insurance fintech, Canada",
+    slug: "gettakaful",
+  },
+  {
+    result: "Page 1 for “AI in home farming” from a standing start",
+    channel: "SEO",
+    client: "AgriTech platform, Toronto",
+    slug: "aifarming",
+  },
+];
+
+const method = [
+  "Read directly from Meta Ads Manager, Google Search Console or Google Analytics on accounts I managed.",
+  "Nothing is modelled, estimated or extrapolated. Where a campaign is still running and a final figure would mislead, the table says so rather than dividing two numbers.",
+  "Each figure links to the case study carrying the screenshot it came from. Two clients are anonymous at their request; that is noted on their pages.",
+  "Markets are never blended. US lead-generation costs and Bangladeshi conversational-commerce costs live on separate pages because averaging them would produce a number that is true of nothing.",
+];
+---
+
+<Base
+  title="Ad benchmarks from accounts I managed myself"
+  description="Meta Ads and Messenger benchmarks read from accounts I managed, not aggregated from surveys. Every figure links to the screenshot it came from. CC BY 4.0."
+>
+  <div class="container-content pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+        <li><a href="/" class="underline underline-offset-4">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink">Benchmarks</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  <section class="container-content pt-8 pb-section">
+    <h1 class="m-0 max-w-[24ch]" style="font-size: var(--text-h1)">
+      Benchmarks from accounts I managed myself
+    </h1>
+    <p class="mt-7 mb-0 max-w-[64ch] text-muted" style="font-size: var(--text-lead)">
+      Most published advertising benchmarks are aggregates of aggregates. These
+      are not. Every figure below comes from an advertising or search account I
+      personally managed, and every one links to a case study showing the
+      reporting it was read from.
+    </p>
+    <p class="mt-7 mb-0 text-muted text-[length:var(--text-small)]">
+      Last reviewed {benchmarks.lastReviewed} &middot; published under {benchmarks.license}
+    </p>
+  </section>
+
+  {/* ---------- the two sets ---------- */}
+  <section class="bg-white">
+    <div class="container-content py-section">
+      <SectionHead eyebrow="The benchmark sets" title="Two sets with enough accounts behind them" />
+      <ul class="mt-12 grid gap-6 list-none m-0 p-0 md:grid-cols-2">
+        {
+          sets.map((s) => (
+            <li>
+              <a
+                href={s.href}
+                class="group flex flex-col h-full rounded-lg bg-paper p-8 no-underline text-ink transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
+              >
+                <p class="label-mono text-orange-ink m-0" set:html={s.eyebrow} />
+                <p
+                  class="mt-5 mb-0 font-display font-extrabold tracking-[-0.04em] leading-none text-orange-ink"
+                  style="font-size: var(--text-metric-sm)"
+                >
+                  {s.range}
+                </p>
+                <p class="mt-5 mb-0 font-semibold" style="font-size: var(--text-h4)">{s.title}</p>
+                <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)] grow">{s.body}</p>
+                <p class="mt-7 mb-0 pt-5 border-t border-line">
+                  <span class="font-semibold underline decoration-2 decoration-orange underline-offset-[6px]">
+                    See the data
+                  </span>
+                </p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {/* ---------- other documented results ---------- */}
+  <section class="container-content py-section">
+    <SectionHead
+      eyebrow="Other documented results"
+      title="Not benchmarks, and labelled as such"
+      lede="These don't yet have enough comparable accounts behind them to form a benchmark set, so they live as individual case studies rather than as data pages. Listed here so the full record is in one place."
+    />
+
+    <div class="mt-12 overflow-x-auto">
+      <table class="w-full border-collapse text-[length:var(--text-small)] min-w-[44rem]">
+        <thead>
+          <tr>
+            {
+              ["Result", "Channel", "Client & market", "Source"].map((c) => (
+                <th
+                  scope="col"
+                  class="label-mono text-muted text-left font-medium border-b border-ink pb-3 pr-5 align-bottom"
+                >
+                  {c}
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            others.map((o) => (
+              <tr>
+                <th scope="row" class="border-b border-line py-4 pr-5 text-left align-top font-semibold max-w-[28rem]">
+                  {o.result}
+                </th>
+                <td class="border-b border-line py-4 pr-5 align-top text-muted">{o.channel}</td>
+                <td class="border-b border-line py-4 pr-5 align-top text-muted">{o.client}</td>
+                <td class="border-b border-line py-4 align-top">
+                  <a
+                    href={`/cases/${o.slug}/`}
+                    class="font-semibold text-ink underline decoration-2 decoration-orange underline-offset-4"
+                  >
+                    Case study
+                  </a>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {/* ---------- method ---------- */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <SectionHead eyebrow="Method" title="How these figures are produced" />
+      <ul class="mt-10 grid gap-6 list-none m-0 p-0 max-w-4xl md:grid-cols-2">
+        {
+          method.map((m) => (
+            <li class="rounded-md bg-white p-6 text-muted text-[length:var(--text-small)]">{m}</li>
+          ))
+        }
+      </ul>
+      <p class="mt-10 mb-0 max-w-[58ch] font-semibold" style="font-size: var(--text-h4)">
+        If you find a figure on this site you can't trace to a screenshot, tell
+        me and I'll either produce it or remove the claim.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-inverse">
+    <div class="container-content py-section">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <h2 class="m-0 text-on-inverse" style="font-size: var(--text-h2)">
+            Want your own numbers read the same way?
+          </h2>
+          <p class="mt-5 mb-0 text-on-inverse-muted max-w-[52ch]" style="font-size: var(--text-lead)">
+            Send me the account. You get the three things worth fixing first, in
+            writing, with the figure each one should move.
+          </p>
+        </div>
+        <div class="lg:col-span-5 lg:text-right">
+          <Button href="/free-audit/" variant="primary">Get a free audit</Button>
+          <p class="mt-4 mb-0 text-on-inverse-muted text-[length:var(--text-small)]">
+            {identity.timezoneNote}.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

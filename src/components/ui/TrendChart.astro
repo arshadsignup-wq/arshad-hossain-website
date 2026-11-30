@@ -1,0 +1,190 @@
+---
+/**
+ * Inline SVG trend chart. No chart library (brief 7.5, 13.4).
+ *
+ * Built for the shape that actually tells the story: a cost that falls in
+ * STEPS rather than smoothly. The Scalp Shop went $86 -> $14 -> $3.91, and the
+ * two steps had different causes. A line that just slopes down hides that; a
+ * stepped line with labelled drops is the thinking made visible.
+ */
+
+export interface Point {
+  label: string;
+  value: number;
+  /** What caused the move to this point. This is the part worth reading. */
+  cause?: string;
+}
+
+interface Props {
+  points: Point[];
+  /** Prefix for value labels, e.g. "$". */
+  unit?: string;
+  tone?: "light" | "dark";
+  /** Accessible description of what the chart shows. */
+  caption: string;
+}
+
+const { points, unit = "", tone = "dark", caption } = Astro.props;
+
+const W = 680;
+const H = 260;
+const PAD = { t: 34, r: 24, b: 54, l: 24 };
+
+const values = points.map((p) => p.value);
+const max = Math.max(...values);
+const innerW = W - PAD.l - PAD.r;
+const innerH = H - PAD.t - PAD.b;
+
+/* Log-ish scaling: a linear axis from 86 to 3.91 flattens the second drop into
+   nothing, which would visually erase the more interesting of the two moves. */
+const scaleY = (v: number) => {
+  const lo = Math.log(Math.min(...values) * 0.72);
+  const hi = Math.log(max * 1.06);
+  return PAD.t + innerH - ((Math.log(v) - lo) / (hi - lo)) * innerH;
+};
+const scaleX = (i: number) =>
+  PAD.l + (points.length === 1 ? innerW / 2 : (i / (points.length - 1)) * innerW);
+
+const coords = points.map((p, i) => ({ ...p, x: scaleX(i), y: scaleY(p.value) }));
+
+/* Stepped, not sloped. A straight line between $86 and $3.91 draws a smooth
+   decline, which is the opposite of what happened and undercuts the only
+   point worth making: the cost held at a level, then dropped again for a
+   different reason. The staircase shows the plateau. */
+const line = coords
+  .map((c, i) =>
+    i === 0
+      ? `M${c.x},${c.y}`
+      : `L${c.x},${coords[i - 1].y} L${c.x},${c.y}`,
+  )
+  .join(" ");
+const area = `${line} L${coords.at(-1)!.x},${PAD.t + innerH} L${coords[0].x},${PAD.t + innerH} Z`;
+
+const dark = tone === "dark";
+const stroke = dark ? "var(--color-orange)" : "var(--color-orange-ink)";
+const gridCol = dark ? "rgb(255 255 255 / 0.14)" : "var(--color-line)";
+const labelCol = dark ? "var(--color-on-inverse-muted)" : "var(--color-muted)";
+const valueCol = dark ? "#FFFFFF" : "var(--color-ink)";
+const uid = Math.random().toString(36).slice(2, 8);
+---
+
+<figure class="m-0">
+  <svg
+    viewBox={`0 0 ${W} ${H}`}
+    class="w-full h-auto overflow-visible"
+    role="img"
+    aria-label={caption}
+    preserveAspectRatio="xMidYMid meet"
+  >
+    <defs>
+      <linearGradient id={`fill-${uid}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color={stroke} stop-opacity={dark ? "0.26" : "0.16"} />
+        <stop offset="100%" stop-color={stroke} stop-opacity="0" />
+      </linearGradient>
+    </defs>
+
+    {/* Baseline rule only - a full grid would add noise, not information. */}
+    <line
+      x1={PAD.l}
+      y1={PAD.t + innerH}
+      x2={W - PAD.r}
+      y2={PAD.t + innerH}
+      stroke={gridCol}
+      stroke-width="1"
+    />
+
+    <path d={area} fill={`url(#fill-${uid})`} class="chart-area" />
+    <path
+      d={line}
+      fill="none"
+      stroke={stroke}
+      stroke-width="2.5"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+      class="chart-line"
+    />
+
+    {
+      coords.map((c, i) => (
+        <g>
+          {/* Guide down to the axis, so each plateau's level is readable. */}
+          <line
+            x1={c.x}
+            y1={c.y}
+            x2={c.x}
+            y2={PAD.t + innerH}
+            stroke={gridCol}
+            stroke-width="1"
+            stroke-dasharray="2 4"
+          />
+          <circle cx={c.x} cy={c.y} r="5" fill={dark ? "var(--color-inverse)" : "#FFFFFF"} stroke={stroke} stroke-width="2.5" />
+          <text
+            x={c.x}
+            y={c.y - 16}
+            text-anchor={i === 0 ? "start" : i === coords.length - 1 ? "end" : "middle"}
+            fill={valueCol}
+            class="chart-value"
+            style="font-family:var(--font-display);font-weight:800;font-size:23px;letter-spacing:-0.02em"
+          >
+            {unit}{c.value}
+          </text>
+          <text
+            x={c.x}
+            y={PAD.t + innerH + 22}
+            text-anchor={i === 0 ? "start" : i === coords.length - 1 ? "end" : "middle"}
+            fill={labelCol}
+            style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.06em;text-transform:uppercase"
+          >
+            {c.label}
+          </text>
+          {c.cause && (
+            <text
+              x={c.x}
+              y={PAD.t + innerH + 40}
+              text-anchor={i === 0 ? "start" : i === coords.length - 1 ? "end" : "middle"}
+              fill={labelCol}
+              style="font-family:var(--font-mono);font-size:11px"
+            >
+              {c.cause}
+            </text>
+          )}
+        </g>
+      ))
+    }
+  </svg>
+  <figcaption class="sr-only">{caption}</figcaption>
+</figure>
+
+<style>
+  /* Draw once on entry (brief 7.8). Cancelled by the global reduced-motion
+     rule, which zeroes animation-duration. */
+  .chart-line {
+    stroke-dasharray: 1400;
+    stroke-dashoffset: 1400;
+    animation: draw 1100ms ease-out 120ms forwards;
+  }
+  .chart-area,
+  .chart-value {
+    opacity: 0;
+    animation: fade 600ms ease-out 700ms forwards;
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes fade {
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chart-line {
+      stroke-dashoffset: 0;
+    }
+    .chart-area,
+    .chart-value {
+      opacity: 1;
+    }
+  }
+</style>

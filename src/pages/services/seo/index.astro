@@ -1,0 +1,469 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import ServiceForm from "../../../components/sections/ServiceForm.astro";
+import SectionHead from "../../../components/ui/SectionHead.astro";
+import Receipt from "../../../components/ui/Receipt.astro";
+import Button from "../../../components/ui/Button.astro";
+import HandNote from "../../../components/ui/HandNote.astro";
+import { faqPage, breadcrumbs, service } from "../../../lib/schema";
+import { identity, unconfirmed } from "../../../data/facts";
+
+/**
+ * SEO and AI search visibility for medspas and aesthetic clinics.
+ *
+ * Built to the same template as the Meta Ads page, deliberately: Arshad
+ * sells both equally and a visitor should not be able to tell which one
+ * he would rather sell. Same structure, same depth, same proof treatment.
+ *
+ * HONESTY (rule 1). Arshad confirmed on 30 Nov 2026 that he has ranked
+ * clinic clients #1 within three months. The published cases that carry
+ * screenshots are Pretty Party Platters (670 -> 2,800 organic visits) and
+ * Alami Clinic (page one in three months, Singapore). Alami is not yet
+ * migrated into the content collection, so it is named in copy but has no
+ * Receipt card. Do not fabricate one.
+ */
+
+const cases = await getCollection("cases");
+const platters = cases.find((c) => c.id === "pretty-party-platters")!;
+
+const goodFit = [
+  "A clinic people search for by treatment, not by your name",
+  "Already visible somewhere, but not where the booking happens",
+  "Competing against clinics with far more reviews or far more pages",
+  "Willing to give it three to six months, because search compounds slowly",
+];
+
+const notFit = [
+  "Needing bookings this month and nothing else. Start with Meta Ads",
+  "Expecting a guaranteed position. Nobody controls that",
+  "Unwilling to approve content, because nothing can publish without you",
+];
+
+const signs = [
+  {
+    q: "“We rank, but the phone doesn't ring.”",
+    a: "Usually the rankings are for terms nobody books from. Ranking for the treatment plus the city is a different job from ranking for your own name.",
+  },
+  {
+    q: "“The clinic down the road is always above us.”",
+    a: "Often reviews and Google Business Profile rather than the website. The map pack is its own ranking system and responds to different things.",
+  },
+  {
+    q: "“We paid for content and nothing happened.”",
+    a: "Content on a site with technical problems or no internal linking rarely moves. The crawl surface has to work before the words matter.",
+  },
+  {
+    q: "“ChatGPT recommends everyone except us.”",
+    a: "AI answers are assembled from what the wider web says about you, not just your own pages. That is a fixable, and currently under-contested, problem.",
+  },
+];
+
+const worries = [
+  {
+    worry: "“SEO feels like a black box.”",
+    answer:
+      "You get the keyword list, the page plan and the technical fixes in writing before anything is built, and a monthly report in plain language after.",
+  },
+  {
+    worry: "“How do we know it was you and not just time?”",
+    answer:
+      "Everything I report comes from your own Search Console and Google Business Profile. You can open the same screens and see the same numbers.",
+  },
+  {
+    worry: "“We've been burned by an SEO agency.”",
+    answer:
+      "Month-to-month, no contract, no lock-in on content you paid for. You own the pages, the site and the data outright.",
+  },
+  {
+    worry: "“Will you promise us page one?”",
+    answer:
+      "No. I have taken clinic clients to the top inside three months, and I still will not promise it, because Google decides. I promise the work and the reporting.",
+  },
+  {
+    worry: "“We don't have time to write anything.”",
+    answer:
+      "You don't write it. You approve it. One short review per batch, and I handle research, drafting and publishing.",
+  },
+];
+
+const first90 = [
+  {
+    when: "Month 1",
+    what: "Foundations. Technical audit and fixes, schema, site speed, Google Business Profile, reviews, and measurement so we can tell what moves later.",
+  },
+  {
+    when: "Month 2",
+    what: "Pages. The treatment and location pages that match what patients actually type, plus internal linking so they support each other.",
+  },
+  {
+    when: "Month 3",
+    what: "Iteration. What ranked gets expanded, what stalled gets diagnosed, and AI visibility is checked: what ChatGPT and AI Overviews say about you versus your competitors.",
+  },
+];
+
+const cadence = [
+  ["Weekly", "Rankings and Search Console impressions for priority terms"],
+  ["Weekly", "Google Business Profile: reviews, photos, questions, posts"],
+  ["Weekly", "Technical watch: crawl errors, speed, anything newly broken"],
+  ["Monthly", "Content batch published, after your approval"],
+  ["Monthly", "Plain-language report: rankings, traffic, enquiries, next steps"],
+];
+
+const faqs = [
+  {
+    q: "Have you ranked clinics before?",
+    a: "Yes. Clinic clients have reached the top within three months. The cases published here with full screenshots are Pretty Party Platters, a US business that went from 670 to 2,800 organic visits a month with 262 pages cited by AI assistants, and Alami Clinic in Singapore, which went from no organic traffic to page one in three months.",
+  },
+  {
+    q: "How long does SEO take?",
+    a: "Local SEO and the map pack usually show movement in 30 to 90 days. Competitive organic rankings are more like four to six months. Technical fixes can show up faster than either. I'll tell you which of those your situation is before you commit.",
+  },
+  {
+    q: "Should we do SEO or Meta Ads first?",
+    a: "Ads if you need bookings this month; SEO if you want the cost per booking to fall over time. Running both is usually better than either alone, because the ads show you which treatments and which words convert, and the SEO work then targets exactly those.",
+  },
+  {
+    q: "What is AI search visibility?",
+    a: "Patients increasingly ask ChatGPT, Gemini or Google's AI Overviews for a recommendation rather than scrolling results. Those answers are built from what the wider web says about you. Being named in them is a separate job from ranking, and far fewer clinics are competing for it today.",
+  },
+  {
+    q: "Do you write the content?",
+    a: "Yes. Research, drafting and publishing. You approve before anything goes live, and nothing publishes without your sign-off. Medical and aesthetic claims get checked with you specifically, because that is your licence on the line, not mine.",
+  },
+  {
+    q: "Is there a contract?",
+    a: "No. Month-to-month. I'd still suggest giving it three to six months, because search compounds and judging it at week six tells you very little.",
+  },
+  {
+    q: "What if you can't help?",
+    a: "The audit will say so. If your site is already doing the right things, or the market is one I don't think I can move, telling you is worth more to me than a month of fees.",
+  },
+];
+
+const site = Astro.site!.href;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+/** FAQPage covers only the `faqs` rendered below - nothing hidden. */
+const schema = [
+  service({
+    name: "SEO and AI search visibility",
+    description:
+      "Technical SEO, Google Business Profile, treatment and location pages, and AI search visibility for medspas and aesthetic clinics.",
+    url,
+    site,
+  }),
+  faqPage(faqs, url),
+  breadcrumbs(site, [
+    ["Services", `${site}services/`],
+    ["SEO & AI search", url],
+  ]),
+];
+
+---
+
+<Base
+  title="SEO and AI search for medspas and aesthetic clinics"
+  description="SEO and AI search visibility for medspas and aesthetic clinics. Local search, treatment pages, Google Business Profile, and being the clinic ChatGPT names."
+  schema={schema}
+>
+  <div class="container-content pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+        <li><a href="/" class="underline underline-offset-4">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span>Services</span></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink">SEO &amp; AI search</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  {/* ================= HERO + FORM ================= */}
+  <section class="container-content pt-8 pb-section">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-7">
+        <p class="label-mono text-orange-ink m-0">SEO &amp; AI search visibility</p>
+        <h1 class="mt-4 mb-0" style="font-size: var(--text-h1)">
+          Be the clinic they find <span class="blob">and the one they're told about</span>
+        </h1>
+
+        <p class="mt-7 mb-0 text-muted" style="font-size: var(--text-lead)">
+          SEO is the work of making your clinic the obvious answer when
+          somebody searches for the treatment you sell. That now means two
+          places at once: the results page, and the answer ChatGPT or Google's
+          AI Overview gives when nobody clicks at all.
+        </p>
+
+        <div class="mt-10 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+          <div>
+            <p class="label-mono text-muted m-0 mb-4">A good fit if you are</p>
+            <ul class="list-none m-0 p-0 flex flex-col gap-3">
+              {
+                goodFit.map((g) => (
+                  <li class="flex gap-3 text-[length:var(--text-small)]">
+                    <span class="text-orange-ink shrink-0 font-semibold" aria-hidden="true">&check;</span>
+                    <span>{g}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div>
+            <p class="label-mono text-muted m-0 mb-4">Probably not, if you are</p>
+            <ul class="list-none m-0 p-0 flex flex-col gap-3">
+              {
+                notFit.map((g) => (
+                  <li class="flex gap-3 text-[length:var(--text-small)] text-muted">
+                    <span class="shrink-0" aria-hidden="true">&times;</span>
+                    <span>{g}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <ServiceForm
+          title="Get a free SEO audit"
+          blurb="Send me your clinic's site. I'll look at what you rank for, your Google Business Profile against your nearest competitor, and what AI assistants currently say about you. Then the three things I'd change first. Within one business day."
+          source="services/seo"
+          service="SEO & AI search"
+        />
+      </div>
+    </div>
+  </section>
+
+  {/* ================= SIGNS ================= */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <SectionHead
+        align="center"
+        eyebrow="Sound familiar?"
+        title="Four things clinic owners say about search"
+      />
+      <ul class="mt-14 grid gap-6 list-none m-0 p-0 md:grid-cols-2">
+        {
+          signs.map((s) => (
+            <li class="rounded-lg bg-white p-7">
+              <p class="m-0 font-display font-extrabold tracking-[-0.03em]" style="font-size: var(--text-h4)">
+                {s.q}
+              </p>
+              <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">{s.a}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {/* ================= PROOF ================= */}
+  <section class="container-content py-section">
+    <SectionHead
+      eyebrow="Documented"
+      title="670 to 2,800 organic visits, and 262 pages cited by AI"
+      lede="A US business that was already ranking for 669 keywords and getting 670 visits a month. The problem was never visibility. It was that none of the rankings led to a purchase."
+    />
+
+    <div class="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-14 lg:items-start">
+      <div class="lg:col-span-5">
+        <Receipt
+          receipt={platters.data.receipts[0]}
+          context={`${platters.data.client} · ${platters.data.market}`}
+          caseHref={`/cases/${platters.id}/`}
+          caseTitle={platters.data.client}
+          id="seo-platters"
+        />
+      </div>
+      <div class="lg:col-span-7">
+        <p class="m-0 text-muted">
+          The October audit found 669 keywords ranking and about 670 visits a
+          month, with almost none of those keywords attached to anything
+          somebody would buy. Of 45 pages crawled, two were healthy. The work
+          was technical debt first, then keyword research aimed at buying
+          intent rather than volume, then a publishing process that did not
+          depend on anyone having a free afternoon.
+        </p>
+        <div class="mt-7 rounded-md border-l-2 border-orange-ink bg-white p-5">
+          <p class="label-mono text-muted m-0">What this doesn't prove</p>
+          <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">
+            Semrush estimates organic traffic; it is not a GA4 session count. The
+            site was already ranking when I started, which makes this an
+            improvement on a working base rather than a launch from zero. And a
+            page cited by an AI assistant is not the same as a visit: AI referral
+            volume is still small and hard to attribute.
+          </p>
+        </div>
+        <p class="mt-7 mb-0">
+          <Button href={`/cases/${platters.id}/`} variant="link-arrow">
+            {platters.data.client} case study
+          </Button>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* ================= WORRY -> WHAT I DO ================= */}
+  <section class="section-inverse">
+    <div class="container-content py-section">
+      <SectionHead tone="dark" eyebrow="Straight answers" title="Your worry, and what I do about it" />
+      <dl class="mt-12 grid gap-px bg-white/15 rounded-lg overflow-hidden">
+        {
+          worries.map((w) => (
+            <div class="grid gap-4 bg-inverse p-7 md:grid-cols-12 md:gap-10">
+              <dt
+                class="md:col-span-5 m-0 font-display font-extrabold tracking-[-0.03em] text-on-inverse"
+                style="font-size: var(--text-h4)"
+              >
+                {w.worry}
+              </dt>
+              <dd class="md:col-span-7 m-0 text-on-inverse-muted">{w.answer}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  {/* ================= FIRST 90 DAYS ================= */}
+  <section class="container-content py-section">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-5">
+        <SectionHead
+          eyebrow="Your first 90 days"
+          title="Foundations, then pages, then iteration"
+          lede="SEO is slower than ads, so the order matters more. Publishing onto a broken site means paying for the same work twice."
+        />
+        <HandNote direction="down-right" class="mt-8 hidden lg:flex">
+          Nothing publishes without your approval.
+        </HandNote>
+      </div>
+
+      <ol class="lg:col-span-7 list-none m-0 p-0 flex flex-col gap-px bg-line rounded-lg overflow-hidden">
+        {
+          first90.map((s) => (
+            <li class="bg-paper p-7 grid gap-3 sm:grid-cols-12 sm:gap-8">
+              <p class="label-mono text-orange-ink m-0 sm:col-span-3">{s.when}</p>
+              <p class="m-0 sm:col-span-9">{s.what}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  {/* ================= CADENCE ================= */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+        <div class="lg:col-span-5">
+          <SectionHead
+            eyebrow="How the work runs"
+            title="What happens every week, and every month"
+            lede="Everything I report comes from your own Search Console and Business Profile. If you can't verify it yourself, I shouldn't be claiming it."
+          />
+        </div>
+        <div class="lg:col-span-7">
+          <table class="w-full border-collapse text-left">
+            <caption class="sr-only">Weekly and monthly SEO routine</caption>
+            <tbody>
+              {
+                cadence.map(([when, what]) => (
+                  <tr class="border-b border-line">
+                    <th scope="row" class="label-mono text-muted font-medium align-top py-4 pr-6 whitespace-nowrap">
+                      {when}
+                    </th>
+                    <td class="py-4 align-top">{what}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ================= SIMPLE TERMS ================= */}
+  <section class="container-content py-section">
+    <ul class="grid gap-6 list-none m-0 p-0 md:grid-cols-3">
+      {
+        [
+          ["Month-to-month", "No contract, no minimum term, no lock-in on content you paid for."],
+          ["You own everything", "The site, the pages, the Business Profile and the data. All in your name."],
+          ["One person", "The one who audits your search presence is the one who does the work."],
+        ].map(([h, p]) => (
+          <li class="rounded-lg border border-line bg-white p-7">
+            <p class="m-0 font-display font-extrabold tracking-[-0.03em]" style="font-size: var(--text-h4)">
+              {h}
+            </p>
+            <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">{p}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    {unconfirmed.monthlyCapacity && (
+      <p class="mt-8 mb-0 text-center text-muted">
+        I take on up to {unconfirmed.monthlyCapacity} new accounts a month.
+      </p>
+    )}
+  </section>
+
+  {/* ================= FAQ ================= */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <SectionHead align="center" eyebrow="Before you get in touch" title="Questions clinic owners ask first" />
+      <div class="mt-12 max-w-3xl mx-auto border-t border-line">
+        {
+          faqs.map((f) => (
+            <details class="border-b border-line group">
+              <summary class="flex items-center justify-between gap-6 cursor-pointer list-none py-5 min-h-11 font-display font-extrabold tracking-[-0.03em] text-[length:var(--text-h4)]">
+                {f.q}
+                <span
+                  aria-hidden="true"
+                  class="shrink-0 grid place-items-center w-8 h-8 rounded-full bg-orange text-ink transition-transform duration-200 group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <p class="mt-0 mb-6 max-w-[68ch] text-muted">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* ================= CTA ================= */}
+  <section class="section-inverse">
+    <div class="container-content py-section">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <h2 class="m-0 text-on-inverse" style="font-size: var(--text-h2)">
+            Send me your site. I'll tell you what's keeping you off page one
+          </h2>
+          <p class="mt-5 mb-0 text-on-inverse-muted max-w-[52ch]" style="font-size: var(--text-lead)">
+            Three problems, not thirty: one with a number on it, one thing a
+            competing clinic does better, and one fix you could ship this week.
+          </p>
+        </div>
+        <div class="lg:col-span-5 lg:text-right">
+          <Button href="/free-audit/" variant="primary">Get a free audit</Button>
+          <p class="mt-4 mb-0 text-on-inverse-muted text-[length:var(--text-small)]">
+            Free. No account access needed for the first pass.<br />
+            {identity.timezoneNote}.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

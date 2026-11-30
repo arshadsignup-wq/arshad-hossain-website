@@ -1,0 +1,200 @@
+---
+import "../styles/global.css";
+import { analytics, identity } from "../data/facts";
+import SiteHeader from "../components/sections/SiteHeader.astro";
+import SiteFooter from "../components/sections/SiteFooter.astro";
+
+interface Props {
+  /** <=60 chars (brief 10). */
+  title: string;
+  /** <=155 chars (brief 10). */
+  description?: string;
+  /** Brief 16: noindex routes must also be absent from the sitemap (handled in astro.config). */
+  noindex?: boolean;
+  /** Suppress the " | Arshad Hossain" suffix for the homepage, which sets its own full title. */
+  rawTitle?: boolean;
+  /** Page-specific social image, absolute or root-relative. Defaults to /og-default.png. */
+  ogImage?: string;
+  /** "article" for posts and case studies, so Open Graph types are honest. */
+  ogType?: "website" | "article";
+  /**
+   * Extra JSON-LD for this page (BlogPosting, FAQPage, Dataset...).
+   * Person and WebSite are emitted on every page from here, so a page
+   * only needs to add what is specific to it.
+   */
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = identity.onelinePosition,
+  noindex = false,
+  rawTitle = false,
+  ogImage = "/og-default.png",
+  ogType = "website",
+  schema,
+} = Astro.props;
+
+const fullTitle = rawTitle ? title : `${title} | ${identity.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImageUrl = new URL(ogImage, Astro.site).href;
+
+/**
+ * Person, emitted on every page (brief 12). It carries the SAME one-line
+ * position as the hero and the footer, from facts.ts, because a
+ * description that disagrees with the visible page is worse than none.
+ *
+ * No `address`: Arshad asked for "working globally" rather than a named
+ * city (30 Nov 2026), and inventing one for the schema would be exactly
+ * the kind of unverifiable claim this site argues against.
+ * No `email`: identity.email is null and the site deliberately has none.
+ */
+const person = {
+  "@type": "Person",
+  "@id": `${Astro.site}#arshad`,
+  name: identity.name,
+  url: Astro.site?.href,
+  jobTitle: identity.role,
+  description: identity.onelinePosition,
+  sameAs: [identity.linkedin],
+  alumniOf: { "@type": "CollegeOrUniversity", name: identity.alumniOf },
+  knowsAbout: [
+    "Meta Ads",
+    "Facebook Ads",
+    "Instagram Ads",
+    "Click-to-Messenger ads",
+    "Search engine optimisation",
+    "Local SEO",
+    "Conversions API",
+  ],
+};
+
+const website = {
+  "@type": "WebSite",
+  "@id": `${Astro.site}#website`,
+  url: Astro.site?.href,
+  name: identity.name,
+  description: identity.onelinePosition,
+  publisher: { "@id": `${Astro.site}#arshad` },
+  inLanguage: "en",
+};
+
+const graph = [person, website, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])];
+const jsonLd = { "@context": "https://schema.org", "@graph": graph };
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    {/* Preload the display face and the body face only. Caveat is
+        decorative and must not block the critical path. */}
+    <link
+      rel="preload"
+      href="/fonts/bricolage.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/figtree.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#bd3900" />
+
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={identity.name} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+
+    {/* GA4. Loaded async so it never blocks paint, and skipped entirely on
+        noindex pages so the thank-you redirects don't inflate pageviews. */}
+    {!noindex && (
+      <>
+        <script
+          is:inline
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${analytics.ga4}`}
+        />
+        <script is:inline define:vars={{ ga4: analytics.ga4 }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            window.dataLayer.push(arguments);
+          }
+          gtag("js", new Date());
+          gtag("config", ga4);
+        </script>
+      </>
+    )}
+  </head>
+
+  <body>
+    <a href="#main" class="skip-link">Skip to main content</a>
+    <SiteHeader />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+
+    <script is:inline>
+      /* Set before paint so a reveal never flashes its final state first. */
+      document.documentElement.classList.add("js");
+    </script>
+    <script>
+      /* Reveal on scroll. Mirrors the reference: fade + 12px rise, 0.45s.
+         Elements reveal once and stay revealed. */
+      const reveals = document.querySelectorAll<HTMLElement>(".rv");
+      if (reveals.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (!e.isIntersecting) return;
+              e.target.classList.add("in");
+              io.unobserve(e.target);
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+        );
+        reveals.forEach((el) => io.observe(el));
+
+        /* Backstop against a reveal that never fires - the failure that
+           left blank screens on the previous site.
+           
+           It only rescues elements that SHOULD already be on screen. A
+           blanket timer would reveal the whole page invisibly before the
+           reader ever scrolled there, which defeats the animation. */
+        const rescue = () => {
+          document.querySelectorAll<HTMLElement>(".rv:not(.in)").forEach((el) => {
+            if (el.getBoundingClientRect().top < window.innerHeight) {
+              el.classList.add("in");
+            }
+          });
+        };
+        window.setTimeout(rescue, 1200);
+        window.addEventListener("load", () => window.setTimeout(rescue, 300));
+      }
+    </script>
+  </body>
+</html>

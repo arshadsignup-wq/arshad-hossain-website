@@ -1,0 +1,174 @@
+---
+import Benchmark from "../../../layouts/Benchmark.astro";
+
+/**
+ * Carried over from the old site verbatim in substance (rule 2 and rule 1:
+ * not one figure retyped from memory - each was read off the crawled page
+ * in _migration/raw/benchmarks__facebook-ads-cost-per-lead.html).
+ *
+ * The $66.60 roofing row is kept even though it is the worst number on the
+ * page. Dropping it would turn a record into a highlight reel, and it is
+ * the row that makes the other five believable.
+ */
+
+const keyFigures = [
+  "Across five Meta lead-generation accounts I managed directly between 2023 and 2026, cost per lead ranged from <strong class='text-on-inverse'>$3.91 to $66.60</strong>.",
+  "The lowest was <strong class='text-on-inverse'>$3.91</strong> for a hair and scalp clinic in El Paso, Texas, down from $86 at handover. A 95% reduction across 35 campaigns.",
+  "B2B accounts clustered between <strong class='text-on-inverse'>$5.08 and $12.23</strong>. The one outlier, roofing at $66.60, is still well under the $115+ published benchmark for that category, which is the point.",
+  "One B2B account reached <strong class='text-on-inverse'>$5.08</strong> per lead, 63% below Meta's own stated benchmark for comparable ad sets.",
+  "The two biggest levers in every account were server-side conversion tracking and creative aimed at the buyer's objection rather than at the product.",
+];
+
+const limits = [
+  "<strong>n = 5 accounts, not 5,000 respondents.</strong> This is one operator's book of work, so it carries selection bias. These are accounts I was hired to fix, which skews toward accounts that had room to improve.",
+  "All figures are <strong>USD, as reported in Meta Ads Manager</strong>, at the account level.",
+  "<strong>&ldquo;Lead&rdquo; means a completed lead form or website form submission</strong> counted by Meta, not a qualified sales opportunity. Downstream qualification rates are not included.",
+  "Every row links to a case study containing the Ads Manager screenshot the number came from.",
+  "<strong>Bangladesh e-commerce figures are deliberately excluded.</strong> Conversational-commerce costs there are an order of magnitude lower, and mixing them into a US lead-gen table would produce a misleading average. Those are on the <a href='/benchmarks/click-to-messenger-ads-cost/'>Messenger cost page</a> instead.",
+];
+
+const columns = ["Cost per lead", "Vertical", "Country", "Leads", "Spend", "Notes", "Source"];
+
+const rows = [
+  {
+    metric: "$3.91",
+    cells: ["Hair & scalp clinic", "US (El Paso, TX)", "27 on the winning campaign", "~$50/day", "Down from $86; 35 campaigns tested"],
+    source: "scalp-shop",
+  },
+  {
+    metric: "$5.08",
+    cells: ["B2B access solutions", "US (Nevada)", "64", "$100 awareness + lead spend", "63% below Meta's benchmark; 43,927 reach"],
+    source: "nevada",
+  },
+  {
+    metric: "$7.98",
+    cells: ["Lending", "US", "part of 45 across two accounts", null, "100/100 Meta Opportunity Score"],
+    source: "lending",
+  },
+  {
+    metric: "$11.21",
+    cells: ["Lease buyout", "US", "part of 45 across two accounts", null, "Same client, second account"],
+    source: "lending",
+  },
+  {
+    metric: "$12.23",
+    cells: ["B2B merchandise", "US", "64", "$782.84", "7 days; 3 segments within $2 of each other"],
+    source: "tombizmerch",
+  },
+  {
+    metric: "$66.60",
+    cells: ["Roofing", "US", "70", "$4,661.96 of a $12,900 budget", "Campaign still active; category benchmarks exceed $115"],
+    source: "roofing",
+  },
+];
+---
+
+<Benchmark
+  title="Facebook Ads cost per lead: 5 client accounts, 2023-2026"
+  seoTitle="Facebook Ads cost per lead: 5 accounts, 2023-2026"
+  description="Cost per lead from $3.91 to $66.60 across five Meta accounts I managed, with vertical, country, spend and sample size on every row."
+  eyebrow="Meta Ads &middot; US & Canada"
+  keyFigures={keyFigures}
+  limits={limits}
+  columns={columns}
+  rows={rows}
+  keywords={["Facebook Ads", "Meta Ads", "cost per lead", "CPL benchmark", "lead generation", "paid social"]}
+  citation="Hossain, Arshad. <em>Facebook Ads Cost Per Lead: 5 Client Accounts, 2023-2026</em>. arshadhossain.com, updated 7 August 2026. https://www.arshadhossain.com/benchmarks/facebook-ads-cost-per-lead/"
+>
+  <h2>What is a good cost per lead on Facebook Ads?</h2>
+  <p>
+    A good cost per lead is any figure below what a converted customer is worth
+    to you, which is why a single benchmark number is close to useless. In the
+    accounts above, $3.91 was excellent for a local clinic selling treatments in
+    the low hundreds of dollars, while $12.23 was excellent for a B2B account
+    selling wholesale merchandise contracts. The same $12 would be a disaster
+    for a business selling a $60 product.
+  </p>
+  <p>
+    Before optimising anything, work out two numbers: what a customer is worth,
+    and roughly what share of enquiries convert. That gives you a ceiling.
+    Everything after that is whether you can get under it.
+  </p>
+
+  <h2>How this compares to published benchmarks</h2>
+  <p>
+    Aggregated 2026 benchmark studies put the all-industry Meta cost per lead
+    near $27, with healthcare around $41 and B2B SaaS above $60. Every account
+    in the table above came in below those figures.
+  </p>
+  <p>
+    That gap is worth being honest about rather than boastful. Aggregate
+    benchmarks pool enormous variation in lead definition, industry mix,
+    geography and account maturity, so they run high by construction. A single
+    operator's five accounts run low by a different construction: they are
+    accounts that were actively managed toward cost efficiency. Neither number
+    is &ldquo;the&rdquo; answer. Use the published averages as a sanity check on
+    order of magnitude, and use your own margin as the actual target.
+  </p>
+
+  <h2>What actually moved the number</h2>
+  <p>The same two changes produced most of the improvement in every account:</p>
+  <ul>
+    <li>
+      <strong>Server-side conversion tracking.</strong> Pixel plus Conversions
+      API with event deduplication. Browser-only tracking loses a meaningful
+      share of conversions, which means the delivery algorithm optimises against
+      an incomplete picture of who actually converted.
+    </li>
+    <li>
+      <strong>Creative aimed at the objection.</strong> In the clinic account
+      the winning angle was not the treatment. It was the awkwardness of
+      enquiring about hair loss. Ads that addressed the hesitation beat ads that
+      described the service.
+    </li>
+  </ul>
+  <p>
+    Full method, including the two rounds that made performance worse:
+    <a href="/blog/meta-ads-cost-per-lead/">how I cut a cost per lead from $86 to $3.91</a>.
+  </p>
+
+  <h2>What this doesn't mean</h2>
+  <p>
+    It doesn't mean these numbers are reproducible in your account. Local
+    service businesses with a tightly definable audience and an emotional hook
+    have advantages a niche B2B account doesn't. What transfers is the order of
+    operations, not the figures: establish your ceiling, fix measurement,
+    narrow before you broaden, then test creative against objections.
+  </p>
+
+  <h2>Questions about these figures</h2>
+
+  <h3>Is $5 a good cost per lead on Facebook?</h3>
+  <p>
+    For most B2B and local service businesses, yes: $5.08 was the second-lowest
+    figure across the five accounts documented here, and it came in 63% below
+    Meta's own benchmark for comparable ad sets. Whether it's good for you
+    depends entirely on what a customer is worth. If your average customer is
+    worth $200, $5 per lead is strong; if you sell a $30 product with a 10%
+    close rate, it isn't.
+  </p>
+
+  <h3>Why is your cost per lead lower than published benchmarks?</h3>
+  <p>
+    Partly because these are actively managed accounts optimised toward cost
+    efficiency, and partly because aggregate benchmarks run high by
+    construction. They pool wildly different lead definitions, industries and
+    account maturity levels into one average. The honest read is that both
+    numbers are correct for what they measure, and neither should be treated as
+    a target.
+  </p>
+
+  <h3>What counts as a lead in these numbers?</h3>
+  <p>
+    A completed Meta lead form or website form submission, as counted by Meta
+    Ads Manager. These are not qualified sales opportunities, and the figures do
+    not include downstream close rates. Any benchmark that doesn't tell you its
+    lead definition is not comparable to this one.
+  </p>
+
+  <h3>Can I reuse these figures?</h3>
+  <p>
+    Yes, under CC BY 4.0: cite Arshad Hossain and link this page. The citation
+    format is above.
+  </p>
+</Benchmark>

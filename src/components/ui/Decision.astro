@@ -1,0 +1,114 @@
+---
+/**
+ * THE SECOND SIGNATURE COMPONENT.
+ *
+ * Receipt answers "did it work?". Decision answers "did you know why you were
+ * doing it before it worked?" - which is the harder question and the one
+ * almost no agency site survives.
+ *
+ * The `ruledOut` rows are the load-bearing part. Anyone can narrate the choice
+ * that succeeded. Naming the options you turned down, and why, is the thing a
+ * buyer cannot fake and a competitor will not copy.
+ */
+
+export interface DecisionData {
+  dimension: string;
+  call: string;
+  why: string;
+  ruledOut?: { option: string; because: string }[];
+  did?: string[];
+  outcome?: string;
+  caveat?: string;
+}
+
+interface Props {
+  decision: DecisionData;
+  index: number;
+  tone?: "light" | "dark";
+}
+
+const { decision: d, index, tone = "light" } = Astro.props;
+const dark = tone === "dark";
+
+const rule = dark ? "border-white/15" : "border-line";
+const meta = dark ? "text-on-inverse-muted" : "text-muted";
+const body = dark ? "text-on-inverse-muted" : "text-muted";
+const head = dark ? "text-white" : "text-ink";
+const accent = dark ? "text-orange" : "text-orange-ink";
+const num = String(index).padStart(2, "0");
+---
+
+<article class={`border-t ${rule} pt-6`}>
+  <div class="flex items-baseline gap-3">
+    <span class={`label-mono ${accent}`}>{num}</span>
+    <span class={`label-mono ${meta}`}>{d.dimension}</span>
+  </div>
+
+  {/* The call itself, at display size. This is the headline of the thinking. */}
+  <h3
+    class={`${head} mt-3 mb-0`}
+    style="font-size: var(--text-h3)"
+  >
+    {d.call}
+  </h3>
+
+  <p class={`${body} mt-4 mb-0 max-w-[62ch]`}>{d.why}</p>
+
+  {
+    d.ruledOut && d.ruledOut.length > 0 && (
+      <div class="mt-6">
+        <p class={`label-mono ${meta} m-0 mb-3`}>What I ruled out</p>
+        <ul class="list-none m-0 p-0 flex flex-col gap-2.5">
+          {d.ruledOut.map((r) => (
+            <li class="flex gap-3 items-baseline">
+              {/* Strike-through, not colour alone (brief 13.5). */}
+              <span
+                class={`${meta} line-through shrink-0 font-medium text-[length:var(--text-small)]`}
+              >
+                {r.option}
+              </span>
+              <span class={`${body} text-[length:var(--text-small)]`}>{r.because}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  {
+    d.did && d.did.length > 0 && (
+      <div class="mt-6">
+        <p class={`label-mono ${meta} m-0 mb-3`}>What I did instead</p>
+        <ul class={`${body} list-none m-0 p-0 flex flex-col gap-2 text-[length:var(--text-small)]`}>
+          {d.did.map((item) => (
+            <li class="flex gap-2.5">
+              <span class={`${accent} shrink-0`} aria-hidden="true">
+                &rarr;
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  {
+    d.outcome && (
+      <p
+        class={`${head} mt-6 mb-0 font-display font-extrabold tracking-[-0.03em] leading-tight`}
+        style="font-size: var(--text-h3)"
+      >
+        <span class={dark ? accent : "blob"}>{d.outcome}</span>
+      </p>
+    )
+  }
+
+  {
+    d.caveat && (
+      <p class={`${meta} mt-4 mb-0 text-[length:var(--text-small)] max-w-[62ch] border-l-2 border-orange-ink pl-4`}>
+        {d.caveat}
+      </p>
+    )
+  }
+</article>

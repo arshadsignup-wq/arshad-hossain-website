@@ -1,0 +1,253 @@
+---
+import Base from "../../layouts/Base.astro";
+import Button from "../../components/ui/Button.astro";
+import SectionHead from "../../components/ui/SectionHead.astro";
+import { facts, identity } from "../../data/facts";
+
+/**
+ * Services hub (brief 10.3).
+ *
+ * The three main services get equal weight on purpose: Arshad sells Meta
+ * Ads and SEO equally and asked that the content not lean toward either
+ * (30 Nov 2026). "Also available" is kept separate and explicitly says
+ * there are no case studies behind it, which is how the old site had it.
+ */
+
+const main = [
+  {
+    title: "Meta Ads management",
+    href: "/services/meta-ads-management/",
+    body: "Facebook and Instagram lead generation and e-commerce campaigns. Targeting, creative testing, Conversions API, and daily optimisation.",
+    proof: "$86 → $3.91",
+    proofLabel: "Best documented cost per lead, The Scalp Shop",
+    proofHref: "/cases/scalp-shop/",
+  },
+  {
+    title: "SEO & AI search",
+    href: "/services/seo/",
+    body: "Technical fixes, Google Business Profile, treatment and location pages, and being the clinic an AI assistant names when nobody clicks a result.",
+    proof: "Page 1 in 3 months",
+    proofLabel: "From zero organic traffic, Alami Clinic",
+    proofHref: "/cases/alami-clinic/",
+  },
+  {
+    title: "Click-to-Messenger ads",
+    href: "/services/messenger-ads/",
+    body: "Conversational campaigns that open a chat instead of a checkout. My highest-volume channel, and the one with the clearest limits on where it travels.",
+    proof: "12,813 for $576.51",
+    proofLabel: "Conversations at about four cents, Bangladesh",
+    proofHref: "/cases/wardrobe-by-syra/",
+  },
+];
+
+const also = [
+  {
+    title: "Social media marketing",
+    body: "Organic social alongside the paid work: what gets posted, how often, and replying to the people it brings in. Most useful when ads are already bringing attention and the profile a visitor checks next is empty.",
+  },
+  {
+    title: "Integrations & plugins",
+    body: "Getting your tools to talk to each other: CRM and form connections, conversion events passed back correctly, and the plugins a site needs to keep working. This is usually what is actually broken when reporting and reality disagree.",
+  },
+  {
+    title: "Virtual assistants",
+    body: "Ongoing help with the repetitive work behind campaigns: inbox, scheduling, data entry and routine reporting, so the hours go to the work that needs judgement.",
+  },
+];
+
+const included = [
+  "Account audit before anything else, including tracking verification",
+  "Campaign structure, audience strategy and budget allocation",
+  "Creative direction and testing: I brief and iterate, working with your assets or your designer",
+  "Pixel and Conversions API setup with event deduplication",
+  "Reporting you can actually read, including the months that go badly",
+];
+
+const notIncluded = [
+  "Ad spend",
+  "Design and video production: I direct creative, I don't produce it",
+  "Guaranteed rankings or guaranteed lead volume. Anyone offering those is selling you something else",
+];
+---
+
+<Base
+  title="Meta Ads, SEO and Messenger campaign services"
+  description="Meta Ads management, SEO and AI search, and click-to-Messenger campaigns. Run by one person, month to month, with every figure traced to a screenshot."
+>
+  <div class="container-content pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+        <li><a href="/" class="underline underline-offset-4">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink">Services</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  <section class="container-content pt-8 pb-section">
+    <h1 class="m-0 max-w-[24ch]" style="font-size: var(--text-h1)">
+      Three services, and the one person who runs them
+    </h1>
+    <p class="mt-7 mb-0 max-w-[64ch] text-muted" style="font-size: var(--text-lead)">
+      {identity.role}. Since {facts.since.value} I've managed more than
+      {" "}{facts.adSpendManaged.value} in ad spend for {facts.clients.value} clients
+      across {facts.countries.value} countries. You work with me directly: there
+      is no agency layer and no account manager.
+    </p>
+
+    {/* ---------- the three ---------- */}
+    <ul class="mt-14 grid gap-6 list-none m-0 p-0 lg:grid-cols-3">
+      {
+        main.map((s) => (
+          <li class="flex flex-col h-full rounded-lg bg-white p-8">
+            <h2 class="m-0 font-display font-extrabold tracking-[-0.03em]" style="font-size: var(--text-h3)">
+              {s.title}
+            </h2>
+            <p class="mt-4 mb-0 text-muted grow">{s.body}</p>
+
+            <div class="mt-8 pt-6 border-t border-line">
+              <p
+                class="m-0 font-display font-extrabold tracking-[-0.04em] leading-none text-orange-ink"
+                style="font-size: var(--text-metric-sm)"
+              >
+                {s.proof}
+              </p>
+              <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">
+                {s.proofLabel} &middot;{" "}
+                <a href={s.proofHref} class="underline underline-offset-4">case study</a>
+              </p>
+            </div>
+
+            <p class="mt-7 mb-0">
+              <a
+                href={s.href}
+                class="link-standalone font-semibold text-ink underline decoration-2 decoration-orange underline-offset-[6px]"
+              >
+                How {s.title.toLowerCase()} works &rarr;
+              </a>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {/* ---------- also available ---------- */}
+  <section class="bg-white">
+    <div class="container-content py-section">
+      <SectionHead
+        eyebrow="Also available"
+        title="Three more, with no case studies behind them"
+        lede="These sit alongside the three above rather than replacing them. They don't have case studies on this site, so take the descriptions at face value and ask me for specifics."
+      />
+      <ul class="mt-12 grid gap-6 list-none m-0 p-0 md:grid-cols-3">
+        {
+          also.map((a) => (
+            <li class="rounded-lg border border-line bg-paper p-7">
+              <h3 class="m-0 font-display font-extrabold tracking-[-0.03em]" style="font-size: var(--text-h4)">
+                {a.title}
+              </h3>
+              <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">{a.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {/* ---------- how engagements work ---------- */}
+  <section class="container-content py-section">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-5">
+        <SectionHead
+          eyebrow="How engagements work"
+          title="Two shapes, and I'll say which fits after the audit"
+        />
+      </div>
+      <div class="lg:col-span-7">
+        <dl class="m-0 grid gap-px bg-line rounded-lg overflow-hidden">
+          <div class="bg-white p-7">
+            <dt class="m-0 font-semibold" style="font-size: var(--text-h4)">Monthly retainer</dt>
+            <dd class="mt-3 m-0 text-muted">
+              Ongoing campaign management or SEO. I run the account, you get the
+              reporting. Month to month, no long lock-in, because if the numbers
+              aren't moving you shouldn't be stuck.
+            </dd>
+          </div>
+          <div class="bg-white p-7">
+            <dt class="m-0 font-semibold" style="font-size: var(--text-h4)">One-off project</dt>
+            <dd class="mt-3 m-0 text-muted">
+              An audit, a tracking rebuild, a campaign launch, or a fixed-scope
+              content plan. Priced per project.
+            </dd>
+          </div>
+        </dl>
+
+        <div class="mt-7 rounded-md border-l-2 border-orange-ink bg-white p-5">
+          <p class="m-0 text-muted text-[length:var(--text-small)]">
+            <strong class="text-ink font-semibold">Ad spend is separate</strong> and
+            always paid by you, directly to Meta. It never passes through me, and
+            I don't take a percentage of it. That model quietly rewards spending
+            more rather than spending better.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ---------- in / out ---------- */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <div class="grid gap-12 md:grid-cols-2 md:gap-14">
+        <div>
+          <p class="label-mono text-orange-ink m-0">What's included</p>
+          <ul class="mt-6 list-none m-0 p-0 flex flex-col gap-4">
+            {
+              included.map((i) => (
+                <li class="flex gap-3">
+                  <span class="text-orange-ink shrink-0 font-semibold" aria-hidden="true">&check;</span>
+                  <span>{i}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <p class="label-mono text-muted m-0">What's not</p>
+          <ul class="mt-6 list-none m-0 p-0 flex flex-col gap-4">
+            {
+              notIncluded.map((i) => (
+                <li class="flex gap-3 text-muted">
+                  <span class="shrink-0" aria-hidden="true">&times;</span>
+                  <span>{i}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-inverse">
+    <div class="container-content py-section">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <h2 class="m-0 text-on-inverse" style="font-size: var(--text-h2)">
+            I don't quote before I've looked at the account
+          </h2>
+          <p class="mt-5 mb-0 text-on-inverse-muted max-w-[52ch]" style="font-size: var(--text-lead)">
+            The free audit exists so both of us can find out whether there's
+            anything worth doing. If there isn't, that's what it will say.
+          </p>
+        </div>
+        <div class="lg:col-span-5 lg:text-right">
+          <Button href="/free-audit/" variant="primary">Get a free audit</Button>
+          <p class="mt-4 mb-0 text-on-inverse-muted text-[length:var(--text-small)]">
+            {identity.timezoneNote}.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

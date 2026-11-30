@@ -1,23 +1,37 @@
-# macOS
+# ---- build output and dependencies ----
+node_modules/
+dist/
+.astro/
+
+# ---- macOS ----
 .DS_Store
 **/.DS_Store
 
-# Personal documents — not for publication
-Arshad Hossain_Updated Resume_2026.pdf
-*.pdf
-
-# Local machine settings (permissions allowlist, not shared config)
+# ---- local machine settings (permissions allowlist, not shared config) ----
 .claude/settings.local.json
+# Local state from the impeccable plugin: review screenshots and logs.
+.impeccable/
 
-# Research exports and working files, not site content
+# ---- reference material, not source ----
+# Crawl of the previous hand-written site, kept so any figure on the new
+# site can be traced back to what the old one actually published.
+_migration/raw/
+
+# ---- working notes and research exports, not site content ----
 *.csv
-
-# Keyword research working notes, not site content
 keyword-seeds.md
 keyword-seeds-plain.txt
 keyword-seeds-batch*.txt
+CLAUDEwebdesign copy.md
+inbox/
+qa/
 
-# Client working folders. Never commit these: raw material, not site content.
+# ---- never commit: client material and personal documents ----
+# One of these was a 1.2GB archive containing another client's files.
+# These folders are raw source material that predates the Astro rebuild
+# and still sits in the working tree. Screenshots that DO ship live in
+# src/assets/cases/ and are committed.
 *.zip
-cases/Hills Harvest/
-cases/pretty party platters/
+*.pdf
+cases/
+projects/

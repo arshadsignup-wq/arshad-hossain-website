@@ -1,0 +1,116 @@
+# Things only you can answer
+
+Everything else on the site is built, checked and ready. These are the
+items I could not resolve without you, because answering them would have
+meant inventing a fact. Nothing here blocks launch; each one makes a
+specific page better.
+
+Run `python3 tools/check_launch.py` after any change. It fails the build
+if a placeholder, a broken link or a stale figure gets back in.
+
+---
+
+## 1. Four case studies have no date range
+
+The old site never published dates for these either, so nothing was lost
+in the rebuild. They currently read **"Not published"**, which is honest
+but weaker than a date.
+
+| Case | What I need |
+| --- | --- |
+| `/cases/lending/` | Start and end month, and the date range on each of the three receipts |
+| `/cases/nevada/` | Start and end month, and the date range on both receipts |
+| `/cases/aifarming/` | Start and end month, and the date captured on both receipts |
+| `/cases/gettakaful/` | Start and end month, and the date captured on all three receipts |
+
+Edit `period.start`, `period.end` and each `receipts[].dateRange` in
+`src/content/cases/<slug>.mdx`.
+
+Recovered already, for reference: Scalp Shop and Alami Clinic are
+2024–2025 (both stated in your own blog posts), Hills Harvest is May to
+August 2026, Roofing is 2026 and still running.
+
+---
+
+## 2. Spend figures
+
+- `/cases/lending/` says **"Not disclosed by the client"**. Correct?
+- The five SEO cases now omit the Spend row entirely, because there was no
+  ad spend. If you want retainer values published, say which and I'll add
+  them. Right now no price appears anywhere on the site.
+
+---
+
+## 3. The medspa proof gap
+
+The homepage claims **#1 rankings for clinic clients within three months**
+and the whole site leads with medspas and aesthetic clinics. The published
+cases closest to that are Alami Clinic (page one in three months,
+Singapore) and GetTakaful (#1, Canada). Neither is a medspa.
+
+One medspa case study with screenshots would turn that tile from a claim
+into a receipt, which is the argument the entire site rests on. This is
+the single highest-value thing you could add.
+
+---
+
+## 4. Decisions I defaulted, which you can overrule
+
+| Thing | What I did | Where |
+| --- | --- | --- |
+| **Email address** | None anywhere. Every route goes through a Formspree form, per the old site's standing rule. Brief 8.2 wanted a work email in the footer and in `Person` schema. | `identity.email` in `src/data/facts.ts` |
+| **Location** | "Working globally". Dhaka is named nowhere. This drops the time-zone argument the brief treated as a selling point, and leaves `Person` schema with no address. | `identity.location` |
+| **Booking link** | None. Audit form only. | `identity.bookingLink` |
+| **WhatsApp** | Not shown. | `identity.whatsapp` |
+| **Pricing** | Not published. "I quote after the audit." | `unconfirmed.pricing` |
+| **Monthly capacity** | Not claimed. No "I take on N clients a month." | `unconfirmed.monthlyCapacity` |
+| **Meta Pixel** | Disabled, because there is no Pixel ID. GA4 `G-9K49EJGCFB` is live. | `unconfirmed.metaPixelId` |
+| **Privacy page** | Does not exist, so the consent checkboxes deliberately link nowhere. A consent box pointing at a 404 is worse than none. | `/contact/`, `FaqAndContact.astro` |
+
+---
+
+## 5. Confirm the one-line position
+
+Used word for word in the hero, the meta description, the footer, the
+About page, `Person` schema and `llms.txt`:
+
+> I help medspas and aesthetic clinics book more treatments from Meta Ads
+> and Google.
+
+If your LinkedIn headline says something different, change it in
+`identity.onelinePosition` and it updates in all six places at once.
+
+---
+
+## 6. Numbers I am holding you to
+
+You confirmed these on 30 November 2026 and they are now on the homepage,
+the About page and in `llms.txt`:
+
+- $1M+ ad spend managed
+- 30+ clients
+- 6+ years, full time since 2020
+- 15+ countries (United States, Canada, the UK and EU, UAE, Bangladesh)
+- #1 rankings for clinic clients within three months
+
+The site's whole promise is that any figure can be traced to a screenshot.
+These five are the ones a prospect will test first, so keep the evidence
+to hand.
+
+---
+
+## 7. Resolved, for the record
+
+- **$712 vs $797.69 on Wardrobe By Syra.** Not a contradiction after all:
+  $576.51 + $135.49 = $712.00 exactly, so $712 was the two
+  click-to-Messenger campaigns and $797.69 is all three paid campaigns.
+  The blog post had labelled $712 as all three, which was wrong; it now
+  says $797.69.
+- **Scalp Shop dates.** Recovered from your own blog post, which states
+  the account ran between 2024 and 2025.
+- **Blog author bios.** Eight posts still said "$250,000 across 40+ client
+  accounts, mainly in the United States, Canada and Singapore". All
+  rewritten to the confirmed figures.
+- **Thirteen links and two emphases** were silently dropped by the content
+  migration, inside the "Where these numbers come from" callouts. All
+  restored, and the migration script is fixed so a re-run keeps them.

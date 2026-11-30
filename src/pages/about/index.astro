@@ -1,0 +1,365 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import Button from "../../components/ui/Button.astro";
+import SectionHead from "../../components/ui/SectionHead.astro";
+import portrait from "../../assets/arshad-hossain.jpg";
+import { facts, identity, proofBar } from "../../data/facts";
+import { faqPage, breadcrumbs } from "../../lib/schema";
+
+/**
+ * About (brief 10.2).
+ *
+ * TWO DELIBERATE DEPARTURES FROM THE OLD PAGE, both on Arshad's
+ * instruction of 30 Nov 2026:
+ *
+ *  1. LOCATION. The old page had a whole section headed "Where I'm based,
+ *     and how that works" naming Dhaka and UTC+6, and argued the time zone
+ *     as a selling point. Arshad asked for "working globally" instead, so
+ *     the city is not named anywhere. What survives is the part a buyer
+ *     actually cares about - the async rhythm and when they hear back -
+ *     and the honest reason the Bangladesh data matters. Nothing here
+ *     states a false location; it simply doesn't state one.
+ *
+ *  2. THE NUMBERS. The old page's stat strip read $250K+ / 40+ / 4
+ *     countries / 12 case studies. Every one of those is superseded by
+ *     facts.ts, which is the only place they live now (rule 3). The "4
+ *     countries" tile was also one of the contradictions the brief flagged:
+ *     the same page said "five countries" further down.
+ */
+
+const stats = proofBar();
+
+const how = [
+  {
+    h: "Audit first, always",
+    p: "I don't quote before I've looked at the account. The free audit exists so both of us can find out whether there's anything worth doing.",
+  },
+  {
+    h: "Fix measurement before optimising",
+    p: "Pixel and Conversions API set up properly, deduplicated, verified in Events Manager. Optimising against broken data is the most expensive mistake in this job.",
+  },
+  {
+    h: "Report what didn't work",
+    p: "Every case study and every post on this site includes the rounds that made things worse. If a month goes badly you'll hear it from me first.",
+  },
+  {
+    h: "Monthly retainer or one-off project",
+    p: "Ongoing management runs as a monthly retainer; audits and consulting are one-off. Ad spend is always paid directly by you to Meta, never through me.",
+  },
+];
+
+const history = [
+  {
+    when: "2024-25",
+    who: "David Albanese",
+    what: "Fitness creator, 2.3M followers · Paid social at $500/day · United States",
+  },
+  {
+    when: "2024",
+    who: "IAH Marketing",
+    what: "Consulting engagement · 5+ US-based SME clients, full-funnel campaigns",
+  },
+  {
+    when: "2023-",
+    who: "Sklentr",
+    what: "Ongoing engagement · Clients in Singapore & Canada",
+  },
+  {
+    when: "2022-23",
+    who: "Munchies",
+    what: "Late-night delivery startup · Dhaka, Bangladesh",
+  },
+  {
+    when: "2016-20",
+    who: identity.alumniOf,
+    what: identity.degree,
+  },
+];
+
+const faqs = [
+  {
+    q: "Where are you based?",
+    a: "I work globally and remotely. My clients are in the United States, Canada, the UK and EU, the UAE and Bangladesh, and I work with all of them directly rather than through an agency.",
+  },
+  {
+    q: "How do time zones work?",
+    a: "The work runs async by default: I review accounts and make changes while you're offline, and the summary is waiting when your day starts. Calls are scheduled in whatever overlap we have. You get a reply within one business day, every time, and that promise does not depend on where either of us is sitting.",
+  },
+  {
+    q: "Are you a freelancer or an agency?",
+    a: "A freelancer. One person, working directly with you. There's no team, no account manager, and no junior running your account while a senior name is on the contract.",
+  },
+  {
+    q: "What kind of businesses do you work with?",
+    a: "The main focus is medspas and aesthetic clinics, because that is where the documented proof is strongest. Beyond that: local service businesses and B2B companies that need leads, and e-commerce brands that need sales. Documented work includes hair and scalp clinics, roofing, lending, B2B access solutions, medical clinics, Islamic insurance, agri-tech and fashion e-commerce.",
+  },
+  {
+    q: "What do you charge?",
+    a: "Ongoing campaign management runs as a monthly retainer, and audits or one-off consulting are project-priced. The retainer covers my management only: ad spend is always paid by you directly to Meta. I quote after the free audit, because a quote before I've seen the account is a guess.",
+  },
+  {
+    q: "Do you guarantee results?",
+    a: "No, and be careful with anyone who does. What I do guarantee is that I'll tell you early if I don't think I can improve on what you already have, rather than taking a retainer to find out slowly.",
+  },
+];
+
+const site = Astro.site!.href;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+/** AboutPage, plus the questions actually rendered at the foot of it. */
+const schema = [
+  {
+    "@type": "AboutPage",
+    "@id": `${url}#about`,
+    mainEntity: { "@id": `${site}#arshad` },
+    url,
+  },
+  faqPage(faqs, url),
+  breadcrumbs(site, [["About", url]]),
+];
+
+---
+
+<Base
+  title="About Arshad Hossain"
+  description={identity.onelinePosition}
+  schema={schema}
+>
+  <div class="container-content pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+        <li><a href="/" class="underline underline-offset-4">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink">About</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  {/* ---------- hero ---------- */}
+  <section class="container-content pt-8 pb-section">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14 lg:items-center">
+      <div class="lg:col-span-7">
+        <p class="label-mono text-orange-ink m-0">{identity.role}</p>
+        <h1 class="mt-4 mb-0 max-w-[20ch]" style="font-size: var(--text-h1)">
+          {identity.name}
+        </h1>
+        <p class="mt-7 mb-0 max-w-[58ch] text-muted" style="font-size: var(--text-lead)">
+          {identity.onelinePosition}
+        </p>
+        <p class="mt-5 mb-0 max-w-[58ch] text-muted">
+          {identity.location}, directly with owners and marketing leads. No
+          agency layer, no account manager, nobody relaying briefs. The person
+          who reads your account is the person who changes it.
+        </p>
+      </div>
+      <div class="lg:col-span-5">
+        <Image
+          src={portrait}
+          alt={`${identity.name}, ${identity.role}`}
+          width={880}
+          height={880}
+          widths={[440, 880]}
+          sizes="(min-width: 1024px) 36rem, 90vw"
+          class="w-full h-auto rounded-lg object-cover aspect-square [object-position:50%_22%]"
+          loading="eager"
+        />
+      </div>
+    </div>
+  </section>
+
+  {/* ---------- the numbers ---------- */}
+  <section class="bg-inverse text-on-inverse">
+    <div class="container-content py-section">
+      <dl class="grid gap-x-10 gap-y-10 m-0 sm:grid-cols-2 lg:grid-cols-5">
+        {
+          stats.map((s) => (
+            /* A <dl> group may contain only <dt> and <dd>: a <p> here fails
+               axe's definition-list rule. The caveat is a second <dd> on the
+               same <dt>, which is valid, and CSS order puts the number on
+               top where the design wants it. */
+            <div class="flex flex-col">
+              <dt class="order-2 mt-4 m-0 font-semibold text-on-inverse">{s.label}</dt>
+              <dd
+                class="order-1 m-0 font-display font-extrabold tracking-[-0.04em] leading-none text-orange"
+                style="font-size: var(--text-metric-sm)"
+              >
+                {s.value}
+              </dd>
+              {s.caveat && (
+                <dd class="order-3 mt-2 mb-0 ml-0 text-on-inverse-muted text-[length:var(--text-small)]">
+                  {s.caveat}
+                </dd>
+              )}
+            </div>
+          ))
+        }
+      </dl>
+      <p class="mt-12 mb-0 text-on-inverse-muted" style="font-size: var(--text-lead)">
+        That's the short version. Here's the longer one.
+      </p>
+    </div>
+  </section>
+
+  {/* ---------- what I actually do ---------- */}
+  <section class="container-content py-section">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-5">
+        <SectionHead eyebrow="The work" title="What I actually do" />
+      </div>
+      <div class="lg:col-span-7">
+        <p class="m-0 text-muted" style="font-size: var(--text-lead)">
+          Two things, and they feed each other. I run Facebook and Instagram
+          ad campaigns: lead generation, e-commerce, and click-to-Messenger. I
+          also work as an SEO consultant for businesses that need to be found
+          when someone searches for what they sell.
+        </p>
+        <p class="mt-6 mb-0 text-muted">
+          The lane I lead with is medspas and aesthetic clinics. Beyond that,
+          most of the paid work is lead generation for local service businesses
+          and B2B companies in the US and Canada, plus e-commerce for brands in
+          Bangladesh. The SEO work spans industries. What the accounts have in
+          common is not the sector: it's that trust signals matter more than
+          keyword volume.
+        </p>
+        <p class="mt-6 mb-0 text-muted">
+          Working across several markets at once is the reason I know which
+          tactics travel and which don't. The $0.02-per-conversation Messenger
+          campaigns are only possible in a market where buying happens in an
+          inbox, and I say so on every page that shows the figure rather than
+          letting it pass as a global benchmark.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* ---------- how I work ---------- */}
+  <section class="bg-white">
+    <div class="container-content py-section">
+      <SectionHead eyebrow="How I work" title="Four rules I don't bend" />
+      <ul class="mt-12 grid gap-6 list-none m-0 p-0 md:grid-cols-2">
+        {
+          how.map((h) => (
+            <li class="rounded-lg bg-paper p-7">
+              <p class="m-0 font-display font-extrabold tracking-[-0.03em]" style="font-size: var(--text-h4)">
+                {h.h}
+              </p>
+              <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">{h.p}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {/* ---------- background ---------- */}
+  <section class="container-content py-section">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-5">
+        <SectionHead
+          eyebrow="Background"
+          title="Where the six years went"
+          lede={`${identity.degree} from ${identity.alumniOf}. I started running paid campaigns in ${facts.since.value} and haven't done anything else since.`}
+        />
+        <p class="mt-8 mb-0">
+          <a
+            href={identity.linkedin}
+            rel="me noopener"
+            class="link-standalone font-semibold text-ink underline decoration-2 decoration-orange underline-offset-[6px]"
+          >
+            Full history on LinkedIn &rarr;
+          </a>
+        </p>
+      </div>
+
+      <ol class="lg:col-span-7 list-none m-0 p-0 flex flex-col gap-px bg-line rounded-lg overflow-hidden">
+        {
+          history.map((h) => (
+            <li class="bg-white p-7 grid gap-2 sm:grid-cols-12 sm:gap-8">
+              <p class="label-mono text-orange-ink m-0 sm:col-span-3">{h.when}</p>
+              <div class="sm:col-span-9">
+                <p class="m-0 font-semibold">{h.who}</p>
+                <p class="mt-1 mb-0 text-muted text-[length:var(--text-small)]">{h.what}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  {/* ---------- why screenshots ---------- */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <div class="max-w-3xl">
+        <h2 class="m-0" style="font-size: var(--text-h2)">
+          Why every number on this site has a screenshot
+        </h2>
+        <p class="mt-6 mb-0 text-muted" style="font-size: var(--text-lead)">
+          Marketing portfolios are full of unverifiable claims, and the industry
+          has earned its reputation for that. So the rule here is simple: every
+          figure comes from an account I managed, and the case study behind it
+          shows the reporting it came from. Where a client is anonymous, I say
+          so. Where a result is seasonal or short-run, I say that too.
+        </p>
+        <p class="mt-8 mb-0 font-semibold" style="font-size: var(--text-h4)">
+          If you find a number on this site you can't trace to a screenshot,
+          tell me and I'll either produce it or remove the claim.
+        </p>
+        <p class="mt-8 mb-0 flex flex-wrap gap-x-8 gap-y-3">
+          <Button href="/cases/" variant="link-arrow">Read the case studies</Button>
+          <Button href="/benchmarks/" variant="link-arrow">See the benchmark data</Button>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* ---------- FAQ ---------- */}
+  <section class="container-content py-section">
+    <SectionHead align="center" eyebrow="Common questions" title="What people ask before getting in touch" />
+    <div class="mt-12 max-w-3xl mx-auto border-t border-line">
+      {
+        faqs.map((f) => (
+          <details class="border-b border-line group">
+            <summary class="flex items-center justify-between gap-6 cursor-pointer list-none py-5 min-h-11 font-display font-extrabold tracking-[-0.03em] text-[length:var(--text-h4)]">
+              {f.q}
+              <span
+                aria-hidden="true"
+                class="shrink-0 grid place-items-center w-8 h-8 rounded-full bg-orange text-ink transition-transform duration-200 group-open:rotate-45"
+              >
+                +
+              </span>
+            </summary>
+            <p class="mt-0 mb-6 max-w-[68ch] text-muted">{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section-inverse">
+    <div class="container-content py-section">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <h2 class="m-0 text-on-inverse" style="font-size: var(--text-h2)">
+            Want me to look at yours?
+          </h2>
+          <p class="mt-5 mb-0 text-on-inverse-muted max-w-[52ch]" style="font-size: var(--text-lead)">
+            Send it over and I'll tell you what I'd change first, and whether
+            it's worth paying anyone to do it. No cost.
+          </p>
+        </div>
+        <div class="lg:col-span-5 lg:text-right">
+          <Button href="/free-audit/" variant="primary">Get a free audit</Button>
+          <p class="mt-4 mb-0 text-on-inverse-muted text-[length:var(--text-small)]">
+            {identity.timezoneNote}.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  summary::-webkit-details-marker { display: none; }
+</style>

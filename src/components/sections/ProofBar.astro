@@ -1,0 +1,43 @@
+---
+import { proofBar } from "../../data/facts";
+
+/**
+ * The strip under the hero. Five figures, supplied by Arshad on
+ * 30 Nov 2026 and held in facts.ts so no page ever retypes one.
+ *
+ * Each tile keeps its caveat visible rather than in a footnote. The
+ * ranking tile needs one most: a position on Google is never guaranteed,
+ * and saying so beside the claim is what keeps it honest (rule 9).
+ */
+
+const stats = proofBar();
+---
+
+<section class="border-y border-line bg-paper">
+  <div class="container-content py-12 lg:py-14">
+    <ul
+      class="grid list-none grid-cols-2 gap-x-8 gap-y-10 m-0 p-0 md:grid-cols-3 lg:grid-cols-5"
+    >
+      {
+        stats.map((s) => (
+          <li>
+            <p
+              class="font-display font-extrabold tracking-[-0.04em] leading-none m-0 text-ink"
+              style="font-size: var(--text-metric-sm)"
+            >
+              {s.value}
+            </p>
+            <p class="mt-3 mb-0 font-semibold text-[length:var(--text-small)]">
+              {s.label}
+            </p>
+            {s.caveat && (
+              <p class="mt-1.5 mb-0 text-[length:var(--text-small)] text-muted max-w-[30ch]">
+                {s.caveat}
+              </p>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

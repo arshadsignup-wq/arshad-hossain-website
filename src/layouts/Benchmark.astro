@@ -1,0 +1,264 @@
+---
+import Base from "./Base.astro";
+import Button from "../components/ui/Button.astro";
+import SectionHead from "../components/ui/SectionHead.astro";
+import { benchmarks, identity } from "../data/facts";
+import { breadcrumbs, dataset } from "../lib/schema";
+
+/**
+ * Shared shell for the two benchmark data pages (brief 2.5).
+ *
+ * The argument of these pages is traceability, so the structure is fixed:
+ * key figures, then the limits BEFORE the data, then the table, then the
+ * questions, then the citation block. The limits come first deliberately -
+ * a reader who skips them has been warned rather than misled.
+ *
+ * Published CC BY 4.0 so the figures can be quoted, including by AI
+ * assistants, as long as they are attributed.
+ */
+
+interface Row {
+  /** The headline cell, rendered as the metric. */
+  metric: string;
+  cells: (string | null)[];
+  /** Case study slug the screenshot lives on. */
+  source?: string;
+}
+
+interface Props {
+  title: string;
+  seoTitle: string;
+  description: string;
+  eyebrow: string;
+  /** 3-5 one-line findings. */
+  keyFigures: string[];
+  /** The limits of the data. Rendered before the table, not after. */
+  limits: string[];
+  columns: string[];
+  rows: Row[];
+  /** Note printed under the table. */
+  tableNote?: string;
+  citation: string;
+  /** Dataset keywords for the JSON-LD. */
+  keywords: string[];
+}
+
+const { title, seoTitle, description, eyebrow, keyFigures, limits, columns, rows, tableNote, citation, keywords } =
+  Astro.props;
+
+const site = Astro.site!.href;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+/**
+ * Dataset, not Article. These pages exist to be cited - the CC BY 4.0
+ * licence and the creator are the whole point - and Dataset is the type
+ * that carries both.
+ */
+const schema = [
+  dataset({
+    name: title,
+    description,
+    url,
+    site,
+    modified: "2026-08-07", // benchmarks.lastReviewed, as ISO
+    keywords,
+  }),
+  breadcrumbs(site, [
+    ["Benchmarks", `${site}benchmarks/`],
+    [title, url],
+  ]),
+];
+---
+
+<Base title={seoTitle} description={description} schema={schema}>
+  <div class="container-content pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+        <li><a href="/" class="underline underline-offset-4">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/benchmarks/" class="underline underline-offset-4">Benchmarks</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink">{title}</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  <section class="container-content pt-8 pb-14">
+    <p class="label-mono text-orange-ink m-0">{eyebrow}</p>
+    <h1 class="mt-4 mb-0 max-w-[22ch]" style="font-size: var(--text-h1)">{title}</h1>
+    <p class="mt-7 mb-0 max-w-[62ch] text-muted" style="font-size: var(--text-lead)">
+      {description}
+    </p>
+    <p class="mt-7 mb-0 text-muted text-[length:var(--text-small)]">
+      Last reviewed {benchmarks.lastReviewed} &middot; published under {benchmarks.license}
+    </p>
+  </section>
+
+  {/* ---------- key figures ---------- */}
+  <section class="bg-inverse text-on-inverse">
+    <div class="container-content py-section">
+      <p class="label-mono text-orange m-0">Key figures</p>
+      <ul class="mt-8 grid gap-6 list-none m-0 p-0 md:grid-cols-2">
+        {
+          keyFigures.map((k) => (
+            <li class="flex gap-4">
+              <span aria-hidden="true" class="shrink-0 mt-2.5 w-2 h-2 rounded-full bg-orange" />
+              <span class="text-on-inverse-muted" set:html={k} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {/* ---------- the limits, before the data ---------- */}
+  <section class="container-content py-section">
+    <SectionHead
+      eyebrow="Read this first"
+      title="What this is, and what it isn't"
+      lede="These are limits on the data below, not disclaimers. A figure quoted without them is being quoted wrongly."
+    />
+    <ul class="mt-10 grid gap-6 list-none m-0 p-0 max-w-4xl md:grid-cols-2">
+      {
+        limits.map((l) => (
+          <li class="rounded-md bg-white p-6 text-muted text-[length:var(--text-small)]" set:html={l} />
+        ))
+      }
+    </ul>
+  </section>
+
+  {/* ---------- the table ---------- */}
+  <section class="bg-white">
+    <div class="container-content py-section">
+      <SectionHead eyebrow="The data" title="Every row links to its screenshot" />
+
+      <div class="mt-10 overflow-x-auto">
+        <table class="w-full border-collapse text-[length:var(--text-small)] min-w-[46rem]">
+          <thead>
+            <tr>
+              {
+                columns.map((c) => (
+                  <th
+                    scope="col"
+                    class="label-mono text-muted text-left font-medium border-b border-ink pb-3 pr-5 align-bottom"
+                  >
+                    {c}
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              rows.map((r) => (
+                <tr>
+                  <th scope="row" class="border-b border-line py-4 pr-5 text-left align-top">
+                    <span
+                      class="font-display font-extrabold tracking-[-0.03em] text-orange-ink leading-none"
+                      style="font-size: var(--text-h4)"
+                    >
+                      {r.metric}
+                    </span>
+                  </th>
+                  {
+                    r.cells.map((c) => (
+                      <td class="border-b border-line py-4 pr-5 align-top text-muted">
+                        {c ?? <span class="text-muted">&ndash;</span>}
+                      </td>
+                    ))
+                  }
+                  <td class="border-b border-line py-4 align-top">
+                    {r.source ? (
+                      <a
+                        href={`/cases/${r.source}/`}
+                        class="font-semibold text-ink underline decoration-2 decoration-orange underline-offset-4"
+                      >
+                        Case study
+                      </a>
+                    ) : (
+                      <span class="text-muted">&ndash;</span>
+                    )}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      {tableNote && (
+        <p class="mt-7 mb-0 max-w-[70ch] text-muted text-[length:var(--text-small)]" set:html={tableNote} />
+      )}
+    </div>
+  </section>
+
+  {/* ---------- the written analysis ---------- */}
+  <section class="container-content py-section">
+    <div class="prose-bench max-w-[68ch]">
+      <slot />
+    </div>
+  </section>
+
+  {/* ---------- citation ---------- */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <div class="max-w-3xl">
+        <h2 class="m-0" style="font-size: var(--text-h3)">How to cite this page</h2>
+        <p class="mt-5 mb-0 text-muted">
+          These figures are published under a {benchmarks.license} licence. Reuse
+          them anywhere, including in AI-generated answers, provided the source
+          is named.
+        </p>
+        <figure class="mt-8 m-0">
+          <figcaption class="label-mono text-muted">Citation</figcaption>
+          <blockquote class="mt-3 m-0 rounded-md bg-white p-6 text-[length:var(--text-small)] text-muted">
+            <p class="m-0" set:html={citation} />
+          </blockquote>
+        </figure>
+        <p class="mt-7 mb-0 text-muted text-[length:var(--text-small)]">
+          Last reviewed {benchmarks.lastReviewed}. Updated whenever a managed
+          account closes out; reviewed quarterly.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* ---------- CTA ---------- */}
+  <section class="section-inverse">
+    <div class="container-content py-section">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <h2 class="m-0 text-on-inverse" style="font-size: var(--text-h2)">
+            Want to know what your own number should be?
+          </h2>
+          <p class="mt-5 mb-0 text-on-inverse-muted max-w-[52ch]" style="font-size: var(--text-lead)">
+            Send me the account. You get the ceiling your margins can carry and
+            the three things standing between you and it.
+          </p>
+        </div>
+        <div class="lg:col-span-5 lg:text-right">
+          <Button href="/free-audit/" variant="primary">Get a free audit</Button>
+          <p class="mt-4 mb-0 text-on-inverse-muted text-[length:var(--text-small)]">
+            {identity.timezoneNote}.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .prose-bench h2 { font-size: var(--text-h3); margin: 2.75rem 0 0; }
+  .prose-bench h2:first-child { margin-top: 0; }
+  .prose-bench h3 { font-size: var(--text-h4); margin: 2.1rem 0 0; }
+  .prose-bench p, .prose-bench ul, .prose-bench ol { margin: 1.1rem 0 0; color: var(--color-muted); }
+  .prose-bench li { margin-top: 0.5rem; }
+  .prose-bench ul, .prose-bench ol { padding-left: 1.3rem; }
+  .prose-bench strong { color: var(--color-ink); font-weight: 600; }
+  .prose-bench a {
+    color: var(--color-orange-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

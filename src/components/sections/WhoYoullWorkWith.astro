@@ -1,0 +1,132 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../../assets/arshad-hossain.jpg";
+import Button from "../ui/Button.astro";
+import HandNote from "../ui/HandNote.astro";
+import { facts, identity } from "../../data/facts";
+
+/**
+ * Brief 7.7 and 10.1 item 8. The single biggest trust upgrade available to
+ * a solo consultant's site: a real face.
+ *
+ * The principles beside it are Arshad's own, from the current About page
+ * (brief 2.2). They are the backbone of the brand, so they go next to the
+ * photo rather than being buried on a secondary page.
+ */
+
+const principles = [
+  "Audit before quoting.",
+  "Fix measurement before optimizing.",
+  "Report failed tests openly, including weak months.",
+  "Every number should trace to a screenshot.",
+  "No guaranteed rankings or lead volume.",
+  "No agency layer. The person who reads the account makes the changes.",
+  "Ad spend is paid by you directly to Meta. No percentage-of-spend fees.",
+];
+---
+
+<section class="container-content py-section">
+  <div class="grid gap-12 lg:grid-cols-12 lg:gap-16 lg:items-start">
+    {/* ---- Portrait ---- */}
+    <div class="lg:col-span-5">
+      <div class="relative">
+        <div
+          class="overflow-hidden rounded-lg bg-peach"
+          style="aspect-ratio: 4 / 5"
+        >
+          <Image
+            src={portrait}
+            alt="Arshad Hossain, independent Meta Ads and SEO specialist."
+            {/* Without an explicit width, Astro's `src` fallback is the
+                untouched 4574px original - a 1 MB download for any browser
+                that ignores srcset, and a width attribute of 4574. Source
+                ratio is exactly 2:3, so 900x1350 keeps it honest. */}
+            width={900}
+            height={1350}
+            widths={[400, 640, 900]}
+            sizes="(min-width: 64rem) 28rem, 90vw"
+            {/* TODO(arshad): this file carries the photographer's "Wedding
+                Reel" watermark in the top-right corner. The crop below pushes
+                it out of frame, but please send the unwatermarked original -
+                relying on a crop means any future layout change can expose
+                it again. */}
+            class="w-full h-full object-cover [object-position:50%_78%]"
+            loading="lazy"
+          />
+        </div>
+
+        {/* Name plate, overlapping the photo's lower edge. */}
+        <div
+          class="absolute -bottom-5 left-5 right-5 rounded-md bg-white px-5 py-4 shadow-[0_8px_30px_-14px_rgb(38_38_38/0.35)]"
+        >
+          <p class="m-0 font-display font-extrabold tracking-[-0.03em] text-[length:var(--text-h4)]">
+            {identity.name}
+          </p>
+          <p class="m-0 mt-0.5 text-muted text-[length:var(--text-small)]">
+            {identity.role} &middot; {identity.location}
+          </p>
+        </div>
+      </div>
+
+      <HandNote direction="up-right" class="mt-12 hidden lg:flex">
+        The person who audits your account is the one who runs it.
+      </HandNote>
+    </div>
+
+    {/* ---- Words ---- */}
+    <div class="lg:col-span-7">
+      <p class="label-mono text-orange-ink m-0">Who you'll work with</p>
+      <h2 class="mt-4 mb-0" style="font-size: var(--text-h2)">
+        Hi, I'm Arshad. I run your account myself
+      </h2>
+
+      <div class="mt-6 flex flex-col gap-4 text-muted" style="font-size: var(--text-lead)">
+        <p class="m-0">
+          I've worked on paid campaigns and search since {facts.since.value} and
+          have done nothing else since. That's {facts.adSpendManaged.value} in ad
+          spend across {facts.clients.value} clients, reaching{" "}
+          {facts.countries.value} countries, and clinic clients ranked at the top
+          of Google inside three months.
+        </p>
+        <p class="m-0">
+          There is no agency layer here, because there is no agency. No account
+          manager relaying your question to someone else, no junior learning on
+          your budget. You get me, and you get the same person every month.
+        </p>
+        <p class="m-0">
+          I do both halves of the job myself: the ads that bring bookings this
+          month, and the search work that lowers what each booking costs over
+          time. They inform each other, which is the main argument for not
+          splitting them between two suppliers.
+        </p>
+      </div>
+
+      <h3 class="mt-10 mb-0" style="font-size: var(--text-h4)">
+        How I work, in seven lines
+      </h3>
+      <ol class="mt-5 grid gap-x-10 gap-y-3 list-none m-0 p-0 sm:grid-cols-2">
+        {
+          principles.map((p, i) => (
+            <li class="flex gap-3 text-[length:var(--text-small)]">
+              <span class="label-mono text-orange-ink shrink-0 pt-1">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span>{p}</span>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="mt-10 flex flex-wrap items-center gap-3">
+        <Button href="/free-audit/" variant="primary">Get a free audit</Button>
+        <a
+          href={identity.linkedin}
+          rel="me noopener"
+          class="link-standalone text-orange-ink font-semibold underline decoration-2 underline-offset-4"
+        >
+          Connect on LinkedIn
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

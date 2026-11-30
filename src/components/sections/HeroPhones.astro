@@ -1,0 +1,561 @@
+---
+/**
+ * The hero device sequence, replicating the reference site's animation.
+ *
+ * TIMINGS ARE THE REFERENCE'S, measured by sampling its DOM over a full
+ * cycle rather than estimated. Relative to each reset:
+ *
+ *   +0ms      screens blank, the typed field empty
+ *   +730ms    typing begins, ~63ms per character
+ *   +1915ms   typing completes
+ *   +2071ms   s0  screen content fades in
+ *   +3221ms   s1  centre resolves
+ *   +4920ms   s2  LEFT phone flies in
+ *   +6120ms   s3  RIGHT phone flies in
+ *   +11121ms  stage fades out
+ *   +11824ms  reset, loop
+ *
+ * THE THING THAT MAKES IT FEEL ALIVE is the typing. Two earlier attempts
+ * missed it: the first ran once and stopped, the second ran at 3.9s with
+ * no typing at all, which read as a flicker rather than a sequence.
+ *
+ * Content follows Arshad's assignment - left SEO, centre Meta Ads, right
+ * Analytics - rather than the reference's three-search-surfaces idea. The
+ * typing mechanic moves to the ad headline on the centre phone, which is
+ * apt: writing the copy is the work.
+ *
+ * HONESTY, figure by figure:
+ *   "Your clinic"   a placeholder, never a named client. The reference
+ *                   uses the same device ("Er sajt" = your site).
+ *   $86 -> $3.91    REAL. The documented Scalp Shop result, cited with
+ *                   source and caveats elsewhere on the site.
+ *   41 -> 126       ILLUSTRATIVE, so that card carries an "Example"
+ *                   marker. Do not remove it without a real figure.
+ */
+
+interface Props {
+  query: string;
+  title: string;
+  domain: string;
+  description: string;
+}
+
+const { query, title, domain, description } = Astro.props;
+
+/** Typed into the ad headline on the centre phone. */
+const AD_HEADLINE = "Book a consultation";
+
+const bars = [26, 34, 30, 46, 54, 68, 82];
+---
+
+<div class="stage" data-phone-stage aria-hidden="true">
+  <!-- ==================== LEFT: SEO ==================== -->
+  <div class="phone phone--left">
+    <div class="phone__screen">
+      <p class="scr-label">SEO</p>
+      <div class="fade">
+        <div class="q">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.7" />
+            <path d="m10.6 10.6 3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <span>{query}</span>
+        </div>
+        <div class="tabs"><b>All</b><span>Maps</span><span>AI answers</span></div>
+        <div class="list">
+          <div class="res res--me">
+            <span class="res__chip">Your clinic</span>
+            <span class="res__site">{domain}</span>
+            <span class="res__t">{title}</span>
+            <span class="res__d">{description}</span>
+          </div>
+          {/* Competitors stay anonymous: naming them would mean inventing
+              businesses that do not exist. */}
+          <div class="res res--o1">
+            <span class="sk sk--site" /><span class="sk sk--title" /><span class="sk" /><span class="sk sk--short" />
+          </div>
+          <div class="res res--o2">
+            <span class="sk sk--site" /><span class="sk sk--title" /><span class="sk" /><span class="sk sk--short" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CENTRE: META ADS ==================== -->
+  <div class="phone phone--centre">
+    <div class="phone__screen">
+      <p class="scr-label">Meta Ads</p>
+
+      <div class="ad">
+        <div class="ad__head">
+          <span class="ad__avatar" aria-hidden="true"></span>
+          <span><b>Your clinic</b><i>Sponsored</i></span>
+        </div>
+        <div class="ad__media" aria-hidden="true"><span class="ad__play"></span></div>
+        <div class="ad__foot">
+          {/* The headline types in, character by character. */}
+          <span class="ad__copy">
+            <span data-typed data-typed-text={AD_HEADLINE}></span><i class="caret"></i>
+          </span>
+          <span class="ad__cta">Book now</span>
+        </div>
+      </div>
+
+      <div class="cpl fade">
+        <p class="cpl__label">Cost per lead</p>
+        <div class="roll">
+          <span class="roll__before">$86</span>
+          <span class="roll__after">$3.91</span>
+        </div>
+        <p class="cpl__note">35 campaigns &middot; winning campaign</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RIGHT: ANALYTICS ==================== -->
+  <div class="phone phone--right">
+    <div class="phone__screen">
+      <p class="scr-label">Analytics <span class="scr-eg">Example</span></p>
+      <div class="fade">
+        <div class="an">
+          <p class="an__label">Consultations booked</p>
+          <div class="roll">
+            <span class="roll__before">41</span>
+            <span class="roll__after">126</span>
+          </div>
+          <p class="an__delta">Last 7 weeks</p>
+          <div class="an__chart">
+            {bars.map((h, i) => <span class="an__bar" style={`--h:${h}%; --i:${i}`} />)}
+          </div>
+          <div class="an__rows">
+            <span class="sk sk--title" /><span class="sk" /><span class="sk sk--short" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage {
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    height: 560px;
+    max-width: 1080px;
+    margin: 0 auto;
+    opacity: 1;
+    transition: opacity 0.6s ease;
+    mask-image: linear-gradient(to bottom, #000 74%, transparent 100%);
+  }
+  .stage.is-out {
+    opacity: 0;
+  }
+
+  .phone {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 300px;
+    height: 610px;
+    margin-left: -150px;
+    padding: 10px;
+    background: #1c1b1a;
+    border-radius: 52px;
+    box-shadow:
+      inset 0 0 0 1.5px #4a4744,
+      0 0 0 1px #000,
+      0 42px 80px -32px rgb(38 38 38 / 0.45);
+  }
+  .phone--centre {
+    z-index: 2;
+  }
+
+  /* The flanking phones, with the reference's own transition stack. */
+  .phone--left,
+  .phone--right {
+    z-index: 1;
+    top: 64px;
+    transition:
+      translate 1.3s cubic-bezier(0.4, 0, 0.1, 1),
+      transform 1.35s cubic-bezier(0.35, 0, 0.15, 1) 0.1s,
+      opacity 0.9s ease;
+  }
+  /* The tilt lives INSIDE `transform`, not in the standalone `rotate`
+     property. Lightning CSS silently dropped `rotate: -6deg` when it sat
+     in the same rule as a `transform`, so the phones animated to flat and
+     stayed there. Keeping it in the shorthand survives minification. */
+  .phone--left {
+    margin-left: -456px;
+    transform: translateY(-70px) scale(0.92) rotate(-6deg);
+  }
+  .phone--right {
+    margin-left: 156px;
+    transform: translateY(-70px) scale(0.92) rotate(6deg);
+  }
+  /* Tucked behind the centre, flat and invisible, until their step. */
+  .stage:not(.s2) .phone--left {
+    translate: 306px 0;
+    transform: translateY(-70px) scale(0.92) rotate(0deg);
+    opacity: 0;
+  }
+  .stage:not(.s3) .phone--right {
+    translate: -306px 0;
+    transform: translateY(-70px) scale(0.92) rotate(0deg);
+    opacity: 0;
+  }
+
+  .phone__screen {
+    height: 100%;
+    padding: 50px 14px 0;
+    background: #fbf8f3;
+    border-radius: 43px;
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  .phone__screen::before {
+    content: "";
+    position: absolute;
+    top: 13px;
+    left: 50%;
+    z-index: 3;
+    width: 88px;
+    height: 26px;
+    margin-left: -44px;
+    background: #1c1b1a;
+    border-radius: 20px;
+  }
+
+  /* Everything except the typed line fades in at s0. */
+  .fade {
+    transition: opacity 0.3s var(--ease);
+  }
+  .stage:not(.s0) .fade {
+    opacity: 0;
+  }
+
+  .scr-label {
+    margin: 0 2px 10px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-orange-ink);
+  }
+  /* The analytics totals are illustrative, and say so. The reference
+     labels its own sample report the same way ("Exempel"). */
+  .scr-eg {
+    margin-left: 6px;
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--color-line);
+    color: var(--color-muted);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+
+  .sk {
+    display: block;
+    height: 8px;
+    margin-top: 7px;
+    border-radius: 4px;
+    background: var(--color-line);
+  }
+  .sk--site { width: 84px; margin-top: 0; }
+  .sk--title { height: 11px; width: 72%; }
+  .sk--short { width: 54%; }
+
+  /* ---------- the typing caret ---------- */
+  .caret {
+    display: inline-block;
+    width: 2px;
+    height: 13px;
+    margin-left: 2px;
+    vertical-align: -2px;
+    background: var(--color-orange);
+    animation: blink 1s steps(2, start) infinite;
+  }
+  .stage.is-done .caret {
+    opacity: 0;
+    animation: none;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  /* ==================== SEO ==================== */
+  .q {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 13px;
+    background: #fff;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 2px 10px -4px rgb(38 38 38 / 0.2);
+  }
+  .tabs {
+    display: flex;
+    gap: 14px;
+    margin: 11px 3px;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+  .tabs span, .tabs b { padding-bottom: 9px; font-weight: 600; }
+  .tabs b { color: var(--color-ink); box-shadow: inset 0 -2.5px 0 var(--color-ink); }
+
+  .list { position: relative; height: 400px; }
+  .res {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 126px;
+    padding: 12px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 14px -6px rgb(38 38 38 / 0.22);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.55s var(--ease), box-shadow 0.4s ease;
+  }
+  .stage:not(.s2) .res--me { transform: translateY(276px); }
+  .stage:not(.s2) .res--o1 { transform: translateY(0); }
+  .stage:not(.s2) .res--o2 { transform: translateY(138px); }
+  .stage.s2 .res--me {
+    transform: translateY(0);
+    box-shadow: 0 0 0 2px var(--color-orange), 0 10px 26px -10px rgb(38 38 38 / 0.3);
+    animation: pop 1.05s var(--ease);
+  }
+  .stage.s2 .res--o1 { transform: translateY(138px); }
+  .stage.s2 .res--o2 { transform: translateY(276px); }
+  @keyframes pop {
+    0% { scale: 1; }
+    30% { scale: 1.04; }
+    100% { scale: 1; }
+  }
+  .res__chip {
+    position: absolute;
+    top: -11px;
+    right: 12px;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background: var(--color-orange);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: opacity 0.4s ease 0.2s, scale 0.4s var(--ease) 0.2s;
+  }
+  .stage:not(.s2) .res__chip { opacity: 0; scale: 0.8; }
+  .res__site { font-size: 10px; color: var(--color-muted); margin-bottom: 5px; }
+  .res__t {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .res__d { font-size: 11px; line-height: 1.45; color: var(--color-muted); }
+
+  /* ==================== META ADS ==================== */
+  .ad {
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 14px -6px rgb(38 38 38 / 0.22);
+  }
+  .ad__head { display: flex; align-items: center; gap: 9px; padding: 11px 12px; }
+  .ad__avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--color-peach); flex-shrink: 0;
+  }
+  .ad__head b { display: block; font-size: 12px; font-weight: 600; }
+  .ad__head i { display: block; font-size: 10px; font-style: normal; color: var(--color-muted); }
+  .ad__media {
+    position: relative; height: 128px;
+    background: linear-gradient(135deg, var(--color-peach), #ffd9c7);
+  }
+  .ad__play {
+    position: absolute; inset: 50% auto auto 50%; translate: -50% -50%;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgb(255 255 255 / 0.85);
+  }
+  .ad__foot {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 11px 12px; min-height: 46px;
+  }
+  .ad__copy { font-size: 11.5px; font-weight: 600; line-height: 1.3; }
+  .ad__cta {
+    flex-shrink: 0; padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--color-ink); color: var(--color-paper);
+    font-size: 10.5px; font-weight: 600;
+    transition: opacity 0.3s ease, scale 0.3s var(--ease);
+  }
+  .stage:not(.s0) .ad__cta { opacity: 0; scale: 0.9; }
+
+  .cpl {
+    margin-top: 14px; padding: 14px;
+    background: #fff; border-radius: 16px;
+    box-shadow: 0 2px 14px -6px rgb(38 38 38 / 0.22);
+    transition: opacity 0.3s var(--ease), box-shadow 0.4s ease;
+  }
+  .stage.s1 .cpl {
+    box-shadow: 0 0 0 2px var(--color-orange), 0 10px 26px -10px rgb(38 38 38 / 0.3);
+  }
+  .cpl__label, .an__label {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  /* Value roll: the old figure slides up and out, the new one up and in. */
+  .roll { position: relative; height: 44px; margin-top: 4px; overflow: hidden; }
+  .roll__before, .roll__after {
+    position: absolute; left: 0; top: 0;
+    font-family: var(--font-display);
+    font-weight: 800; font-size: 36px;
+    letter-spacing: -0.035em; line-height: 1.15;
+    transition: transform 0.55s var(--ease), opacity 0.45s ease;
+  }
+  .roll__before { color: var(--color-muted); }
+  .roll__after { color: var(--color-ink); }
+  .stage:not(.s1) .cpl .roll__after { transform: translateY(100%); opacity: 0; }
+  .stage.s1 .cpl .roll__before { transform: translateY(-100%); opacity: 0; }
+  .stage:not(.s3) .an .roll__after { transform: translateY(100%); opacity: 0; }
+  .stage.s3 .an .roll__before { transform: translateY(-100%); opacity: 0; }
+  .cpl__note, .an__delta { margin: 2px 0 0; font-size: 10.5px; color: var(--color-muted); }
+
+  /* ==================== ANALYTICS ==================== */
+  .an {
+    padding: 14px; background: #fff; border-radius: 16px;
+    box-shadow: 0 2px 14px -6px rgb(38 38 38 / 0.22);
+  }
+  .an__chart { display: flex; align-items: flex-end; gap: 7px; height: 104px; margin-top: 16px; }
+  .an__bar {
+    flex: 1; height: var(--h);
+    border-radius: 5px 5px 2px 2px;
+    background: var(--color-line);
+    transform-origin: bottom;
+    transform: scaleY(0.12);
+    transition: transform 0.6s var(--ease) calc(var(--i) * 70ms);
+  }
+  .stage.s3 .an__bar { transform: scaleY(1); }
+  .an__bar:last-child { background: var(--color-orange); }
+  .an__rows { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-line); }
+
+  /* ==================== responsive ==================== */
+  @media (width < 68rem) {
+    .phone--left, .phone--right { display: none; }
+    .stage { height: 470px; }
+  }
+  @media (width < 30rem) {
+    .phone--centre { scale: 0.86; transform-origin: top center; }
+    .stage { height: 420px; }
+  }
+
+  /* Reduced motion: settle on the finished frame, animate nothing. */
+  @media (prefers-reduced-motion: reduce) {
+    .stage, .fade, .res, .res__chip, .phone--left, .phone--right,
+    .an__bar, .roll__before, .roll__after, .cpl, .ad__cta {
+      transition: none !important;
+    }
+    .stage.s2 .res--me { animation: none; }
+    .caret { animation: none; opacity: 0; }
+  }
+</style>
+
+<script>
+  /**
+   * Replicates the reference's sequence. Every number below was measured
+   * by sampling the reference's own DOM across a full cycle, not estimated.
+   */
+  const TYPE_START = 730; // ms after reset before the first character
+  const TYPE_SPEED = 63; // ms per character
+  const STEPS: [number, string][] = [
+    [2071, "s0"], // screen content fades in
+    [3221, "s1"], // centre resolves: cost per lead rolls
+    [4920, "s2"], // LEFT flies in, result lifts to #1
+    [6120, "s3"], // RIGHT flies in, bars build
+  ];
+  const OUT_AT = 11121; // stage fades out
+  const RESET_AT = 11824; // loop
+
+  document.querySelectorAll<HTMLElement>("[data-phone-stage]").forEach((stage) => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const typed = stage.querySelector<HTMLElement>("[data-typed]");
+    const full = typed?.dataset.typedText ?? "";
+    const ALL = ["s0", "s1", "s2", "s3", "is-done"];
+
+    const settle = () => {
+      if (typed) typed.textContent = full;
+      stage.classList.add(...ALL);
+      stage.classList.remove("is-out");
+    };
+
+    if (reduced.matches) {
+      settle();
+      return;
+    }
+
+    let timers: number[] = [];
+    let running = false;
+    const clear = () => {
+      timers.forEach((t) => clearTimeout(t));
+      timers = [];
+    };
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+
+    const cycle = () => {
+      stage.classList.remove(...ALL, "is-out");
+      if (typed) typed.textContent = "";
+
+      /* The typing. This is what makes the sequence feel alive, and is
+         the piece two earlier attempts left out entirely. */
+      for (let i = 1; i <= full.length; i++) {
+        at(TYPE_START + i * TYPE_SPEED, () => {
+          if (typed) typed.textContent = full.slice(0, i);
+        });
+      }
+
+      STEPS.forEach(([ms, cls]) => at(ms, () => stage.classList.add(cls)));
+      at(STEPS[STEPS.length - 1][0], () => stage.classList.add("is-done"));
+      at(OUT_AT, () => stage.classList.add("is-out"));
+      at(RESET_AT, cycle);
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting && !running) {
+            running = true;
+            cycle();
+          } else if (!e.isIntersecting && running) {
+            running = false;
+            clear();
+            settle();
+          }
+        });
+      },
+      { threshold: 0, rootMargin: "120px 0px" },
+    );
+    io.observe(stage);
+
+    reduced.addEventListener("change", (e) => {
+      if (e.matches) {
+        running = false;
+        clear();
+        settle();
+      }
+    });
+  });
+</script>

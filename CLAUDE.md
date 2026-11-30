@@ -1,100 +1,213 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for Claude Code (claude.ai/code) working in this repository.
 
 ## What this is
 
-The personal site of Arshad Hossain — an independent Meta Ads and SEO specialist based in Dhaka, Bangladesh, working with clients in the US, Canada and Singapore. It exists to win inbound client enquiries via Google and via AI assistants.
+The personal site of Arshad Hossain, an independent Meta Ads and SEO
+specialist working globally, leading with medspas and aesthetic clinics.
+It exists to win inbound client enquiries via Google and via AI
+assistants.
 
-Hand-written static HTML. **No build step, no package.json, no dependencies, no test suite.**
+**Astro 7 + Tailwind CSS v4 + MDX, static output.** Rebuilt from scratch
+in November 2026, replacing a hand-written static site. The previous site
+is in git history before the "Rebuild the site in Astro" commit, and a
+crawl of every page it served is in `_migration/raw/` so any figure can
+be traced back to what it actually published.
 
-- Preview: `python3 -m http.server 8080` from the repo root, then `http://localhost:8080/`. Use HTTP, not `file://` — Formspree submissions send `Origin: null` from `file://` and get rejected.
+```
+npm install
+npm run dev       # localhost:4321
+npm run build     # -> dist/
+npm run preview
+python3 tools/check_launch.py   # pre-deploy gate, run against dist/
+```
 
-## Deployment — pushing is publishing
+## Deployment: pushing is publishing
 
-**Live at `https://www.arshadhossain.com`, on Vercel, git-connected to `arshadsignup-wq/arshad-hossain-website`, auto-deploying from `main`.** There is no staging. A push to `main` is a production release.
+**Live at `https://www.arshadhossain.com`, on Vercel, git-connected to
+`arshadsignup-wq/arshad-hossain-website`, auto-deploying from `main`.**
+There is no staging. A push to `main` is a production release.
 
-- **Canonical host is `www`.** The apex 308-redirects to it. Every canonical, `og:url`, and JSON-LD URL must use `https://www.arshadhossain.com/`.
-- `vercel.json` holds the redirect map, `trailingSlash: true`, and cache headers. **Any time a page is renamed or moved, add a 301 to `vercel.json` in the same commit.**
+- **Canonical host is `www`.** The apex 308-redirects to it. `astro.config.mjs`
+  sets `site`, and every canonical, `og:url` and JSON-LD URL derives from it.
+- `vercel.json` holds the redirect map and cache headers. **Any time a page
+  is renamed or moved, add a 301 to `vercel.json` in the same commit.**
+- `trailingSlash: 'always'` and `build.format: 'directory'` in the Astro
+  config must stay in step with `"trailingSlash": true` in `vercel.json`.
 
-## URLs are directories
+### Always run the launch check before pushing
 
-Every page is `<path>/index.html` and serves at a clean URL with no `.html`:
+`python3 tools/check_launch.py` reads `dist/` and fails on: a URL the old
+site served that no longer resolves, a broken internal link, a noindex
+page in the sitemap, a missing or over-long meta description, a duplicate
+title, a page without exactly one `<h1>`, invalid JSON-LD, a FAQ schema
+marking up an answer that isn't visible, a superseded figure, a form
+missing its honeypot or `_next`, an unlabelled field, a missing launch
+asset, a redirect pointing at a missing page, or GA4 on the wrong pages.
 
-| File | URL |
-| --- | --- |
-| `index.html` | `/` |
-| `cases/index.html` | `/cases/` |
-| `cases/<slug>/index.html` | `/cases/<slug>/` |
-| `blog/index.html`, `blog/<slug>/index.html` | `/blog/`, `/blog/<slug>/` |
-| `projects/index.html`, `projects/<slug>/index.html` | `/projects/`, `/projects/<slug>/` |
-| `contact/index.html`, `free-audit/index.html` | `/contact/`, `/free-audit/` |
+It exists because a pre-launch crosscheck once found **34 of 37 URLs
+returning 404** while the build reported success. The build cannot tell
+you the site is missing most of its pages. This can.
 
-Directory indexes were chosen over a host config (`cleanUrls`) so the URLs work on any static host, not just Vercel.
+## Rules that are not style preferences
 
-**Path depth is the most common breakage.** Root pages link `cases/`; depth-1 pages link `../cases/`; depth-2 pages link `../../cases/` and `../../style-v2.css`. Images in `cases/<slug>/` reference `../<file>.png`.
+### 1. Every number comes from a real client account
 
-## Structure
+Never invent, round or estimate a figure. No fabricated testimonials, no
+invented statistics, no made-up credentials. Where a date or a spend was
+never recorded, the page says **"Not published"** rather than guessing.
 
-| Path | Role |
-| --- | --- |
-| `style-v2.css` | The only stylesheet. Every page uses it. |
-| `motion.js` | Scroll reveal, nav condense, stat count-ups, hero panel, testimonial slider. |
-| `form.js` | Shared Formspree AJAX handler. |
-| `404.html` | Served by Vercel on any unmatched path. |
-| `cases/*.png`, `projects/*.png` | Screenshots, alongside the detail pages that use them. |
-| `meta case/`, `seo case/` | Original screenshot sources. **Unreferenced** — live copies are in `cases/`. |
+### 2. `src/data/facts.ts` is the single source of truth
 
-## Forms
+Every headline number, the one-line position, the Formspree endpoints and
+the GA4 ID live there and nowhere else. Import them; never retype a value
+into a page. The old site contradicted itself in five places because it
+didn't do this: it claimed both "4 countries" and "five countries" on the
+same About page, and "12 documented case studies" when there were 11.
 
-All three POST to Formspree. **There is no email address anywhere on the site and that is deliberate** — everything goes through a form. Don't reintroduce a `mailto:`.
+`unconfirmed` holds claims Arshad has not approved. They are `null`, and
+the components that would render them stay hidden. Leave them null.
+
+### 3. Receipts, not claims
+
+`src/components/ui/Receipt.astro` is the signature component. The content
+schema makes `source`, `dateRange` and `sampleSize` **required** on every
+receipt, so a number cannot be published without saying where it came
+from, over what window, and on how large a sample. Do not relax that.
+
+Case studies and posts deliberately include what didn't work. That
+limitations section is what makes the rest credible.
+
+### 4. No email address anywhere, deliberately
+
+Everything routes through Formspree. Don't reintroduce a `mailto:`.
+`identity.email` is `null` until Arshad decides otherwise.
 
 | Form | Endpoint |
 | --- | --- |
-| `free-audit/` | `https://formspree.io/f/xppazedk` |
-| `contact/` and the homepage contact block | `https://formspree.io/f/xwlekjoj` |
+| `/free-audit/`, service pages, homepage audit block | `https://formspree.io/f/xppazedk` |
+| `/contact/` and the homepage contact block | `https://formspree.io/f/xwlekjoj` |
 
-Each keeps a real `action`/`method` so it works with JS off; `form.js` intercepts and writes into `.form-status`. Every form carries a `_gotcha` honeypot inside `.hp` and a `_subject` hidden field. The audit form's service checkboxes all share `name="services"`.
+Every form keeps a real `action`/`method` so it works with JS off, plus a
+`_gotcha` honeypot, a `_subject`, and a `_next` pointing at a thank-you
+page on this domain. Without `_next` a no-JS submit dumps the visitor on
+Formspree's own page.
 
-## Conventions
+## Design system
 
-- **Nav and footer are duplicated in every HTML file** — no includes. A change to either must be applied everywhere, at the correct path depth.
-- **Two vermillions, and they inverted with the light redesign.** On paper `--accent` is `#c44020` (4.67:1) and is the text accent; `--accent-lift` (`#e0673f`) measures 3.10:1 here and is large-display only, surviving inside the dark hero panel and nowhere else. This is the reverse of the old dark site, where `#e0673f` was the text value. Don't swap them back without re-measuring.
-- **`.prose a` needs `:not(.btn)`.** `.prose a` outranks `.btn-primary` on specificity, so without the exclusion the CTA inside a post renders accent-on-accent and the label disappears.
-- **Fonts: Fraunces (display serif, headings and figures) and Inter Tight (everything else).** Only these two, site-wide. Fraunces is a serif, so display tracking sits near `-0.013em`; the old `-0.032em` was tuned for Geist and closes a serif up too much.
-- **The site is light.** Warm paper (`--bg: #f7f4ef`) with warm near-black ink. Every text token clears WCAG AA on both `--bg` and `--bg-raise-2`; the values are measured, not estimated, so re-check with a contrast calculation before changing one.
-- **The hero data panel is the one inverted element.** `.viz-card` redefines the colour tokens locally to dark, which re-scopes every child without touching their rules. An editorial layout wants exactly one inverted block — don't add a second.
-- **Blog figures and `og-default.png` are generated, not photographed.** They were rebuilt on paper; if the palette changes again they must be re-rendered or they revert to dark blocks on a light page.
-- **Never write a literal `font-size`.** Every one is a token in `:root` — five `--fs-display-*` steps, `--fs-2xs`…`--fs-2xl` for text, `--fs-3xl`…`--fs-6xl` for display numbers. The file previously carried 34 ad-hoc sizes (including `0.94`/`0.95`/`0.96`/`0.97rem`, four values inside half a pixel of each other) and nine separate heading `clamp()` curves. If nothing fits, the right move is to question the design, not to add a 35th value.
-- **Spacing uses the `--sp-*` scale** (4px base). Section rhythm is `--section-y`, which is fluid — it was a flat `128px`, doubling to 256px of dead space between every pair of sections.
-- **`.metric-value.seo` is a standalone modifier.** The parent-scoped `.metric.seo .metric-value` does not reach `.proof-cell`, which is not a `.metric`.
-- The `seo` modifier class switches a card or label from vermillion to green.
-- **Touch targets are 44px.** `.nav-toggle` and `.quotes-btn` are sized unconditionally; text links get there via a `@media (pointer: coarse)` block so desktop density is untouched. The mobile menu button was 38&times;37.
-- **Focus is one ring**, declared once via `:where(a, button, input, …):focus-visible`. Don't add `outline: none` to a control without replacing the indicator — a border-colour change alone is colour-only and fails.
-- **Never reference `style-v2.css`, `motion.js` or `form.js` without `?v=`** — `tools/build.py` stamps a content hash onto all three across every page, because `vercel.json` caches them `immutable` for a year. Editing the CSS marks all 33 pages stale; run the build before committing or returning visitors keep the old file.
-- **Content images are `.webp`.** 31 originals were converted and deleted (3MB to 1MB). `og-default.png` and the favicons stay PNG for platform compatibility. Deleting an original means its old URL 404s, so convert and update references in the same commit.
-- **`/projects/` is `noindex, follow`** — five pages at 133–190 words against a 489-word median, no commercial intent. They stay for human visitors and stay in the footer. Sitemap is 27 URLs, not 32.
-- **Client working folders are gitignored.** `*.zip` and named folders under `cases/`. Raw client material gets dropped in `cases/` and must never ship: one was a 1.2GB archive containing another client's files. `build.py`'s orphan-image check skips anything git ignores.
-- **Case numbering is a global `01`–`12` sequence** shared between `/cases/` and the homepage's featured subset, which is deliberately out of order. Adding or merging a case means updating both.
-- **No scroll-reveal without the `.js` gate.** Hidden states apply only under the `.js` class `motion.js` sets, with a 2s force-reveal backstop. An earlier build left blank screens at normal scrolling speed.
-- Breakpoints: 1040px, 1000px, 980px, 720px.
-- Special characters as HTML entities, not literal UTF-8.
+- **Warm paper palette**, adapted from webbplus.se. Tokens are in
+  `src/styles/global.css`.
+- **`--color-orange` (#ff7f47) is a FILL, not a text colour.** It measures
+  2.23:1 as text on paper. `--color-orange-ink` (#bd3900) is the text-safe
+  accent at 4.98:1. On the dark surface the roles reverse.
+- **Never apply an opacity modifier to a text colour.** `text-muted/70` on
+  paper is 3.14:1 and fails AA. This shipped three separate times. The
+  tokens are already measured at full opacity; if you need a lighter grey,
+  add a measured token. There is a header block in `global.css` recording
+  all three incidents.
+- **Every contrast value is computed, not estimated.** `tools/contrast.py`
+  does the measurement. Re-measure before changing any colour.
+- **Fonts: Bricolage Grotesque (display), Figtree (body), Caveat (the hand
+  note).** Self-hosted in `public/fonts/` as woff2, with the first two
+  preloaded. Caveat is decorative and must not block the critical path.
+- **Never write a literal `font-size`.** Every one is a `--text-*` token.
+- **Tailwind v4 reads theme namespaces.** `rounded-lg` picks up
+  `--radius-lg` automatically. The v3 arbitrary-value syntax
+  `rounded-[--radius-pill]` silently produces no radius at all: 26 of
+  those across 8 files rendered every corner square before anyone noticed.
+  Arbitrary values also break on internal spaces, so `border-white/15`,
+  never `border-[rgb(255 255 255 / 0.14)]`.
+- **Lightning CSS drops a standalone `rotate` property** when a `transform`
+  sits beside it. Put the rotation inside the `transform` shorthand. This
+  silently removed the hero phones' tilt.
+- **No scroll reveal without the `.js` gate.** `.rv` hidden states apply
+  only under the `.js` class, and the backstop rescues only elements
+  already on screen. A blanket timer reveals the whole page before the
+  reader scrolls there, which defeats the animation.
 
-## Content rules
+### The hero animation
 
-**Every metric on this site comes from a real client account. Never invent or round a number.** No fabricated testimonials, no invented statistics, no made-up credentials. Blog posts carry a "Where these numbers come from" callout naming the account and linking the case study with the screenshots — keep that pattern.
+`src/components/sections/HeroPhones.astro` reproduces the reference site's
+11.8-second loop at its exact timings (`TYPE_START` 730ms, `TYPE_SPEED`
+63ms, four steps, out at 11121ms, reset at 11824ms). Two lessons are baked
+in: "the classes are changing" is not the same as "the viewer can see
+something move", and the dramatic motion belongs on the centre phone, not
+a dimmed side one.
 
-Blog posts are written for E-E-A-T: visible byline with credentials, published and updated dates, `BlogPosting` JSON-LD, inline citations to authoritative sources, a sources list, and an author box. Verify cited URLs resolve before adding them.
+## Content
 
-Tone is plain-spoken and specific — short declarative sentences, numbers over adjectives, no agency jargon. Posts and case studies deliberately include what didn't work; that limitations section is what makes the rest credible.
+- `src/content/cases/` (11), `src/content/posts/` (8),
+  `src/content/testimonials/`. Schemas in `src/content.config.ts`, Zod v4.
+- **Every slug from the old site must keep working.** `_migration/urls.txt`
+  lists all 37, and `check_launch.py` fails if one stops resolving.
+- `tools/migrate_posts.py` converts crawled HTML to MDX. Its callout
+  handler converts inline tags **before** the blanket tag strip; the
+  original order silently deleted 13 links and 2 emphases, leaving
+  sentences ending "the narrative version is here .".
+- Tone is plain-spoken and specific: short declarative sentences, numbers
+  over adjectives, no agency jargon.
+- **No em dashes.** The old site used zero across ~16,000 words. Recast the
+  sentence with a colon, a comma or a full stop. `check_launch.py` warns.
+- **No hard-coded counts** of the portfolio ("all 12 case studies"). Not
+  all of Arshad's work is on the site, so a total implies completeness.
+- **Don't lead a CTA with "your ad account."** Ads pages say ad account,
+  SEO pages say site, shared pages lead with the site and name both.
+- Prefer the plain conventional section heading over an invented one, and
+  don't pair a headline with a long sub-line that carries no information.
 
-A vendored `copywriting` skill lives at `.agents/skills/copywriting/` (symlinked into `.claude/skills/`, pinned in `skills-lock.json`).
+## Generated assets
+
+`public/og-default.png` and the favicon set are **generated, not
+designed**. Regenerate with `python3 tools/make_og.py` and
+`python3 tools/make_icons.py`, which read the fonts out of `public/fonts/`
+and the palette out of this file's tokens. If the palette changes and
+these are not re-run, the social preview silently reverts to the previous
+design. The previous OG image also carried superseded figures for months.
+
+## SEO and structured data
+
+- `Person` and `WebSite` are emitted on every page from `Base.astro`. Pages
+  add their own node through the `schema` prop, built with the helpers in
+  `src/lib/schema.ts`.
+- **A `FAQPage` may only describe questions visible on the page.** The
+  homepage imports its FAQ array from the component that renders it, so
+  the two cannot drift. `check_launch.py` verifies every marked-up answer
+  appears in the rendered text.
+- **noindex and the sitemap must agree.** The `NOINDEX` list in
+  `astro.config.mjs` filters the sitemap; `check_launch.py` cross-checks it
+  against the `robots` meta each page actually renders. Currently
+  `/projects/` (5 thin pages, no commercial intent), the two `/thanks/`
+  pages and `/styleguide/`.
+- `/llms.txt` is generated from the content collections and `facts.ts`, so
+  it can never advertise a case study that isn't published. It carries the
+  CC BY 4.0 licence and, deliberately, the two caveats that must travel
+  with the benchmark figures.
+- GA4 is `G-9K49EJGCFB`, loaded async and skipped on noindex pages. The
+  Meta Pixel stays disabled until a Pixel ID exists.
 
 ## Known hazards
 
-- **`img` needs `height: auto`, and this has broken twice.** Every screenshot sets `width: 100%`; without `height: auto` the HTML `height` attribute applies as the CSS height and the image renders squashed. It is now on the base `img` rule so no selector can miss it. When it regressed, all 17 case screenshots were distorted and nothing flagged it — the linter checks that `width`/`height` attributes *exist*, not that the rendering respects them.
-- **Portrait screenshots need `width: auto`.** With `width: 100%` a 575px-wide image upscales to fill the column: one rendered 916&times;2037 and blurry. `figure.shot img` uses `width: auto; max-width: 100%; max-height: 820px`.
+- **A `/*/...` path inside a block comment ends the comment.** `/*/thanks/`
+  in `astro.config.mjs` broke the config with a syntax error pointing at
+  the wrong line.
+- **A `<dl>` group may contain only `<dt>` and `<dd>`.** A `<p>` for a
+  caption inside the wrapper fails axe's `definition-list` rule; use a
+  second `<dd>` and CSS `order`.
+- **`perl -pi` mangles UTF-8** unless the encoding layer is set. Use Python
+  with explicit `encoding="utf-8"` for any bulk edit.
+- **zsh does not word-split unquoted variables.** Use arrays or explicit
+  filenames.
+- **Client working folders are gitignored** (`cases/`, `projects/`, `*.zip`,
+  `*.pdf`). Raw client material must never ship: one dropped file was a
+  1.2GB archive containing another client's work.
 
-- **Regex-migrating these pages is dangerous.** A non-greedy `<div class="X">(.*?)</div>` silently truncates any page where that div contains nested divs. This corrupted four case studies (`lending`, `roofing`, `wardrobe-conversion`, `wardrobe-reel`) — their metrics grids nest inside `.case-body-text`. Always count nesting depth, and always check `<div` vs `</div>` counts per file afterwards.
-- **`perl -pi` mangles UTF-8** unless the encoding layer is set; it double-encoded 11 separators in `cases/index.html` into `Â·`. Prefer Python with explicit `encoding="utf-8"` for any bulk edit.
-- **zsh does not word-split unquoted variables** — `$FILES` passes as one argument. Use explicit filenames or arrays.
+## Outstanding
+
+`TODO-ARSHAD.md` lists what only Arshad can answer: four case studies with
+no date range, the medspa proof gap behind the homepage's "#1 in three
+months" tile, and the defaults chosen for email, location, pricing and
+capacity.
+
+A vendored `copywriting` skill lives at `.agents/skills/copywriting/`
+(symlinked into `.claude/skills/`, pinned in `skills-lock.json`).

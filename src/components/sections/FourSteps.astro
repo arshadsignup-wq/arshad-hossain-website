@@ -1,0 +1,64 @@
+---
+/**
+ * "Four steps from audit to reporting", after the reference's
+ * "Fyra steg från analys till uppföljning".
+ *
+ * Structure copied: numbered steps across a row, each with a heading and
+ * two lines. The content is Arshad's own method - the brief's
+ * Measure / Find / Fix / Scale (6.4), written in a clinic owner's words.
+ */
+
+const steps = [
+  {
+    n: "01",
+    h: "Audit",
+    p: "I go through the ad account, the tracking, your rankings and what your nearest competitor is doing on both. You get the three things worth fixing first, in writing.",
+  },
+  {
+    n: "02",
+    h: "Measure",
+    p: "Pixel and Conversions API on the paid side, Search Console and Google Business Profile on the organic side. All verified before anything changes, because wrong numbers make every later decision wrong too.",
+  },
+  {
+    n: "03",
+    h: "Fix and test",
+    p: "Audiences and creative on the ads, technical fixes and pages on the site. Tested in stages so we know which change did what. Nothing goes live without your approval.",
+  },
+  {
+    n: "04",
+    h: "Report",
+    p: "Every month, one report covering both: what I changed, what it did to cost per booking and to rankings, and what comes next. Including the months that went sideways.",
+  },
+];
+---
+
+<section class="container-content py-section">
+  <div class="max-w-[42ch] rv">
+    <h2 class="m-0" style="font-size: var(--text-h2)">
+      Four steps from audit to reporting
+    </h2>
+    <p class="mt-5 mb-0 text-muted" style="font-size: var(--text-lead)">
+      You always know what I'm doing right now, why I'm doing it, and what
+      comes next.
+    </p>
+  </div>
+
+  <ol class="mt-14 grid gap-x-8 gap-y-10 list-none m-0 p-0 md:grid-cols-2 lg:grid-cols-4">
+    {
+      steps.map((s, i) => (
+        <li class="relative rv" style={`transition-delay:${i * 110}ms`}>
+          <span
+            class="grid place-items-center w-11 h-11 rounded-full bg-orange text-ink font-display font-extrabold text-[length:var(--text-small)]"
+            aria-hidden="true"
+          >
+            {s.n}
+          </span>
+          <h3 class="mt-5 mb-0" style="font-size: var(--text-h3)">
+            {s.h}
+          </h3>
+          <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">{s.p}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>

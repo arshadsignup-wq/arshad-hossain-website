@@ -1,0 +1,506 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Button from "../components/ui/Button.astro";
+import Receipt from "../components/ui/Receipt.astro";
+import { contrast, verdict, tokens, type ContrastUse, type TokenName } from "../lib/contrast";
+
+/**
+ * Brief 15 step 5: the styleguide, noindex. Approved at Checkpoint 1 before
+ * any further page is built.
+ *
+ * Every contrast ratio on this page is COMPUTED from the tokens at build time
+ * (src/lib/contrast.ts), so it cannot drift from what actually ships.
+ */
+
+const cases = await getCollection("cases");
+const scalp = cases.find((c) => c.id === "scalp-shop")!;
+const testimonials = await getCollection("testimonials");
+const michael = testimonials.find((t) => t.id === "scalp-shop")!;
+
+const typeScale = [
+  { name: "--text-h1-home", use: "Homepage H1", range: "40 → 92px", cls: "font-display font-extrabold" },
+  { name: "--text-h1", use: "Page H1", range: "40 → 84px", cls: "font-display font-extrabold" },
+  { name: "--text-h2", use: "H2", range: "32 → 60px", cls: "font-display font-extrabold" },
+  { name: "--text-h3", use: "H3", range: "24 → 28px", cls: "font-display font-extrabold" },
+  { name: "--text-metric", use: "Big metric", range: "36 → 64px", cls: "font-display font-extrabold" },
+  { name: "--text-metric-sm", use: "Stat tile", range: "28 → 40px", cls: "font-display font-extrabold" },
+  { name: "--text-lead", use: "Lede", range: "18 → 20px", cls: "" },
+  { name: "--text-body", use: "Body", range: "16 → 17px", cls: "" },
+  { name: "--text-small", use: "Small", range: "14px", cls: "" },
+  { name: "--text-hand", use: "Handwritten note", range: "18 → 24px", cls: "hand" },
+  { name: "--text-mono-label", use: "Mono label", range: "12px", cls: "font-mono uppercase tracking-[0.08em]" },
+];
+
+/* The pairs that actually ship, each with the use that sets its threshold. */
+const pairs: { fg: TokenName; bg: TokenName; use: ContrastUse; note?: string }[] = [
+  { fg: "ink", bg: "paper", use: "text", note: "Primary text" },
+  { fg: "muted", bg: "paper", use: "text", note: "Secondary text" },
+  { fg: "orange-ink", bg: "paper", use: "text", note: "Accent text + links" },
+  { fg: "ink", bg: "peach", use: "text" },
+  { fg: "muted", bg: "peach", use: "text", note: "Peach is the binding surface" },
+  { fg: "orange-ink", bg: "peach", use: "text" },
+  { fg: "ink", bg: "white", use: "text", note: "Text on cards" },
+  { fg: "muted", bg: "white", use: "text" },
+  { fg: "ink", bg: "orange", use: "text", note: "The ONLY way orange touches a light surface" },
+  { fg: "on-inverse", bg: "inverse", use: "text" },
+  { fg: "on-inverse-muted", bg: "inverse", use: "text", note: "Muted on dark" },
+  { fg: "orange", bg: "inverse", use: "text", note: "Orange as text is dark-surface only" },
+  { fg: "ink", bg: "paper", use: "ui", note: "Control border" },
+  { fg: "line", bg: "paper", use: "decorative", note: "Hairline — decorative only" },
+];
+
+const rejected: { fg: TokenName; bg: TokenName; ratio: number; why: string }[] = [
+  {
+    fg: "orange",
+    bg: "paper",
+    ratio: contrast(tokens.orange, tokens.paper),
+    why: "The reference site's accent, used as TEXT on cream. Fails AA badly, and fails the 3:1 non-text threshold too. Orange is a fill here, never type: on a light surface it only ever appears as a background with ink on top (6.04:1). For orange text, orange-ink (#BD3900) clears 4.5:1 on paper, peach and white.",
+  },
+  {
+    fg: "white",
+    bg: "orange",
+    ratio: contrast(tokens.white, tokens.orange),
+    why: "White on the orange badge would be the obvious choice and it fails. The circular arrow inside the primary button is drawn in ink instead, which measures 6.04:1.",
+  },
+  {
+    fg: "line",
+    bg: "paper",
+    ratio: contrast(tokens.line, tokens.paper),
+    why: "Fine for a decorative hairline, but far below the 3:1 WCAG 1.4.11 wants for the boundary of a control you have to find. Form inputs use an ink border instead.",
+  },
+];
+
+const faqs = [
+  {
+    q: "Is there a contract or minimum term?",
+    a: "No. Month-to-month. I'd still suggest 3 to 6 months for SEO, because search takes a while to compound.",
+  },
+  {
+    q: "Do you guarantee results?",
+    a: "No. I don't guarantee rankings or lead volume, and anyone who does is guessing. What I will do is tell you in the audit if I can't beat your current setup.",
+  },
+  {
+    q: "Do you use AI?",
+    a: "Yes, for pulling data, first drafts of ad copy and spotting patterns faster. I check every number against the ad platform before it goes in a report, I read every word before it goes to you, and nothing that spends your money changes without my approval.",
+  },
+];
+---
+
+<Base title="Styleguide" noindex>
+  <div class="container-content py-14 lg:py-20">
+    <p class="label-mono text-muted m-0">Internal · noindex</p>
+    <h1 class="mt-3 mb-0" style="font-size: var(--text-h1)">Styleguide</h1>
+    <p class="mt-5 mb-0 max-w-[62ch] text-muted text-[length:var(--text-lead)]">
+      The design system for arshadhossain.com v3. Contrast ratios are computed from
+      the tokens at build time, not typed in, so this page cannot disagree with what
+      ships.
+    </p>
+  </div>
+
+  <!-- ===================== COLOR ===================== -->
+  <section class="border-t border-line">
+    <div class="container-content py-14 lg:py-20">
+      <h2 class="m-0" style="font-size: var(--text-h2)">Color</h2>
+
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          (Object.entries(tokens) as [TokenName, string][]).map(([name, hex]) => (
+            <div class="border border-line rounded-md overflow-hidden">
+              <div style={`background:${hex}`} class="h-20"></div>
+              <div class="p-3">
+                <p class="label-mono text-ink m-0">{name}</p>
+                <p class="font-mono font-mono text-[length:var(--text-small)] text-muted m-0 mt-1">
+                  {hex}
+                </p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <h3 class="mt-14 mb-0" style="font-size: var(--text-h3)">
+        Measured contrast
+      </h3>
+      {/* A scrollable region must be reachable by keyboard, or someone
+          without a mouse cannot scroll the table at narrow widths
+          (axe: scrollable-region-focusable). tabindex + a label makes it
+          a proper focus stop. */}
+      <div
+        class="mt-6 overflow-x-auto"
+        tabindex="0"
+        role="region"
+        aria-label="Measured contrast ratios"
+      >
+        <table class="w-full border-collapse text-[length:var(--text-small)] min-w-[40rem]">
+          <thead>
+            <tr class="border-b border-ink text-left">
+              <th class="label-mono text-muted py-2 pr-4 font-medium">Sample</th>
+              <th class="label-mono text-muted py-2 pr-4 font-medium">Pair</th>
+              <th class="label-mono text-muted py-2 pr-4 font-medium">Ratio</th>
+              <th class="label-mono text-muted py-2 pr-4 font-medium">Needs</th>
+              <th class="label-mono text-muted py-2 font-medium">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              pairs.map((p) => {
+                const v = verdict(contrast(tokens[p.fg], tokens[p.bg]), p.use);
+                return (
+                  <tr class="border-b border-line align-middle">
+                    <td class="py-2.5 pr-4">
+                      {/* Decorative illustration; the pair is named in the next
+                          column and the ratio in the one after, so this carries
+                          no information of its own.
+
+                          A decorative token is drawn AS a hairline rather than
+                          as text. Rendering `line` as 1.28:1 type would be a
+                          genuine contrast failure on this page - and sighted
+                          users see it regardless of aria-hidden, so axe is
+                          right to flag it. Showing it as the rule it actually
+                          is removes the failure instead of suppressing it. */}
+                      {p.use === "decorative" ? (
+                        <span
+                          aria-hidden="true"
+                          class="inline-block w-20 align-middle"
+                          style={`border-top:1px solid ${tokens[p.fg]};background:${tokens[p.bg]}`}
+                        ></span>
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          class="inline-block px-2.5 py-1 rounded-sm whitespace-nowrap"
+                          style={`background:${tokens[p.bg]};color:${tokens[p.fg]}`}
+                        >
+                          Ag 24
+                        </span>
+                      )}
+                    </td>
+                    <td class="py-2.5 pr-4 font-mono font-mono text-[length:var(--text-small)]">
+                      {p.fg} on {p.bg}
+                      {p.note && <span class="block text-muted">{p.note}</span>}
+                    </td>
+                    <td class="py-2.5 pr-4 font-mono">{v.display}</td>
+                    <td class="py-2.5 pr-4 font-mono text-muted">
+                      {v.need === 0 ? "n/a" : `${v.need}:1`}
+                    </td>
+                    <td class="py-2.5">
+                      {p.use === "decorative" ? (
+                        <span class="text-muted">decorative</span>
+                      ) : v.pass ? (
+                        <span class="text-orange-ink font-medium">PASS</span>
+                      ) : (
+                        <span class="text-orange-ink font-medium">FAIL</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="mt-14 mb-0" style="font-size: var(--text-h3)">
+        Where the reference palette needed correcting
+      </h3>
+      <p class="mt-4 mb-0 max-w-[68ch] text-muted">
+        The warm palette is taken from the reference site, but three of its pairs do not
+        survive a contrast check. The system routes around each one rather than
+        shipping it.
+      </p>
+      <ul class="mt-6 grid gap-4 list-none m-0 p-0">
+        {
+          rejected.map((r) => (
+            <li class="border-l-2 border-orange-ink bg-paper p-4">
+              <p class="font-mono font-mono text-[length:var(--text-small)] m-0">
+                {r.fg} on {r.bg} — {r.ratio.toFixed(2)}:1
+              </p>
+              <p class="m-0 mt-1.5 text-[length:var(--text-small)] text-muted">{r.why}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== TYPE ===================== -->
+  <section class="border-t border-line bg-paper">
+    <div class="container-content py-14 lg:py-20">
+      <h2 class="m-0" style="font-size: var(--text-h2)">Typography</h2>
+      <p class="mt-5 mb-0 max-w-[62ch] text-muted">
+        Cabinet Grotesk for display, Inter for everything else, JetBrains Mono for data
+        and metadata. Three families, four self-hosted WOFF2 files, 120KB total.
+      </p>
+
+      <div class="mt-10 flex flex-col gap-8">
+        {
+          typeScale.map((t) => (
+            <div class="border-b border-line pb-6">
+              <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 mb-3">
+                <code class="font-mono font-mono text-[length:var(--text-small)] text-ink">
+                  {t.name}
+                </code>
+                <span class="label-mono text-muted">{t.use}</span>
+                <span class="font-mono font-mono text-[length:var(--text-small)] text-muted">
+                  {t.range}
+                </span>
+              </div>
+              <p
+                class={`m-0 leading-none ${t.cls}`}
+                style={`font-size: var(${t.name}); ${t.cls.includes("display") ? "letter-spacing:-0.03em" : ""}`}
+              >
+                Cost per lead $3.91
+              </p>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="mt-10 border border-line bg-white p-5 rounded-md">
+        <p class="label-mono text-muted m-0">Tabular figures</p>
+        <p class="m-0 mt-2 text-muted text-[length:var(--text-small)]">
+          All numbers use <code class="font-mono">tnum</code>, so columns of figures line
+          up. Compare:
+        </p>
+        <pre class="font-mono text-[length:var(--text-body)] m-0 mt-3 leading-relaxed">$86.00
+$14.00
+$ 3.91</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BUTTONS ===================== -->
+  <section class="border-t border-line">
+    <div class="container-content py-14 lg:py-20">
+      <h2 class="m-0" style="font-size: var(--text-h2)">Buttons</h2>
+      <p class="mt-5 mb-0 text-muted max-w-[62ch]">
+        All interactive controls are at least 44px tall, unconditionally. Focus is one
+        ring, declared once.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <Button variant="primary">Get a free audit</Button>
+        <Button variant="secondary">See the receipts</Button>
+        <Button variant="ghost">Read the case</Button>
+        <Button variant="link-arrow">Compare your cost per lead</Button>
+      </div>
+      <p class="mt-6 mb-0 text-[length:var(--text-small)] text-muted">
+        Tab through these to check the focus ring.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== RECEIPT ===================== -->
+  <section class="border-t border-line bg-paper">
+    <div class="container-content py-14 lg:py-20">
+      <h2 class="m-0" style="font-size: var(--text-h2)">
+        The Receipt
+      </h2>
+      <p class="mt-5 mb-0 max-w-[68ch] text-muted">
+        The signature component. Click <strong>View receipt</strong> to open the drawer:
+        the original screenshot, the source, the date range, the sample size, and what
+        the number doesn't show. Esc closes it and focus returns to the button.
+      </p>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-2">
+        <div>
+          <p class="label-mono text-muted mb-3">On light</p>
+          <Receipt
+            receipt={scalp.data.receipts[0]}
+            context={`${scalp.data.client} · ${scalp.data.market}`}
+            caseHref={`/cases/${scalp.id}/`}
+            caseTitle={scalp.data.client}
+            id="sg-light"
+          />
+        </div>
+        <div class="section-inverse p-6 rounded-lg">
+          <p class="label-mono text-on-inverse-muted mb-3">On dark</p>
+          <Receipt
+            receipt={scalp.data.receipts[0]}
+            context={`${scalp.data.client} · ${scalp.data.market}`}
+            tone="dark"
+            caseHref={`/cases/${scalp.id}/`}
+            caseTitle={scalp.data.client}
+            id="sg-dark"
+          />
+        </div>
+      </div>
+
+      <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        <div>
+          <p class="label-mono text-muted mb-3">Compact (service cards)</p>
+          <Receipt
+            receipt={scalp.data.receipts[0]}
+            context={scalp.data.client}
+            compact
+            id="sg-compact"
+          />
+        </div>
+        <div>
+          <p class="label-mono text-muted mb-3">No screenshot yet</p>
+          <Receipt
+            receipt={scalp.data.receipts[2]}
+            context={scalp.data.client}
+            id="sg-noshot"
+          />
+          <p class="mt-3 mb-0 text-[length:var(--text-small)] text-muted">
+            Shows "Receipt coming soon" rather than a button that opens nothing.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-10 border-l-2 border-highlight bg-white p-5">
+        <p class="label-mono text-muted m-0">Highlighted placeholders</p>
+        <p class="m-0 mt-2 text-[length:var(--text-small)] text-muted max-w-[68ch]">
+          The Scalp Shop card above has no date range on the live site, so its
+          <code class="font-mono">[TODO: date range]</code> renders with a yellow marker.
+          A missing receipt field is meant to look like a problem, never like data.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TESTIMONIAL ===================== -->
+  <section class="border-t border-line">
+    <div class="container-content py-14 lg:py-20">
+      <h2 class="m-0" style="font-size: var(--text-h2)">Testimonial</h2>
+      <p class="mt-5 mb-0 max-w-[62ch] text-muted">
+        Quote used exactly as written. Full name, photo and LinkedIn are optional
+        fields, so these upgrade later without a code change.
+      </p>
+
+      <figure class="mt-10 max-w-2xl border border-line rounded-lg p-6 m-0">
+        <blockquote class="m-0">
+          <p class="m-0 text-[length:var(--text-h3)] font-display font-extrabold tracking-[-0.03em] leading-tight">
+            &ldquo;{michael.data.quote}&rdquo;
+          </p>
+        </blockquote>
+        <figcaption class="mt-5 flex items-center gap-3">
+          {/* No photo in the inbox yet, so a lettermark stands in. */}
+          <span
+            class="grid place-items-center w-11 h-11 rounded-full bg-paper border border-line font-display font-extrabold text-muted"
+            aria-hidden="true">{michael.data.name.charAt(0)}</span>
+          <span class="text-[length:var(--text-small)]">
+            <strong class="font-semibold">{michael.data.name}</strong>
+            <span class="block text-muted">
+              {michael.data.role}, {michael.data.company}
+              {michael.data.location && <> · {michael.data.location}</>}
+            </span>
+          </span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===================== FORM FIELDS ===================== -->
+  <section class="border-t border-line bg-paper">
+    <div class="container-content py-14 lg:py-20">
+      <h2 class="m-0" style="font-size: var(--text-h2)">Form fields</h2>
+      <p class="mt-5 mb-0 max-w-[62ch] text-muted">
+        Input borders use <code class="font-mono">ink-400</code> at 5.28:1, not the
+        decorative hairline. Every field has a real label.
+      </p>
+
+      <form class="mt-10 max-w-xl flex flex-col gap-5" onsubmit="return false">
+        <div>
+          <label for="sg-name" class="block label-mono text-muted mb-2">
+            Full name
+          </label>
+          <input
+            id="sg-name"
+            type="text"
+            class="w-full min-h-11 px-3 border border-ink rounded-md bg-white text-[length:var(--text-body)]"
+          />
+        </div>
+
+        <div>
+          <label for="sg-url" class="block label-mono text-muted mb-2">
+            Website URL
+          </label>
+          <input
+            id="sg-url"
+            type="url"
+            placeholder="yourbusiness.com"
+            class="w-full min-h-11 px-3 border border-ink rounded-md bg-white text-[length:var(--text-body)] placeholder:text-muted"
+          />
+        </div>
+
+        <div>
+          <label for="sg-err" class="block label-mono text-muted mb-2">
+            With an error
+          </label>
+          <input
+            id="sg-err"
+            type="email"
+            value="not-an-email"
+            aria-describedby="sg-err-msg"
+            aria-invalid="true"
+            class="w-full min-h-11 px-3 border-2 border-orange-ink rounded-md bg-white text-[length:var(--text-body)]"
+          />
+          {/* Not colour alone: the message says what is wrong (brief 13.5). */}
+          <p
+            id="sg-err-msg"
+            class="m-0 mt-2 text-[length:var(--text-small)] text-orange-ink"
+          >
+            Enter an email address that includes an @ sign.
+          </p>
+        </div>
+
+        <fieldset class="border-0 p-0 m-0">
+          <legend class="label-mono text-muted mb-3 p-0">
+            What should I look at?
+          </legend>
+          <div class="flex flex-wrap gap-2.5">
+            {
+              ["Meta Ads", "Messenger Ads", "SEO & AI search", "Tracking", "Not sure"].map(
+                (opt, i) => (
+                  <label
+                    class="inline-flex items-center gap-2 min-h-11 px-4 border border-ink rounded-md bg-white cursor-pointer text-[length:var(--text-body)] has-[:checked]:bg-inverse has-[:checked]:text-white has-[:checked]:border-ink-950"
+                  >
+                    <input type="checkbox" class="sr-only" name="sg-services" checked={i === 0} />
+                    {opt}
+                  </label>
+                ),
+              )
+            }
+          </div>
+        </fieldset>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== FAQ ===================== -->
+  <section class="border-t border-line">
+    <div class="container-content py-14 lg:py-20">
+      <h2 class="m-0" style="font-size: var(--text-h2)">FAQ accordion</h2>
+      <p class="mt-5 mb-0 max-w-[62ch] text-muted">
+        Native <code class="font-mono">&lt;details&gt;</code>, so it is keyboard
+        accessible and works with no JavaScript.
+      </p>
+
+      <div class="mt-10 max-w-2xl border-t border-line">
+        {
+          faqs.map((f) => (
+            <details class="border-b border-line group">
+              <summary
+                class="flex items-center justify-between gap-4 cursor-pointer list-none py-5 min-h-11 font-display font-extrabold tracking-[-0.03em] text-[length:var(--text-h3)]"
+              >
+                {f.q}
+                <span
+                  aria-hidden="true"
+                  class="shrink-0 text-orange-ink transition-transform group-open:rotate-45 text-2xl leading-none"
+                >+</span>
+              </summary>
+              <p class="mt-0 mb-5 max-w-[66ch] text-muted">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

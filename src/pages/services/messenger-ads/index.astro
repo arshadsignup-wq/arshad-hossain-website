@@ -1,0 +1,436 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import ServiceForm from "../../../components/sections/ServiceForm.astro";
+import SectionHead from "../../../components/ui/SectionHead.astro";
+import Receipt from "../../../components/ui/Receipt.astro";
+import Button from "../../../components/ui/Button.astro";
+import HandNote from "../../../components/ui/HandNote.astro";
+import { benchmarks, identity } from "../../../data/facts";
+import { faqPage, breadcrumbs, service } from "../../../lib/schema";
+
+/**
+ * Click-to-Messenger campaigns.
+ *
+ * This page is NOT clinic-focused, unlike /services/meta-ads-management/
+ * and /services/seo/. The documented proof is Bangladeshi fashion
+ * e-commerce, and pretending it was clinic work would be the one thing
+ * this site argues against. So the page says plainly who it is for and
+ * where the numbers do not travel.
+ *
+ * HONESTY (rule 1): the $0.02-$0.04 figures are a conversational-commerce
+ * market. Every surface that shows them also shows that caveat. The old
+ * site did this too and it stays.
+ */
+
+const cases = await getCollection("cases");
+const wardrobe = cases.find((c) => c.id === "wardrobe-by-syra")!;
+/** The messaging receipt, not the conversion one. */
+const msgReceipt =
+  wardrobe.data.receipts.find((r) => /conversation|messag/i.test(r.label)) ??
+  wardrobe.data.receipts[0];
+
+const goodFit = [
+  "Your customers already order by messaging you",
+  "Cash on delivery, or any model where buyers ask before they commit",
+  "Someone can reply within minutes during campaign hours",
+  "A catalogue people have questions about: fit, fabric, delivery date",
+];
+
+const notFit = [
+  "A working checkout with prepayment and clean conversion tracking",
+  "Nobody staffing the inbox. Cheap conversations you can't answer are waste",
+  "High order values where buyers want to research rather than chat",
+  "You need clean revenue attribution rather than conversation volume",
+];
+
+const conditions = [
+  {
+    h: "The inbox is already the storefront",
+    p: "In markets like Bangladesh a large share of retail happens on Facebook Pages: products shown on the page, terms agreed in Messenger, payment on delivery. Pushing those buyers to a website adds a step rather than removing one.",
+  },
+  {
+    h: "Buyers need to ask before they commit",
+    p: "Where cash on delivery is normal, people want to check the fabric, the fit, the delivery date. A checkout page can't answer that. A person can, in ninety seconds.",
+  },
+  {
+    h: "Your conversion tracking is unreliable",
+    p: "Website campaigns depend on event data surviving the trip back from the browser, and that pipeline has been degraded for years. Messaging conversions are counted inside Meta's own surface, so the optimisation signal is short and hard to lose.",
+  },
+];
+
+const worries = [
+  {
+    worry: "“Cheap conversations sound too good to be true.”",
+    answer:
+      "They partly are. Cost per message is a proxy, not revenue. I'll ask for your conversation-to-order rate before either of us treats a four-cent conversation as a win.",
+  },
+  {
+    worry: "“Will this work in my market?”",
+    answer:
+      "The mechanism travels; the pricing doesn't. If buying in your market happens at a checkout rather than in a chat, I'll tell you to run conversion campaigns instead and say so in the audit.",
+  },
+  {
+    worry: "“We can't staff an inbox all day.”",
+    answer:
+      "Then we don't buy the volume. We run smaller windows matched to the hours you can actually answer, or we don't use this objective at all.",
+  },
+  {
+    worry: "“Can't automation handle the replies?”",
+    answer:
+      "Partly. Greetings and FAQ replies handle the first exchange. The orders come from a person answering the specific question. Treat automation as triage, not as the salesperson.",
+  },
+];
+
+const first30 = [
+  {
+    when: "Week 1",
+    what: "Read how people already order. I go through your existing inbox, the questions that repeat, and the point where conversations stall. That is the creative brief.",
+  },
+  {
+    when: "Week 2",
+    what: "Launch narrow. A small number of ad sets against the audiences your current buyers actually resemble, with the greeting and FAQ flow set up before any spend.",
+  },
+  {
+    when: "Weeks 3-4",
+    what: "Scale what answers. Budget moves toward the ad sets producing conversations your team can convert, not simply the cheapest ones.",
+  },
+];
+
+const faqs = [
+  {
+    q: "How much do click-to-Messenger ads cost?",
+    a: `In fashion e-commerce campaigns I ran in Bangladesh during 2025, conversations cost between $0.02 and $0.04 each. The largest single campaign produced 12,813 conversations for $576.51 with 514,208 people reached. Costs in North American and European markets are materially higher. These figures are from a market where conversational commerce is the default, and they should not be read as a global benchmark. The full data, with spend and sample size on every row, is on the ${benchmarks.messengerCost.label.toLowerCase()} benchmark page.`,
+  },
+  {
+    q: "Does this work outside Bangladesh?",
+    a: "The mechanism travels; the pricing doesn't. Any market where buyers expect to negotiate or ask questions before purchase is a candidate, but I'd be misleading you if I implied a US campaign will produce four-cent conversations. What transfers is the principle: match the objective to how buying already happens.",
+  },
+  {
+    q: "Do I need a chat team?",
+    a: "You need someone replying fast. On the biggest campaign I ran, the brand brought in extra staff to keep up with the inbox. If you can't staff replies during campaign hours, don't buy the conversations: you'll pay for contact you can't convert.",
+  },
+  {
+    q: "Can this be automated?",
+    a: "Partly. Automated greetings and FAQ replies handle the first exchange, but the orders come from a person answering the specific question. Treat automation as triage, not as the salesperson.",
+  },
+  {
+    q: "Should I run conversion campaigns instead?",
+    a: "Possibly. For the same client I also ran a conversion campaign that produced 121 purchases at $0.71 average. Both were profitable; they were doing different jobs. If your checkout works and your tracking is clean, conversion campaigns usually win on attributable revenue.",
+  },
+  {
+    q: "Is there a contract?",
+    a: "No. Month-to-month, and ad spend is always paid by you directly to Meta rather than through me.",
+  },
+];
+
+const site = Astro.site!.href;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+const schema = [
+  service({
+    name: "Click-to-Messenger ad campaigns",
+    description:
+      "Conversational Meta campaigns that open a chat instead of a checkout, for markets where buying already happens in an inbox.",
+    url,
+    site,
+  }),
+  faqPage(faqs, url),
+  breadcrumbs(site, [
+    ["Services", `${site}services/`],
+    ["Click-to-Messenger ads", url],
+  ]),
+];
+
+---
+
+<Base
+  title="Click-to-Messenger ad campaigns"
+  description="Conversational Meta campaigns that open a chat instead of a checkout. Documented at $0.02 to $0.04 per conversation, and honest about where that doesn't travel."
+  schema={schema}
+>
+  <div class="container-content pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+        <li><a href="/" class="underline underline-offset-4">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/services/" class="underline underline-offset-4">Services</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink">Click-to-Messenger ads</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  {/* ================= HERO + FORM ================= */}
+  <section class="container-content pt-8 pb-section">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-7">
+        <p class="label-mono text-orange-ink m-0">Click-to-Messenger ads</p>
+        <h1 class="mt-4 mb-0" style="font-size: var(--text-h1)">
+          Open a conversation, <span class="blob">not a checkout</span>
+        </h1>
+
+        <p class="mt-7 mb-0 text-muted" style="font-size: var(--text-lead)">
+          Click-to-Messenger campaigns start a chat instead of sending someone
+          to a product page. In markets where buying already happens in an
+          inbox, they consistently beat website conversion campaigns, and
+          they're the cheapest top-of-funnel contact I've ever bought.
+        </p>
+
+        <div class="mt-8 rounded-md border-l-2 border-orange-ink bg-white p-5">
+          <p class="label-mono text-muted m-0">Read this before the numbers</p>
+          <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">
+            Every figure on this page comes from Bangladesh, where
+            conversational commerce is the default. The objective works
+            elsewhere; the prices do not follow it. If your market buys at a
+            checkout, I will tell you to run conversion campaigns instead.
+          </p>
+        </div>
+
+        <div class="mt-10 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+          <div>
+            <p class="label-mono text-muted m-0 mb-4">A good fit if</p>
+            <ul class="list-none m-0 p-0 flex flex-col gap-3">
+              {
+                goodFit.map((g) => (
+                  <li class="flex gap-3 text-[length:var(--text-small)]">
+                    <span class="text-orange-ink shrink-0 font-semibold" aria-hidden="true">&check;</span>
+                    <span>{g}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div>
+            <p class="label-mono text-muted m-0 mb-4">Probably not, if</p>
+            <ul class="list-none m-0 p-0 flex flex-col gap-3">
+              {
+                notFit.map((g) => (
+                  <li class="flex gap-3 text-[length:var(--text-small)] text-muted">
+                    <span class="shrink-0" aria-hidden="true">&times;</span>
+                    <span>{g}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <ServiceForm
+          title="Ask whether this fits your market"
+          blurb="Tell me what you sell and how your customers currently order. I'll tell you honestly whether a conversational objective is right for you, or whether your budget belongs in conversion campaigns instead. Within one business day."
+          source="services/messenger-ads"
+          service="Messenger & Conversation Ads"
+        />
+      </div>
+    </div>
+  </section>
+
+  {/* ================= THE THREE CONDITIONS ================= */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <SectionHead
+        align="center"
+        eyebrow="The decision"
+        title="When Messenger ads beat conversion ads"
+        lede="Three conditions. If all three hold, a conversational objective will usually outperform sending the same budget to a product page. If one is missing, it usually won't."
+      />
+      <ol class="mt-14 grid gap-6 list-none m-0 p-0 md:grid-cols-3">
+        {
+          conditions.map((c, i) => (
+            <li class="rounded-lg bg-white p-7">
+              <p class="label-mono text-orange-ink m-0">
+                {String(i + 1).padStart(2, "0")}
+              </p>
+              <p class="mt-4 mb-0 font-display font-extrabold tracking-[-0.03em]" style="font-size: var(--text-h4)">
+                {c.h}
+              </p>
+              <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">{c.p}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  {/* ================= PROOF ================= */}
+  <section class="container-content py-section">
+    <SectionHead
+      eyebrow="Documented"
+      title="12,813 conversations for $576.51"
+      lede="One Eid ul Adha campaign for a Bangladeshi fashion brand, reaching 514,208 people. About four cents per conversation, and the client had to bring in extra staff to answer them."
+    />
+
+    <div class="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-14 lg:items-start">
+      <div class="lg:col-span-5">
+        <Receipt
+          receipt={msgReceipt}
+          context={`${wardrobe.data.client} · ${wardrobe.data.market}`}
+          caseHref={`/cases/${wardrobe.id}/`}
+          caseTitle={wardrobe.data.client}
+          id="messenger-wardrobe"
+        />
+      </div>
+      <div class="lg:col-span-7">
+        <p class="m-0 text-muted">
+          The brand sold through its Facebook page, not a checkout. Orders were
+          agreed in Messenger and paid on delivery. Sending that budget to a
+          product page would have asked buyers to do something they had never
+          done and did not want to do, so the objective matched the behaviour
+          instead of fighting it.
+        </p>
+        <div class="mt-7 rounded-md border-l-2 border-orange-ink bg-white p-5">
+          <p class="label-mono text-muted m-0">What this doesn't prove</p>
+          <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">
+            A conversation is not a sale. These are Eid-season campaigns, so
+            seasonal demand inflates performance against an ordinary month, and
+            this is one brand in one market. Four-cent conversations are a
+            Bangladesh figure and will not reproduce in the US or Europe.
+          </p>
+        </div>
+        <p class="mt-7 mb-0 flex flex-wrap gap-x-8 gap-y-3">
+          <Button href={`/cases/${wardrobe.id}/`} variant="link-arrow">
+            {wardrobe.data.client} case study
+          </Button>
+          <Button href={benchmarks.messengerCost.href} variant="link-arrow">
+            Every conversation cost, with spend and sample size
+          </Button>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* ================= THE TRAP ================= */}
+  <section class="bg-inverse text-on-inverse">
+    <div class="container-content py-section">
+      <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+        <div class="lg:col-span-5">
+          <p class="label-mono text-orange m-0">The trap in this metric</p>
+          <h2 class="mt-4 mb-0 text-on-inverse" style="font-size: var(--text-h2)">
+            Cheap conversations can still be worthless
+          </h2>
+        </div>
+        <div class="lg:col-span-7 self-end">
+          <p class="m-0 text-on-inverse-muted" style="font-size: var(--text-lead)">
+            Message conversions look extraordinary on a dashboard. They are a
+            proxy. Unless you're tracking how many conversations become
+            confirmed orders, a low cost per message can hide a badly qualified
+            audience. I'll ask for that conversion rate before either of us
+            celebrates.
+          </p>
+          <p class="mt-7 mb-0">
+            <a
+              href="/blog/messenger-ads-bangladesh/"
+              class="link-standalone text-orange font-semibold underline decoration-2 underline-offset-4"
+            >
+              Full reasoning, including the four situations where I'd advise against it &rarr;
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ================= WORRY -> ANSWER ================= */}
+  <section class="container-content py-section">
+    <SectionHead eyebrow="Straight answers" title="Your worry, and what I do about it" />
+    <dl class="mt-12 grid gap-px bg-line rounded-lg overflow-hidden">
+      {
+        worries.map((w) => (
+          <div class="grid gap-4 bg-white p-7 md:grid-cols-12 md:gap-10">
+            <dt
+              class="md:col-span-5 m-0 font-display font-extrabold tracking-[-0.03em]"
+              style="font-size: var(--text-h4)"
+            >
+              {w.worry}
+            </dt>
+            <dd class="md:col-span-7 m-0 text-muted">{w.answer}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  {/* ================= FIRST 30 DAYS ================= */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+        <div class="lg:col-span-5">
+          <SectionHead
+            eyebrow="Your first 30 days"
+            title="Read the inbox before buying more of it"
+            lede="The questions your current buyers already ask are the creative brief. Most accounts skip that step and write ads about the product instead."
+          />
+          <HandNote direction="down-right" class="mt-8 hidden lg:flex">
+            We only buy the volume you can answer.
+          </HandNote>
+        </div>
+
+        <ol class="lg:col-span-7 list-none m-0 p-0 flex flex-col gap-px bg-line rounded-lg overflow-hidden">
+          {
+            first30.map((s) => (
+              <li class="bg-white p-7 grid gap-3 sm:grid-cols-12 sm:gap-8">
+                <p class="label-mono text-orange-ink m-0 sm:col-span-3">{s.when}</p>
+                <p class="m-0 sm:col-span-9">{s.what}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  {/* ================= FAQ ================= */}
+  <section class="container-content py-section">
+    <SectionHead align="center" eyebrow="Before you get in touch" title="Common questions" />
+    <div class="mt-12 max-w-3xl mx-auto border-t border-line">
+      {
+        faqs.map((f) => (
+          <details class="border-b border-line group">
+            <summary class="flex items-center justify-between gap-6 cursor-pointer list-none py-5 min-h-11 font-display font-extrabold tracking-[-0.03em] text-[length:var(--text-h4)]">
+              {f.q}
+              <span
+                aria-hidden="true"
+                class="shrink-0 grid place-items-center w-8 h-8 rounded-full bg-orange text-ink transition-transform duration-200 group-open:rotate-45"
+              >
+                +
+              </span>
+            </summary>
+            <p class="mt-0 mb-6 max-w-[68ch] text-muted">{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  {/* ================= CTA ================= */}
+  <section class="section-inverse">
+    <div class="container-content py-section">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <h2 class="m-0 text-on-inverse" style="font-size: var(--text-h2)">
+            Wondering if conversational ads fit your market?
+          </h2>
+          <p class="mt-5 mb-0 text-on-inverse-muted max-w-[52ch]" style="font-size: var(--text-lead)">
+            Tell me what you sell and how your customers currently order. I'll
+            tell you honestly whether this is the right objective for you.
+          </p>
+        </div>
+        <div class="lg:col-span-5 lg:text-right">
+          <Button href="/free-audit/" variant="primary">Get a free audit</Button>
+          <p class="mt-4 mb-0 text-on-inverse-muted text-[length:var(--text-small)]">
+            {identity.timezoneNote}.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

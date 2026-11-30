@@ -1,0 +1,67 @@
+---
+import Base from "../../layouts/Base.astro";
+import Button from "../../components/ui/Button.astro";
+import { identity } from "../../data/facts";
+
+/**
+ * Where Formspree redirects a contact-page submission with JavaScript off.
+ * noindex, like /free-audit/thanks/.
+ */
+---
+
+<Base
+  title="Thanks - your message is in"
+  description="Your message has been received. Here's what happens next."
+  noindex
+>
+  <section class="container-content py-section">
+    <div class="max-w-2xl">
+      <span
+        class="grid place-items-center w-14 h-14 rounded-full bg-orange text-ink text-2xl"
+        aria-hidden="true">&check;</span>
+
+      <h1 class="mt-7 mb-0" style="font-size: var(--text-h1)">
+        Message received
+      </h1>
+      <p class="mt-6 mb-0 text-muted" style="font-size: var(--text-lead)">
+        I read every one myself, so what comes back is written rather than
+        generated.
+      </p>
+      <p class="mt-6 mb-0 text-muted" style="font-size: var(--text-lead)" id="when">
+        You'll hear back within one business day.
+      </p>
+
+      <p class="mt-10 mb-0 text-muted">
+        If it turns out you'd rather I looked at the account properly, the
+        {" "}<a href="/free-audit/" class="font-semibold text-ink underline decoration-2 decoration-orange underline-offset-4">free audit form</a>{" "}
+        asks the questions I need for a full review. Sending both is fine.
+      </p>
+
+      <div class="mt-12 flex flex-wrap gap-3">
+        <Button href="/cases/" variant="primary">Read the case studies</Button>
+        <Button href="/" variant="secondary" arrow={false}>Back to the homepage</Button>
+      </div>
+
+      <p class="mt-8 mb-0 text-muted text-[length:var(--text-small)]">
+        {identity.timezoneNote}.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  /* Same treatment as /free-audit/thanks/: name their own time zone so
+     "one business day" is concrete. */
+  const el = document.getElementById("when");
+  if (el) {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const city = tz?.split("/").pop()?.replace(/_/g, " ");
+      if (city) {
+        el.textContent = `You'll hear back within one business day, ${city} time.`;
+      }
+    } catch {
+      /* Keep the default sentence. */
+    }
+  }
+</script>

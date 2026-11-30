@@ -1,0 +1,94 @@
+---
+/**
+ * "What I promise and what I never promise", after the reference's
+ * "Vad vi lovar och inte lovar".
+ *
+ * This is the section Arshad's own principles were made for, so it is the
+ * least borrowed thing on the page. Every line maps to one of the seven
+ * principles on the About page, and the right-hand column is brief rule 9:
+ * no guarantee the site cannot stand behind.
+ */
+
+const promises = [
+  { h: "A fixed monthly fee", p: "You know what it costs before I start. No percentage of your ad spend." },
+  { h: "One person, start to finish", p: "The person who audits your account is the person who runs it. No juniors, no account manager." },
+  { h: "Straight answers", p: "If I don't think something will pay for itself, I say so. Including before you hire me." },
+  { h: "A report you understand", p: "Every month, in plain language, including the months that went sideways." },
+  { h: "You own everything", p: "The ad account, the pixel, the website, the data. All yours, all in your name." },
+];
+
+const never = [
+  {
+    h: "A particular position on Google",
+    p: "Nobody can promise that, because Google decides it. I promise to do the work properly and show you what moved.",
+  },
+  {
+    h: "Results overnight",
+    p: "Paid ads show signals in days and meaningful optimization in four to six weeks. SEO takes months. I'll tell you which you're looking at.",
+  },
+  {
+    h: "A guaranteed number of bookings",
+    p: "Too much of that depends on your pricing, your front desk and your reviews. I won't promise something I don't control.",
+  },
+  {
+    h: "Numbers you can't check yourself",
+    p: "Everything I report, you can see in your own Ads Manager and Search Console. If you can't verify it, I shouldn't be claiming it.",
+  },
+];
+---
+
+<section class="container-content py-section">
+  <div class="max-w-[40ch]">
+    <h2 class="m-0" style="font-size: var(--text-h2)">
+      What I promise, and what I never will
+    </h2>
+    <p class="mt-5 mb-0 text-muted" style="font-size: var(--text-lead)">
+      The second list matters more than the first. Anyone who will not write
+      one is worth being careful with.
+    </p>
+  </div>
+
+  <div class="mt-14 grid gap-6 lg:grid-cols-2 lg:gap-8">
+    {/* ---- promises ---- */}
+    <div class="rounded-lg bg-white p-7 sm:p-9">
+      <h3 class="m-0 flex items-center gap-3" style="font-size: var(--text-h3)">
+        <span
+          class="grid place-items-center shrink-0 w-8 h-8 rounded-full bg-orange text-ink text-base"
+          aria-hidden="true">&check;</span>
+        This I promise
+      </h3>
+      <dl class="mt-7 m-0 flex flex-col">
+        {
+          promises.map((p, i) => (
+            <div class={i > 0 ? "border-t border-line pt-5 mt-5" : ""}>
+              <dt class="m-0 font-semibold">{p.h}</dt>
+              <dd class="m-0 mt-1.5 text-muted text-[length:var(--text-small)]">{p.p}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    {/* ---- never ---- */}
+    <div class="rounded-lg bg-inverse text-on-inverse p-7 sm:p-9">
+      <h3 class="m-0 flex items-center gap-3 text-on-inverse" style="font-size: var(--text-h3)">
+        <span
+          class="grid place-items-center shrink-0 w-8 h-8 rounded-full border border-on-inverse-muted text-on-inverse-muted text-base"
+          aria-hidden="true">&times;</span>
+        This I never will
+      </h3>
+      <dl class="mt-7 m-0 flex flex-col">
+        {
+          never.map((p, i) => (
+            <div class={i > 0 ? "border-t border-white/15 pt-5 mt-5" : ""}>
+              <dt class="m-0 font-semibold text-on-inverse">{p.h}</dt>
+              <dd class="m-0 mt-1.5 text-on-inverse-muted text-[length:var(--text-small)]">
+                {p.p}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>

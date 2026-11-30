@@ -1,0 +1,82 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Button from "../components/ui/Button.astro";
+
+/**
+ * Served by Vercel on any unmatched path.
+ *
+ * Useful rather than decorative: the old site's URLs all carry over, but
+ * a mistyped case slug is the likeliest way to land here, so the page
+ * offers the actual case list instead of a shrug.
+ */
+
+const cases = (await getCollection("cases"))
+  .filter((c) => !c.data.draft)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+
+const places = [
+  ["Case studies", "/cases/", "Eleven accounts, every figure with its screenshot"],
+  ["Benchmarks", "/benchmarks/", "Cost per lead and Messenger costs from real accounts"],
+  ["Blog", "/blog/", "Long-form write-ups of decisions I had to make"],
+  ["Free audit", "/free-audit/", "Three things worth fixing, within one business day"],
+];
+---
+
+<Base
+  title="Page not found"
+  description="That page doesn't exist. Here's where everything else is."
+  noindex
+>
+  <section class="container-content py-section">
+    <div class="max-w-3xl">
+      <p class="label-mono text-orange-ink m-0">Error 404</p>
+      <h1 class="mt-4 mb-0" style="font-size: var(--text-h1)">
+        That page isn't here
+      </h1>
+      <p class="mt-7 mb-0 text-muted" style="font-size: var(--text-lead)">
+        Either the link is wrong or I moved something and missed a redirect.
+        If it's the second one, tell me and I'll fix it.
+      </p>
+
+      <ul class="mt-12 grid gap-4 list-none m-0 p-0 sm:grid-cols-2">
+        {
+          places.map(([name, href, blurb]) => (
+            <li>
+              <a
+                href={href}
+                class="flex flex-col h-full rounded-lg bg-white p-6 no-underline text-ink transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
+              >
+                <span class="font-semibold underline decoration-2 decoration-orange underline-offset-[6px]">
+                  {name}
+                </span>
+                <span class="mt-2 text-muted text-[length:var(--text-small)]">{blurb}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="label-mono text-muted mt-14 mb-0">Or start with one of these</p>
+      <ul class="mt-5 flex flex-col gap-3 list-none m-0 p-0">
+        {
+          cases.map((c) => (
+            <li>
+              <a href={`/cases/${c.id}/`} class="text-ink underline underline-offset-4">
+                <strong class="font-semibold text-orange-ink">{c.data.headlineMetric}</strong>
+                {" \u00b7 "}
+                {c.data.client}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="mt-14 flex flex-wrap gap-3">
+        <Button href="/" variant="primary" arrow={false}>Back to the homepage</Button>
+        <Button href="/contact/" variant="secondary" arrow={false}>Tell me what broke</Button>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,160 @@
+---
+import Benchmark from "../../../layouts/Benchmark.astro";
+
+/**
+ * Figures read off the crawled page, not retyped from memory
+ * (_migration/raw/benchmarks__click-to-messenger-ads-cost.html).
+ *
+ * The market caveat leads the limits list because this is the single most
+ * misquotable page on the site: four-cent conversations are a Bangladesh
+ * conversational-commerce figure and travel nowhere.
+ */
+
+const keyFigures = [
+  "In fashion e-commerce campaigns I ran in Bangladesh during 2025, click-to-Messenger conversations cost between <strong class='text-on-inverse'>$0.02 and $0.04</strong> each.",
+  "The largest single campaign produced <strong class='text-on-inverse'>12,813 conversations for $576.51</strong> (about four cents each), reaching 514,208 people.",
+  "A second campaign averaged <strong class='text-on-inverse'>$0.03</strong> per conversation across 16 creatives and 4 ad sets, on $135.49 of spend.",
+  "The best-performing single ad set reached <strong class='text-on-inverse'>$0.02</strong> per conversation.",
+  "For the same client, a website conversion campaign produced <strong class='text-on-inverse'>121 purchases at $0.71</strong> average: a different objective doing a different job, and not directly comparable.",
+];
+
+const limits = [
+  "<strong>This is Bangladesh data.</strong> These costs come from a conversational-commerce market where a large share of retail already happens inside a Facebook inbox. They are not a global benchmark and should not be quoted as one: North American and European click-to-Messenger costs are materially higher.",
+  "<strong>n = 3 campaigns for one fashion e-commerce brand</strong>, run across Eid seasons in 2024-2025. Seasonal demand inflates performance relative to an ordinary month.",
+  "Figures are USD as reported in Meta Ads Manager. The additional-sales figure on the reel campaign is in Bangladeshi taka, as the client reported it.",
+  "<strong>A conversation is not a sale.</strong> Cost per messaging conversation is a top-of-funnel metric. Without the conversation-to-order rate it says nothing about revenue.",
+  "US lead-generation costs are deliberately kept off this page: see the <a href='/benchmarks/facebook-ads-cost-per-lead/'>cost per lead benchmarks</a> instead.",
+];
+
+const columns = [
+  "Cost per conversation",
+  "Campaign",
+  "Conversations",
+  "Spend",
+  "Reach",
+  "Period",
+  "Source",
+];
+
+const rows = [
+  {
+    metric: "$0.04",
+    cells: ["Eid ul Adha, click-to-Messenger", "12,813", "$576.51", "514,208", "2025"],
+    source: "wardrobe-by-syra",
+  },
+  {
+    metric: "$0.03 avg",
+    cells: ["Eid message campaign, 16 creatives / 4 ad sets", null, "$135.49", "225,566", "2025"],
+    source: "wardrobe-by-syra",
+  },
+  {
+    metric: "$0.02",
+    cells: ["Best single ad set within the above", null, null, null, "2025"],
+    source: "wardrobe-by-syra",
+  },
+];
+---
+
+<Benchmark
+  title="Click-to-Messenger ad costs: 3 campaigns in Bangladesh, 2025"
+  seoTitle="Click-to-Messenger ad costs: 3 campaigns, 2025"
+  description="Messaging conversations at $0.02 to $0.04 across three Bangladesh campaigns, including 12,813 conversations for $576.51. Why the figure doesn't travel."
+  eyebrow="Messenger Ads &middot; Bangladesh"
+  keyFigures={keyFigures}
+  limits={limits}
+  columns={columns}
+  rows={rows}
+  keywords={["click-to-Messenger", "Messenger ads", "cost per conversation", "Meta Ads", "conversational commerce", "Bangladesh"]}
+  tableNote="For contrast, the same brand's website conversion campaign produced 121 purchases at $0.71 average: tote bags at $0.32, t-shirts at $0.82 (<a href='/cases/wardrobe-by-syra/'>case study</a>). Purchases and conversations are different units; the comparison is offered to show what each objective bought, not to rank them."
+  citation="Hossain, Arshad. <em>Click-to-Messenger Ad Costs: 3 Campaigns in Bangladesh, 2025</em>. arshadhossain.com, updated 7 August 2026. https://www.arshadhossain.com/benchmarks/click-to-messenger-ads-cost/"
+>
+  <h2>How much do click-to-Messenger ads cost?</h2>
+  <p>
+    In the Bangladeshi campaigns documented above, between $0.02 and $0.04 per
+    messaging conversation. That figure is unusually low because it comes from a
+    market where buying already happens in an inbox: products shown on a
+    Facebook page, terms agreed in Messenger, payment on delivery.
+    Facebook-native retail in Bangladesh has been measured in the thousands of
+    crore taka annually alongside conventional e-commerce.
+  </p>
+  <p>
+    In markets where the norm is a website checkout, expect materially higher
+    costs. The mechanism travels; the pricing does not.
+  </p>
+
+  <h2>Why conversations are so much cheaper than conversions</h2>
+  <p>Three reasons, in order of how much they matter.</p>
+  <ul>
+    <li>
+      <strong>The action is smaller.</strong> Opening a chat asks less of
+      someone than completing a checkout, so more people do it.
+    </li>
+    <li>
+      <strong>Cash on delivery makes the question expected.</strong> Where that
+      is the norm, buyers expect to ask before committing, so the conversation
+      is a step they wanted anyway rather than friction you introduced.
+    </li>
+    <li>
+      <strong>The signal never leaves Meta.</strong> Messaging conversions are
+      counted inside Meta's own surface rather than reported back from a
+      browser, so the optimisation signal is short and hard to lose. Website
+      conversion tracking has no such advantage, and has been degraded by
+      tracking restrictions for years.
+    </li>
+  </ul>
+
+  <h2>The trap in this metric</h2>
+  <p>
+    Cheap conversations look extraordinary on a dashboard and can still be
+    worthless. Cost per messaging conversation is a proxy: unless you track how
+    many conversations become confirmed orders, a low figure can simply mean a
+    badly qualified audience. On the largest campaign above the client brought
+    in extra staff to handle the inbox. If you cannot staff replies during
+    campaign hours, don't buy the conversations.
+  </p>
+
+  <h2>What this doesn't mean</h2>
+  <p>
+    It doesn't mean click-to-Messenger will produce four-cent conversations for
+    you. It means that in a market where buying is conversational, matching the
+    campaign objective to that behaviour beat forcing the same budget through a
+    website funnel. The transferable finding is the principle, not the price.
+  </p>
+  <p>
+    Full reasoning, including the four situations where I'd advise against this
+    objective:
+    <a href="/blog/messenger-ads-bangladesh/">why click-to-Messenger beats conversion ads in Bangladesh</a>.
+  </p>
+
+  <h2>Questions about these figures</h2>
+
+  <h3>How much does a Facebook Messenger conversation cost?</h3>
+  <p>
+    Between $0.02 and $0.04 in the Bangladeshi fashion e-commerce campaigns
+    documented on this page, with the largest producing 12,813 conversations for
+    $576.51. These are conversational-commerce market figures and will not hold
+    in markets where website checkout is the norm.
+  </p>
+
+  <h3>Are click-to-Messenger ads cheaper than conversion ads?</h3>
+  <p>
+    Per action, almost always, but they buy a different action. In the campaigns
+    here, conversations cost around $0.04 while website purchases for the same
+    brand cost $0.71. A purchase is worth far more than a conversation, so the
+    comparison only makes sense once you know your conversation-to-order rate.
+  </p>
+
+  <h3>Do these costs apply outside Bangladesh?</h3>
+  <p>
+    No. Treat them as evidence that the objective works where buying is
+    conversational, not as a price you should expect. Anyone quoting four-cent
+    conversations as a global benchmark is misreading this data, and I'd rather
+    say so than let the number travel unqualified.
+  </p>
+
+  <h3>Can I reuse these figures?</h3>
+  <p>
+    Yes, under CC BY 4.0: cite Arshad Hossain and link this page. The citation
+    format is above.
+  </p>
+</Benchmark>

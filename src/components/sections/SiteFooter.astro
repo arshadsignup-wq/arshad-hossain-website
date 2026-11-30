@@ -1,0 +1,112 @@
+---
+import { identity, benchmarks } from "../../data/facts";
+
+/**
+ * Brief 8.2. Four columns, then a bottom row carrying the one-line position,
+ * the location line and the benchmark licence.
+ *
+ * The email slot is deliberately absent while identity.email is null. Brief
+ * 8.2 and 14.1 want a work email here; the old site's CLAUDE.md says its
+ * absence is deliberate. That conflict is Arshad's to settle (section 17 #4,
+ * #28), and until he does, nothing invented goes in - rule 1.
+ */
+
+const year = new Date().getFullYear();
+
+const columns: { heading: string; links: { label: string; href: string; built: boolean }[] }[] = [
+  {
+    heading: "Services",
+    links: [
+      { label: "Meta Ads management", href: "/services/meta-ads-management/", built: true },
+      { label: "Click-to-Messenger ads", href: "/services/messenger-ads/", built: true },
+      { label: "SEO & AI search", href: "/services/seo/", built: true },
+      { label: "All services", href: "/services/", built: true },
+    ],
+  },
+  {
+    heading: "Proof",
+    links: [
+      { label: "Case studies", href: "/cases/", built: true },
+      { label: "Benchmarks", href: "/benchmarks/", built: true },
+    ],
+  },
+  {
+    heading: "Learn",
+    links: [{ label: "Blog", href: "/blog/", built: true }],
+  },
+  {
+    heading: "About",
+    links: [
+      { label: "About", href: "/about/", built: true },
+      { label: "Lab", href: "/projects/", built: true },
+      { label: "Contact", href: "/contact/", built: true },
+    ],
+  },
+];
+---
+
+<footer class="section-inverse mt-section">
+  <div class="container-content py-14 lg:py-20">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        columns.map((col) => (
+          <div>
+            <h2 class="label-mono text-on-inverse-muted m-0 mb-4">{col.heading}</h2>
+            <ul class="list-none m-0 p-0 flex flex-col gap-2.5">
+              {col.links.map((l) => (
+                <li>
+                  {l.built ? (
+                    <a
+                      href={l.href}
+                      class="text-white no-underline text-[length:var(--text-body)] hover:underline decoration-1 underline-offset-4"
+                    >
+                      {l.label}
+                    </a>
+                  ) : (
+                    <span class="text-on-inverse-muted text-[length:var(--text-body)]">{l.label}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+
+    <hr class="border-0 border-t border-white/12 my-10" />
+
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-xl">
+        {/* The one-line position, same sentence everywhere (brief 14.1). */}
+        <p class="m-0 text-[length:var(--text-lead)] text-white">
+          {identity.onelinePosition}
+        </p>
+        <p class="m-0 mt-3 text-[length:var(--text-small)] text-on-inverse-muted">
+          {identity.location} &middot; working with {identity.worksWith}
+        </p>
+        <p class="m-0 mt-1.5 text-[length:var(--text-small)] text-on-inverse-muted">
+          Benchmarks published under {benchmarks.license}.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-2 lg:items-end">
+        <a
+          href={identity.linkedin}
+          rel="me noopener"
+          class="text-white no-underline text-[length:var(--text-body)] underline decoration-1 underline-offset-4"
+        >
+          LinkedIn
+        </a>
+        {/* identity.email is null until section 17 #4 is answered. */}
+        {identity.email && (
+          <a href={`mailto:${identity.email}`} class="text-white text-[length:var(--text-body)]">
+            {identity.email}
+          </a>
+        )}
+        <p class="m-0 text-[length:var(--text-small)] text-on-inverse-muted">
+          &copy; {year} {identity.name}
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>

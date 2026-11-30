@@ -1,0 +1,89 @@
+---
+import Base from "../../layouts/Base.astro";
+import Button from "../../components/ui/Button.astro";
+import { identity } from "../../data/facts";
+
+/**
+ * Brief 10.9 / 9.2: the thank-you page Formspree redirects to.
+ *
+ * States exactly when they'll hear back, in their own time zone where the
+ * browser will tell us (brief 11.2, "speed to reply"). noindex, because
+ * it should never appear in search.
+ */
+---
+
+<Base
+  title="Thanks - your audit request is in"
+  description="Your audit request has been received. Here's what happens next."
+  noindex
+>
+  <section class="container-content py-section">
+    <div class="max-w-2xl">
+      <span
+        class="grid place-items-center w-14 h-14 rounded-full bg-orange text-ink text-2xl"
+        aria-hidden="true">&check;</span>
+
+      <h1 class="mt-7 mb-0" style="font-size: var(--text-h1)">
+        Got it. I'll be in touch
+      </h1>
+      <p class="mt-6 mb-0 text-muted" style="font-size: var(--text-lead)">
+        Your request has arrived. I read every one myself, so what comes back
+        is written rather than generated.
+      </p>
+
+      <p
+        class="mt-6 mb-0 text-muted"
+        style="font-size: var(--text-lead)"
+        id="when"
+      >
+        You'll have it within one business day.
+      </p>
+
+      <ol class="mt-12 flex flex-col gap-6 list-none m-0 p-0">
+        {
+          [
+            ["I review it", "Your ads, your tracking, your local search, and what your nearest competitor is doing."],
+            ["You get the action list", "Three problems, not thirty: one with a number on it, one thing a competitor does better, one quick win."],
+            ["A call, only if you want one", "If I can help, I'll tell you what I'd do and what it costs. If I can't, I'll say so."],
+          ].map(([h, p], i) => (
+            <li class="flex gap-4">
+              <span
+                class="grid place-items-center shrink-0 w-9 h-9 rounded-full bg-peach text-ink font-semibold text-[length:var(--text-small)]"
+                aria-hidden="true">{i + 1}</span>
+              <span>
+                <strong class="block font-semibold">{h}</strong>
+                <span class="block mt-1 text-muted text-[length:var(--text-small)]">{p}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="mt-12 flex flex-wrap gap-3">
+        <Button href="/cases/" variant="primary">Read the case studies</Button>
+        <Button href="/" variant="secondary" arrow={false}>Back to the homepage</Button>
+      </div>
+
+      <p class="mt-8 mb-0 text-muted text-[length:var(--text-small)]">
+        {identity.timezoneNote}.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  /* Name their own time zone where the browser exposes it, so "one
+     business day" is concrete rather than abstract (brief 11.2). */
+  const el = document.getElementById("when");
+  if (el) {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const city = tz?.split("/").pop()?.replace(/_/g, " ");
+      if (city) {
+        el.textContent = `You'll have it within one business day, ${city} time.`;
+      }
+    } catch {
+      /* Keep the default sentence. */
+    }
+  }
+</script>

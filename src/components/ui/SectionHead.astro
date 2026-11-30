@@ -1,0 +1,58 @@
+---
+/**
+ * One section header, used by every section.
+ *
+ * The Checkpoint 1 page had four sections inventing four different header
+ * treatments - different eyebrow colours, different widths, different spacing
+ * - which is most of what made it read as messy. Consistency here buys more
+ * polish than any amount of decoration.
+ */
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  lede?: string;
+  tone?: "light" | "dark";
+  align?: "left" | "center";
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  lede,
+  tone = "light",
+  align = "left",
+  class: className = "",
+} = Astro.props;
+
+const dark = tone === "dark";
+const centered = align === "center";
+---
+
+<header
+  class={`${centered ? "mx-auto text-center max-w-[46rem]" : "max-w-[42rem]"} ${className}`}
+>
+  <p
+    class={`label-mono m-0 ${dark ? "text-orange" : "text-orange-ink"}`}
+  >
+    {eyebrow}
+  </p>
+  <h2
+    class={`mt-4 mb-0 ${dark ? "text-white" : "text-ink"}`}
+    style="font-size: var(--text-h2)"
+  >
+    {title}
+  </h2>
+  {
+    lede && (
+      <p
+        class={`mt-5 mb-0 text-[length:var(--text-lead)] ${
+          dark ? "text-on-inverse-muted" : "text-muted"
+        } ${centered ? "mx-auto" : ""} max-w-[58ch]`}
+      >
+        {lede}
+      </p>
+    )
+  }
+</header>

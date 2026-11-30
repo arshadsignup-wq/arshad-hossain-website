@@ -1,0 +1,528 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Receipt from "../../components/ui/Receipt.astro";
+import HandNote from "../../components/ui/HandNote.astro";
+import { Image } from "astro:assets";
+import portrait from "../../assets/arshad-hossain.jpg";
+import { forms, identity } from "../../data/facts";
+
+/**
+ * The free audit page (brief 10.9) - the money page, and the destination
+ * of every CTA on the site.
+ *
+ * Two-step form (brief 11.2): step 1 asks only easy taps and no personal
+ * details, step 2 asks who to send it to. Field NAMES are carried over
+ * from the old site's form so Formspree submissions stay consistent with
+ * what Arshad already receives: name, company, email, phone, website,
+ * services, budget, visitors, message.
+ *
+ * Works with JavaScript off: both steps are visible, the form is a plain
+ * POST, and Formspree's _next handles the redirect.
+ */
+
+const cases = await getCollection("cases");
+const scalp = cases.find((c) => c.id === "scalp-shop")!;
+const platters = cases.find((c) => c.id === "pretty-party-platters")!;
+
+const services = [
+  "Meta Ads",
+  "SEO & AI search",
+  "Local SEO / Google Business Profile",
+  "Tracking (Pixel, Conversions API)",
+  "Not sure, advise me",
+];
+const budgets = [
+  "Not running ads yet",
+  "Under $1,000 / month",
+  "$1,000 - $3,000 / month",
+  "$3,000 - $10,000 / month",
+  "$10,000+ / month",
+];
+const visitors = [
+  "Under 1,000",
+  "1,000 - 5,000",
+  "5,000 - 20,000",
+  "20,000 - 100,000",
+  "100,000+",
+];
+
+const whatYouGet = [
+  {
+    h: "One problem with a number on it",
+    p: "Something measurable that is costing you bookings right now, with the figure attached.",
+  },
+  {
+    h: "One thing a competitor does better",
+    p: "A specific clinic in your market, and the specific thing they are doing that you are not.",
+  },
+  {
+    h: "One quick win you could ship this week",
+    p: "Something you can action without hiring anyone, including me.",
+  },
+];
+
+const checks = [
+  "Tracking setup: Pixel, Conversions API, event deduplication",
+  "Campaign structure, audiences and budget split",
+  "Creative fatigue: frequency against click-through",
+  "Cost per lead against my own documented benchmarks",
+  "Site speed on mobile",
+  "Google Business Profile and reviews against your nearest competitor",
+  "What you currently rank for, and what you should",
+  "Whether competitors are running ads (Meta Ad Library)",
+  "What ChatGPT and AI Overviews say about you",
+];
+---
+
+<Base
+  title="Get a free audit of your clinic's ads and search"
+  description="A free, written audit of your clinic's Meta Ads, tracking and local search. Three problems, not thirty, within one business day. No account access needed."
+>
+  <div class="container-content pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+        <li><a href="/" class="underline underline-offset-4">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink">Free audit</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  {/* ---------------- HERO ---------------- */}
+  <section class="container-content pt-8 pb-section">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-6">
+        <p class="label-mono text-orange-ink m-0">Free audit</p>
+        <h1 class="mt-4 mb-0" style="font-size: var(--text-h1)">
+          Find out what's costing you <span class="blob">bookings</span>
+        </h1>
+        <p class="mt-7 mb-0 text-muted" style="font-size: var(--text-lead)">
+          A short written action list: what's costing you money across your ads
+          and your search presence, and what I'd change first. Within one
+          business day.
+        </p>
+
+        {/* Signed promise, as on the reference and brief 10.9. */}
+        <figure class="mt-9 flex items-center gap-4 rounded-lg bg-white p-5 m-0">
+          <Image
+            src={portrait}
+            alt=""
+            width={120}
+            height={120}
+            widths={[120, 240]}
+            sizes="64px"
+            class="shrink-0 w-16 h-16 rounded-full object-cover [object-position:50%_22%]"
+            loading="eager"
+          />
+          <figcaption>
+            <p class="m-0 font-display font-extrabold tracking-[-0.025em] text-[length:var(--text-h4)]">
+              &ldquo;If I can't beat your current setup, I'll tell you.&rdquo;
+            </p>
+            <p class="m-0 mt-1 text-muted text-[length:var(--text-small)]">
+              {identity.name} &middot; reviewed by me, not a template
+            </p>
+          </figcaption>
+        </figure>
+
+        <ul class="mt-10 grid gap-6 list-none m-0 p-0">
+          {
+            whatYouGet.map((w, i) => (
+              <li class="flex gap-4">
+                <span
+                  class="grid place-items-center shrink-0 w-9 h-9 rounded-full bg-orange text-ink font-semibold text-[length:var(--text-small)]"
+                  aria-hidden="true"
+                >
+                  {i + 1}
+                </span>
+                <span>
+                  <strong class="block font-semibold">{w.h}</strong>
+                  <span class="block mt-1 text-muted text-[length:var(--text-small)]">{w.p}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <HandNote direction="up-right" class="mt-9 hidden lg:flex">
+          Three problems, not thirty.
+        </HandNote>
+      </div>
+
+      {/* ---------------- THE FORM ---------------- */}
+      <div class="lg:col-span-6">
+        <div class="rounded-lg bg-white p-6 sm:p-9 shadow-[0_8px_44px_-26px_rgb(38_38_38/0.45)] lg:sticky lg:top-28">
+          <form
+            action={forms.audit}
+            method="POST"
+            id="audit-form"
+            class="flex flex-col gap-7"
+          >
+            {/* Formspree plumbing. Field names match the old site's form. */}
+            <input type="hidden" name="_subject" value="Free audit request" />
+            <input type="hidden" name="_next" value="https://www.arshadhossain.com/free-audit/thanks/" />
+            <input type="hidden" name="form_type" value="audit" />
+            <input type="hidden" name="source_page" value="/free-audit/" />
+            <input type="hidden" name="referrer" id="af-referrer" value="" />
+            <input type="hidden" name="utm" id="af-utm" value="" />
+            <div class="hidden" aria-hidden="true">
+              <label>Leave this empty
+                <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+              </label>
+            </div>
+
+            {/* ---- progress ---- */}
+            <div data-step-ui hidden>
+              <div class="flex items-center justify-between gap-4">
+                <p class="label-mono text-muted m-0" id="step-label">Step 1 of 2</p>
+                <p class="label-mono text-muted m-0">
+                  <span id="step-hint">Nothing is sent until you finish step 2</span>
+                </p>
+              </div>
+              <div class="mt-3 h-1.5 rounded-pill bg-line overflow-hidden">
+                <span
+                  id="step-bar"
+                  class="block h-full rounded-pill bg-orange transition-[width] duration-300"
+                  style="width:50%"
+                ></span>
+              </div>
+            </div>
+
+            {/* ================= STEP 1 ================= */}
+            <fieldset class="border-0 p-0 m-0 flex flex-col gap-7" data-step="1">
+              <legend class="sr-only">What should I look at?</legend>
+
+              <div>
+                <p class="label-mono text-muted m-0 mb-3">What should I look at?</p>
+                <div class="flex flex-wrap gap-2.5">
+                  {
+                    services.map((s) => (
+                      <label class="chip-check">
+                        <input type="checkbox" name="services" value={s} class="sr-only" />
+                        <span>{s}</span>
+                      </label>
+                    ))
+                  }
+                </div>
+              </div>
+
+              <div>
+                <p class="label-mono text-muted m-0 mb-3">Monthly ad budget</p>
+                <div class="flex flex-wrap gap-2.5">
+                  {
+                    budgets.map((b) => (
+                      <label class="chip-check">
+                        <input type="radio" name="budget" value={b} class="sr-only" required />
+                        <span>{b}</span>
+                      </label>
+                    ))
+                  }
+                </div>
+              </div>
+
+              <div>
+                <p class="label-mono text-muted m-0 mb-3">Monthly website visitors</p>
+                <div class="flex flex-wrap gap-2.5">
+                  {
+                    visitors.map((v) => (
+                      <label class="chip-check">
+                        <input type="radio" name="visitors" value={v} class="sr-only" />
+                        <span>{v}</span>
+                      </label>
+                    ))
+                  }
+                </div>
+              </div>
+
+              <div>
+                <label for="af-website" class="block label-mono text-muted mb-2">
+                  Clinic website
+                </label>
+                <input
+                  id="af-website" name="website" type="text" inputmode="url"
+                  placeholder="yourclinic.com"
+                  class="w-full min-h-12 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)] placeholder:text-muted"
+                />
+              </div>
+
+              <button
+                type="button"
+                data-next
+                hidden
+                class="group inline-flex items-center justify-center gap-3 self-start rounded-pill min-h-12 pl-6 pr-1.5 bg-ink text-paper font-medium transition-colors hover:bg-black"
+              >
+                Next
+                <span aria-hidden="true" class="grid place-items-center w-9 h-9 shrink-0 rounded-full bg-orange text-ink transition-transform duration-200 ease-soft group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.5 8h11m0 0L9 3.5M13.5 8 9 12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </button>
+            </fieldset>
+
+            {/* ================= STEP 2 ================= */}
+            <fieldset class="border-0 p-0 m-0 flex flex-col gap-5" data-step="2">
+              <legend class="sr-only">Where should I send it?</legend>
+
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="af-name" class="block label-mono text-muted mb-2">
+                    Full name <span aria-hidden="true">*</span>
+                  </label>
+                  <input id="af-name" name="name" type="text" required autocomplete="name"
+                    class="w-full min-h-12 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)]" />
+                </div>
+                <div>
+                  <label for="af-email" class="block label-mono text-muted mb-2">
+                    Email <span aria-hidden="true">*</span>
+                  </label>
+                  <input id="af-email" name="email" type="email" required autocomplete="email"
+                    class="w-full min-h-12 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)]" />
+                </div>
+              </div>
+
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="af-company" class="block label-mono text-muted mb-2">
+                    Clinic name
+                  </label>
+                  <input id="af-company" name="company" type="text" autocomplete="organization"
+                    class="w-full min-h-12 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)]" />
+                </div>
+                <div>
+                  <label for="af-phone" class="block label-mono text-muted mb-2">
+                    Phone / WhatsApp
+                  </label>
+                  <input id="af-phone" name="phone" type="tel" autocomplete="tel"
+                    class="w-full min-h-12 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)]" />
+                </div>
+              </div>
+
+              <div>
+                <label for="af-message" class="block label-mono text-muted mb-2">
+                  What are you trying to achieve?
+                </label>
+                <textarea id="af-message" name="message" rows="3"
+                  placeholder="e.g. Lower cost per consultation below $40, or rank for 'medspa in Austin'."
+                  class="w-full py-3 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)] placeholder:text-muted"></textarea>
+              </div>
+
+              <div>
+                <label for="af-links" class="block label-mono text-muted mb-2">
+                  Link to screenshots or a Loom
+                  <span class="normal-case tracking-normal">(optional)</span>
+                </label>
+                <input id="af-links" name="screenshots" type="text"
+                  placeholder="Google Drive, Dropbox or Loom URL"
+                  class="w-full min-h-12 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)] placeholder:text-muted" />
+                <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">
+                  A link, because the form can't take file uploads.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-4">
+                <button
+                  type="submit"
+                  class="group inline-flex items-center justify-center gap-3 rounded-pill min-h-12 pl-6 pr-1.5 bg-ink text-paper font-medium transition-colors hover:bg-black"
+                >
+                  Send my audit request
+                  <span aria-hidden="true" class="grid place-items-center w-9 h-9 shrink-0 rounded-full bg-orange text-ink transition-transform duration-200 ease-soft group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.5 8h11m0 0L9 3.5M13.5 8 9 12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </button>
+                <button type="button" data-back hidden
+                  class="link-standalone text-muted underline underline-offset-4 hover:text-ink">
+                  Back
+                </button>
+              </div>
+
+              <p class="m-0 text-muted text-[length:var(--text-small)]">
+                No account access needed for the first pass. No call unless you
+                want one.
+              </p>
+            </fieldset>
+
+            <p class="sr-only" role="status" id="af-live"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ---------------- WHAT I CHECK ---------------- */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+        <div class="lg:col-span-5">
+          <h2 class="m-0" style="font-size: var(--text-h2)">What I check</h2>
+          <p class="mt-5 mb-0 text-muted" style="font-size: var(--text-lead)">
+            Both sides of the problem: what your ads are doing, and whether
+            anyone can find you without them.
+          </p>
+        </div>
+        <ul class="lg:col-span-7 grid gap-3 list-none m-0 p-0 sm:grid-cols-2">
+          {
+            checks.map((c) => (
+              <li class="flex gap-3 text-[length:var(--text-small)]">
+                <span class="text-orange-ink shrink-0 font-semibold" aria-hidden="true">&check;</span>
+                <span>{c}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {/* ---------------- WHAT HAPPENS NEXT ---------------- */}
+  <section class="container-content py-section">
+    <h2 class="m-0 max-w-[24ch]" style="font-size: var(--text-h2)">
+      What happens after you send it
+    </h2>
+    <ol class="mt-12 grid gap-8 list-none m-0 p-0 md:grid-cols-3">
+      {
+        [
+          ["You submit", "No account access needed. Your website and what you're spending is enough for the first pass."],
+          ["I review it myself", "Not an automated score. I go through the account, the tracking and your nearest competitor."],
+          ["You get the action list", "Within one business day. A call only if you want one."],
+        ].map(([h, p], i) => (
+          <li>
+            <span class="grid place-items-center w-11 h-11 rounded-full bg-orange text-ink font-display font-extrabold" aria-hidden="true">
+              {i + 1}
+            </span>
+            <h3 class="mt-5 mb-0" style="font-size: var(--text-h3)">{h}</h3>
+            <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">{p}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="mt-14 rounded-lg bg-inverse text-on-inverse p-7 sm:p-9 max-w-3xl">
+      <p class="label-mono text-orange m-0">If we do talk</p>
+      <p class="mt-3 mb-0 text-on-inverse-muted">
+        I'll ask a few questions about where the clinic is now, show you what I
+        found, and if I can help, tell you exactly what I'd do and what it
+        costs. If I can't, I'll say so. That's the whole agenda.
+      </p>
+    </div>
+  </section>
+
+  {/* ---------------- PROOF ---------------- */}
+  <section class="bg-white">
+    <div class="container-content py-section">
+      <h2 class="m-0 max-w-[26ch]" style="font-size: var(--text-h2)">
+        What the work has produced elsewhere
+      </h2>
+      <div class="mt-12 grid gap-6 md:grid-cols-2">
+        <Receipt
+          receipt={scalp.data.receipts[0]}
+          context={`${scalp.data.client} · ${scalp.data.market}`}
+          caseHref={`/cases/${scalp.id}/`}
+          caseTitle={scalp.data.client}
+          id="fa-scalp"
+        />
+        <Receipt
+          receipt={platters.data.receipts[0]}
+          context={`${platters.data.client} · ${platters.data.market}`}
+          caseHref={`/cases/${platters.id}/`}
+          caseTitle={platters.data.client}
+          id="fa-platters"
+        />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .chip-check {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 1.1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-ink);
+    background: var(--color-paper);
+    font-size: var(--text-small);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s, color 0.18s;
+  }
+  .chip-check:hover {
+    background: var(--color-peach);
+  }
+  /* ink on orange = 6.04:1 */
+  .chip-check:has(:checked) {
+    background: var(--color-orange);
+    border-color: var(--color-orange);
+  }
+  /* The real input is visually hidden, so the ring has to come from the
+     label or keyboard users lose the focus indicator entirely. */
+  .chip-check:has(:focus-visible) {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+</style>
+
+<script>
+  /**
+   * Progressive enhancement only. With JavaScript off both fieldsets are
+   * visible and the form is a single plain POST, which still works.
+   *
+   * With JavaScript on it becomes two steps: step 1 asks for easy taps and
+   * no personal details, which is the "small yes" (brief 11.2).
+   */
+  const form = document.getElementById("audit-form") as HTMLFormElement | null;
+  if (form) {
+    const s1 = form.querySelector<HTMLFieldSetElement>('[data-step="1"]')!;
+    const s2 = form.querySelector<HTMLFieldSetElement>('[data-step="2"]')!;
+    const next = form.querySelector<HTMLButtonElement>("[data-next]")!;
+    const back = form.querySelector<HTMLButtonElement>("[data-back]")!;
+    const ui = form.querySelector<HTMLElement>("[data-step-ui]")!;
+    const bar = document.getElementById("step-bar")!;
+    const label = document.getElementById("step-label")!;
+    const hint = document.getElementById("step-hint")!;
+    const live = document.getElementById("af-live")!;
+
+    /* Capture where the lead came from. */
+    const qs = new URLSearchParams(location.search);
+    const utm = [...qs.entries()]
+      .filter(([k]) => k.startsWith("utm_"))
+      .map(([k, v]) => `${k}=${v}`)
+      .join("&");
+    (document.getElementById("af-utm") as HTMLInputElement).value = utm;
+    (document.getElementById("af-referrer") as HTMLInputElement).value =
+      document.referrer || "direct";
+
+    ui.hidden = false;
+    next.hidden = false;
+    back.hidden = false;
+
+    const show = (step: 1 | 2) => {
+      s1.hidden = step !== 1;
+      s2.hidden = step !== 2;
+      bar.style.width = step === 1 ? "50%" : "100%";
+      label.textContent = `Step ${step} of 2`;
+      hint.textContent =
+        step === 1 ? "Nothing is sent until you finish step 2" : "Almost there";
+      live.textContent = `Step ${step} of 2.`;
+      (step === 1 ? s1 : s2).querySelector<HTMLElement>(
+        "input, textarea, button",
+      )?.focus();
+    };
+
+    show(1);
+
+    next.addEventListener("click", () => {
+      /* Validate step 1 before advancing, so required fields can't be
+         skipped past and then silently fail on submit. */
+      const invalid = [...s1.querySelectorAll<HTMLInputElement>("input")].find(
+        (i) => !i.checkValidity(),
+      );
+      if (invalid) {
+        invalid.reportValidity();
+        return;
+      }
+      show(2);
+    });
+
+    back.addEventListener("click", () => show(1));
+  }
+</script>

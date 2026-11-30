@@ -1,0 +1,283 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../../assets/arshad-hossain.jpg";
+import { forms, identity } from "../../data/facts";
+
+/**
+ * The closing section: FAQ on the left, contact form on the right, after
+ * the reference's own final block.
+ *
+ * Replaces the separate FAQ and closing-CTA sections. One ask at the end
+ * of the page is stronger than two.
+ *
+ * ADAPTED, because Arshad has not supplied the details the reference puts
+ * here. Its version carries a phone number, an email address and three
+ * office addresses; he has none of those published, and inventing any of
+ * them would break rule 1. So:
+ *   - the "can't find the answer?" card points at the form, not a phone
+ *   - the contact-details grid below the form shows only what exists
+ *   - identity.email / whatsapp stay null until he supplies them
+ *
+ * BALANCE: questions alternate paid and organic, tagged so it stays that
+ * way as questions are added.
+ */
+
+type Tag = "Meta Ads" | "SEO" | "Both";
+
+export const faqs: { q: string; a: string; tag: Tag }[] = [
+  {
+    tag: "Both",
+    q: "What does the audit cost?",
+    a: "Nothing. I look at your ads, your tracking and your local search, and send back the three things worth fixing first, within one business day. Then you decide whether to take it further. There's no call unless you want one.",
+  },
+  {
+    tag: "SEO",
+    q: "Can you promise we'll be first on Google?",
+    a: "No. Nobody can, and anyone who does is worth being careful with. I have taken clinic clients to the top within three months, but ranking depends on your market and your starting point. What I promise is to do the work properly and show you what moved.",
+  },
+  {
+    tag: "Both",
+    q: "Should we start with ads or SEO?",
+    a: "Ads if you need bookings this month, SEO if you want the cost of each booking to fall over time. Most clinics end up doing both, because paid traffic shows which treatments and which words actually convert, and that is exactly what the organic work should target.",
+  },
+  {
+    tag: "Both",
+    q: "How long does it take to see results?",
+    a: "Paid ads show signals within days and meaningful optimization in four to six weeks. Local SEO and the map pack usually take 30 to 90 days. Competitive organic rankings are more like four to six months. I'll tell you which you're looking at before you commit.",
+  },
+  {
+    tag: "SEO",
+    q: "What is AI search, and do we need to care?",
+    a: "More people now ask ChatGPT, Gemini or Google's AI Overviews for a recommendation instead of scrolling results. Those answers are assembled from what the web already says about you. Being the clinic they name is a different job from ranking, and far fewer clinics are competing for it today.",
+  },
+  {
+    tag: "Meta Ads",
+    q: "Our cost per lead keeps climbing. Is that fixable?",
+    a: "Usually, and usually it's creative rather than audience. Rising frequency with falling click-through means people have seen the ad too often. The other common cause is tracking: if the Pixel and Conversions API disagree, you're optimizing against numbers that were never right.",
+  },
+  {
+    tag: "Both",
+    q: "Who owns the account and the website?",
+    a: "You do. The ad account, the Pixel, the website, the content and the data stay in your name throughout and after. Nothing is held hostage, and there's no lock-in on work you've paid for.",
+  },
+  {
+    tag: "Both",
+    q: "Who will we actually deal with?",
+    a: "Me, every time. There's no account manager relaying your question and no junior learning on your budget. The person who audits your account is the person who runs it.",
+  },
+];
+---
+
+<section class="container-content py-section">
+  <div class="grid gap-12 lg:grid-cols-12 lg:gap-14 lg:items-start">
+    {/* ==================== LEFT: FAQ ==================== */}
+    <div class="lg:col-span-6 rv">
+      <h2 class="m-0" style="font-size: var(--text-h2)">
+        What you usually wonder about
+      </h2>
+      <p class="mt-5 mb-0 text-muted" style="font-size: var(--text-lead)">
+        Straight answers to the questions I get most, about both the paid and
+        the organic side. If yours isn't here, just ask.
+      </p>
+
+      {/* "Can't find the answer?" card. The reference puts a phone number
+          here; Arshad has none published, so it points at the form. */}
+      <div class="mt-9 flex items-center gap-4 rounded-lg bg-white p-4 shadow-[0_4px_22px_-16px_rgb(38_38_38/0.4)]">
+        <Image
+          src={portrait}
+          alt=""
+          width={120}
+          height={120}
+          widths={[120, 240]}
+          sizes="60px"
+          class="shrink-0 w-[60px] h-[60px] rounded-full object-cover [object-position:50%_22%]"
+          loading="lazy"
+        />
+        <div>
+          <p class="m-0 font-semibold">Can't find your answer?</p>
+          <a
+            href="/free-audit/"
+            class="link-standalone mt-0.5 font-semibold text-ink underline decoration-2 decoration-orange underline-offset-[6px]"
+          >
+            Ask me directly <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </div>
+
+      {/* Each question is its own card, as on the reference. */}
+      <div class="mt-5 flex flex-col gap-3">
+        {
+          faqs.map((f) => (
+            <details class="group rounded-lg bg-white px-6 shadow-[0_4px_22px_-18px_rgb(38_38_38/0.4)]">
+              <summary class="flex items-center justify-between gap-5 cursor-pointer list-none py-5 min-h-11">
+                <span class="flex-1">
+                  <span class="label-mono text-orange-ink block mb-1">{f.tag}</span>
+                  <span class="font-display font-extrabold tracking-[-0.03em] text-[length:var(--text-h4)]">
+                    {f.q}
+                  </span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  class="shrink-0 grid place-items-center w-9 h-9 rounded-full bg-peach text-ink transition-transform duration-200 group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <p class="mt-0 mb-6 text-muted text-[length:var(--text-small)]">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+
+    {/* ==================== RIGHT: CONTACT ==================== */}
+    <div class="lg:col-span-6 rv lg:sticky lg:top-28">
+      <div class="rounded-lg bg-white p-7 sm:p-9 shadow-[0_8px_40px_-24px_rgb(38_38_38/0.4)]">
+        <h2 class="m-0" style="font-size: var(--text-h3)">
+          Get in touch and I'll reply within{" "}
+          <span class="blob">one business day</span>
+        </h2>
+        <p class="mt-4 mb-0 text-muted text-[length:var(--text-small)]">
+          Tell me briefly what you need help with and I'll come back with a
+          suggestion for the next step. No call unless you want one.
+        </p>
+
+        <form action={forms.contact} method="POST" class="mt-7 flex flex-col gap-5">
+          <input type="hidden" name="_subject" value="Contact - homepage" />
+          <input type="hidden" name="_next" value="https://www.arshadhossain.com/contact/thanks/" />
+          <input type="hidden" name="form_type" value="contact" />
+          <div class="hidden" aria-hidden="true">
+            <label>Leave this empty
+              <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+            </label>
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="c-name" class="block label-mono text-muted mb-1.5">
+                Name <span aria-hidden="true">*</span>
+              </label>
+              <input
+                id="c-name" name="name" type="text" required autocomplete="name"
+                class="w-full min-h-12 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)]"
+              />
+            </div>
+            <div>
+              <label for="c-clinic" class="block label-mono text-muted mb-1.5">
+                Clinic <span class="normal-case tracking-normal">(optional)</span>
+              </label>
+              <input
+                id="c-clinic" name="company" type="text" autocomplete="organization"
+                class="w-full min-h-12 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)]"
+              />
+            </div>
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="c-email" class="block label-mono text-muted mb-1.5">
+                Email <span aria-hidden="true">*</span>
+              </label>
+              <input
+                id="c-email" name="email" type="email" required autocomplete="email"
+                class="w-full min-h-12 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)]"
+              />
+            </div>
+            <div>
+              <label for="c-phone" class="block label-mono text-muted mb-1.5">
+                Phone <span class="normal-case tracking-normal">(optional)</span>
+              </label>
+              <input
+                id="c-phone" name="phone" type="tel" autocomplete="tel"
+                class="w-full min-h-12 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="c-msg" class="block label-mono text-muted mb-1.5">
+              What do you want help with? <span aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="c-msg" name="message" rows="4" required
+              placeholder="e.g. We're spending $4k a month on Meta and bookings have flattened."
+              class="w-full py-3 px-4 rounded-sm border border-ink bg-paper text-[length:var(--text-body)] placeholder:text-muted"
+            ></textarea>
+          </div>
+
+          {/* Consent. TODO(arshad): /privacy/ does not exist yet, so this
+              deliberately does NOT link anywhere - a consent checkbox
+              pointing at a 404 is worse than none. Build the privacy page
+              and this becomes a link. */}
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox" name="consent" required
+              class="mt-1 shrink-0 w-5 h-5 accent-[var(--color-orange-ink)]"
+            />
+            <span class="text-[length:var(--text-small)] text-muted">
+              I'm happy for Arshad to use these details to reply to my enquiry.
+              <span aria-hidden="true"> *</span>
+            </span>
+          </label>
+
+          <button
+            type="submit"
+            class="group inline-flex items-center justify-center gap-3 self-start rounded-pill min-h-12 pl-6 pr-1.5 bg-ink text-paper font-medium transition-colors hover:bg-black"
+          >
+            Send enquiry
+            <span
+              aria-hidden="true"
+              class="grid place-items-center w-9 h-9 shrink-0 rounded-full bg-orange text-ink transition-transform duration-200 ease-soft group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2.5 8h11m0 0L9 3.5M13.5 8 9 12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+        </form>
+      </div>
+
+      {/* Contact details. The reference lists a phone, an email and three
+          addresses. Only what Arshad has actually published appears here. */}
+      <dl class="mt-8 grid gap-6 sm:grid-cols-2 m-0">
+        <div>
+          <dt class="label-mono text-muted m-0">Where I work</dt>
+          <dd class="m-0 mt-1 font-semibold">{identity.location}</dd>
+          <dd class="m-0 text-muted text-[length:var(--text-small)]">
+            {identity.timezoneNote}
+          </dd>
+        </div>
+        <div>
+          <dt class="label-mono text-muted m-0">Elsewhere</dt>
+          <dd class="m-0 mt-1">
+            <a
+              href={identity.linkedin}
+              rel="me noopener"
+              class="link-standalone font-semibold text-ink underline decoration-2 decoration-orange underline-offset-[6px]"
+            >
+              LinkedIn
+            </a>
+          </dd>
+        </div>
+
+        {/* These render the moment Arshad supplies them. */}
+        {identity.email && (
+          <div>
+            <dt class="label-mono text-muted m-0">Email</dt>
+            <dd class="m-0 mt-1">
+              <a href={`mailto:${identity.email}`} class="font-semibold text-ink underline decoration-2 decoration-orange underline-offset-[6px]">
+                {identity.email}
+              </a>
+            </dd>
+          </div>
+        )}
+        {identity.whatsapp && (
+          <div>
+            <dt class="label-mono text-muted m-0">WhatsApp</dt>
+            <dd class="m-0 mt-1 font-semibold">{identity.whatsapp}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,64 @@
+---
+/**
+ * A handwritten aside with a hand-drawn arrow, pointing at something.
+ *
+ * This single detail does most of the work in making the reference site
+ * feel human rather than corporate. Used sparingly - two or three per
+ * page at most, or it stops reading as a margin note and starts reading
+ * as a theme.
+ *
+ * Accessibility: cursive is harder to read for a lot of people, so a
+ * HandNote may never carry information that exists nowhere else. It
+ * annotates; it does not inform. The arrow is decorative and hidden.
+ */
+
+interface Props {
+  /**
+   * Which way the arrow points, FROM the note TO the thing it annotates.
+   * Pick by where the note sits: a note below its target needs an
+   * `up-*` arrow, or it points at empty space.
+   */
+  direction?: "down-right" | "down-left" | "up-right" | "up-left" | "right" | "left";
+  class?: string;
+}
+
+const { direction = "down-right", class: className = "" } = Astro.props;
+
+const arrows = {
+  "down-right": "M4 4 C 26 10, 44 20, 54 44 M54 44 L46 34 M54 44 L56 31",
+  "down-left": "M60 4 C 38 10, 20 20, 10 44 M10 44 L18 34 M10 44 L8 31",
+  "up-right": "M4 44 C 26 38, 44 28, 54 4 M54 4 L46 14 M54 4 L56 17",
+  "up-left": "M60 44 C 38 38, 20 28, 10 4 M10 4 L18 14 M10 4 L8 17",
+  right: "M2 20 C 22 6, 44 6, 62 18 M62 18 L52 16 M62 18 L55 25",
+  left: "M62 20 C 42 6, 20 6, 2 18 M2 18 L12 16 M2 18 L9 25",
+};
+
+const layout = {
+  "down-right": "flex-row items-start",
+  "down-left": "flex-row-reverse items-start",
+  "up-right": "flex-row items-end",
+  "up-left": "flex-row-reverse items-end",
+  right: "flex-row items-center",
+  left: "flex-row-reverse items-center",
+};
+---
+
+<div class={`flex gap-1 ${layout[direction]} ${className}`}>
+  <p class="hand m-0 max-w-[22ch]"><slot /></p>
+  <svg
+    aria-hidden="true"
+    width="64"
+    height="48"
+    viewBox="0 0 64 48"
+    fill="none"
+    class="shrink-0 text-ink"
+  >
+    <path
+      d={arrows[direction]}
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+</div>

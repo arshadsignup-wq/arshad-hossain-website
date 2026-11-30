@@ -1,0 +1,235 @@
+---
+import { getCollection, render } from "astro:content";
+import type { GetStaticPaths } from "astro";
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import Button from "../../components/ui/Button.astro";
+import portrait from "../../assets/arshad-hossain.jpg";
+import { identity, facts } from "../../data/facts";
+
+/**
+ * Blog post template (brief 10.7): byline with credentials, published and
+ * updated dates, read time, body, author box, related case and service,
+ * closing CTA.
+ *
+ * Every slug is carried over from the old site and must keep working.
+ */
+
+export const getStaticPaths = (async () => {
+  const posts = await getCollection("posts");
+  return posts
+    .filter((p) => !p.data.draft)
+    .map((p) => ({ params: { slug: p.id }, props: { entry: p } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+
+const cases = await getCollection("cases");
+const related = d.relatedCase ? cases.find((c) => c.id === d.relatedCase) : undefined;
+
+const words = entry.body?.split(/\s+/).length ?? 0;
+const readTime = Math.max(1, Math.round(words / 220));
+
+const fmt = (dt: Date) =>
+  dt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const changed = d.updatedDate && d.updatedDate.getTime() !== d.publishedDate.getTime();
+
+const site = Astro.site!.href;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+/** BlogPosting (brief 12). author points at the Person node Base emits. */
+const schema = [
+  {
+    "@type": "BlogPosting",
+    "@id": `${url}#post`,
+    headline: d.title,
+    description: d.description,
+    datePublished: d.publishedDate.toISOString().slice(0, 10),
+    dateModified: (d.updatedDate ?? d.publishedDate).toISOString().slice(0, 10),
+    author: { "@id": `${site}#arshad` },
+    publisher: { "@id": `${site}#arshad` },
+    mainEntityOfPage: url,
+    articleSection: d.category,
+    wordCount: words,
+    inLanguage: "en",
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: site },
+      { "@type": "ListItem", position: 2, name: "Blog", item: `${site}blog/` },
+      { "@type": "ListItem", position: 3, name: d.title, item: url },
+    ],
+  },
+];
+---
+
+<Base title={d.seoTitle ?? d.title} description={d.description} ogType="article" schema={schema}>
+  <div class="container-content pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+        <li><a href="/" class="underline underline-offset-4">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/blog/" class="underline underline-offset-4">Blog</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink">{d.category}</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  <article>
+    <header class="container-content pt-8 pb-12">
+      <p class="label-mono text-orange-ink m-0">{d.category}</p>
+      <h1 class="mt-4 mb-0 max-w-[22ch]" style="font-size: var(--text-h1)">
+        {d.title}
+      </h1>
+      <p class="mt-6 mb-0 max-w-[62ch] text-muted" style="font-size: var(--text-lead)">
+        {d.description}
+      </p>
+
+      <div class="mt-9 flex flex-wrap items-center gap-4 border-t border-line pt-7">
+        <Image
+          src={portrait}
+          alt=""
+          width={112} height={112} widths={[112, 224]} sizes="56px"
+          class="shrink-0 w-14 h-14 rounded-full object-cover [object-position:50%_22%]"
+          loading="eager"
+        />
+        <div class="text-[length:var(--text-small)]">
+          <p class="m-0 font-semibold">{identity.name}</p>
+          <p class="m-0 text-muted">
+            {identity.role} &middot; {facts.adSpendManaged.value} managed ad spend
+          </p>
+        </div>
+        <p class="m-0 text-muted text-[length:var(--text-small)] sm:ml-auto">
+          Published {fmt(d.publishedDate)}
+          {changed && <> &middot; updated {fmt(d.updatedDate!)}</>}
+          &middot; {readTime} min read
+        </p>
+      </div>
+    </header>
+
+    <div class="container-content pb-section">
+      <div class="prose-post max-w-[68ch]">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  {/* ---------- author box ---------- */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <div class="flex flex-wrap items-start gap-6 max-w-3xl">
+        <Image
+          src={portrait}
+          alt={`${identity.name}, ${identity.role}`}
+          width={160} height={160} widths={[160, 320]} sizes="80px"
+          class="shrink-0 w-20 h-20 rounded-full object-cover [object-position:50%_22%]"
+          loading="lazy"
+        />
+        <div>
+          <p class="m-0 font-display font-extrabold tracking-[-0.03em]" style="font-size: var(--text-h3)">
+            {identity.name}
+          </p>
+          <p class="mt-2 mb-0 text-muted">
+            {identity.onelinePosition} {facts.adSpendManaged.value} in ad spend
+            across {facts.clients.value} clients since {facts.since.value}.
+          </p>
+          <p class="mt-4 mb-0">
+            <a href={identity.linkedin} rel="me noopener"
+              class="link-standalone font-semibold text-ink underline decoration-2 decoration-orange underline-offset-[6px]">
+              Connect on LinkedIn
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ---------- related + CTA ---------- */}
+  <section class="section-inverse">
+    <div class="container-content py-section">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <h2 class="m-0 text-on-inverse" style="font-size: var(--text-h2)">
+            Want this looked at on your account?
+          </h2>
+          <p class="mt-5 mb-0 text-on-inverse-muted max-w-[52ch]" style="font-size: var(--text-lead)">
+            A free written audit within one business day. Three problems, not
+            thirty.
+          </p>
+          {related && (
+            <p class="mt-7 mb-0">
+              <a href={`/cases/${related.id}/`}
+                class="link-standalone text-orange font-semibold underline decoration-2 underline-offset-4">
+                Read the {related.data.client} case study &rarr;
+              </a>
+            </p>
+          )}
+        </div>
+        <div class="lg:col-span-5 lg:text-right">
+          <Button href="/free-audit/" variant="primary">Get a free audit</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .prose-post h2 {
+    font-size: var(--text-h3);
+    margin: 2.75rem 0 0;
+  }
+  .prose-post h3 {
+    font-size: var(--text-h4);
+    margin: 2rem 0 0;
+  }
+  .prose-post p,
+  .prose-post ul,
+  .prose-post ol {
+    margin: 1.1rem 0 0;
+    color: var(--color-muted);
+  }
+  .prose-post li { margin-top: 0.45rem; }
+  .prose-post ul, .prose-post ol { padding-left: 1.3rem; }
+  .prose-post strong { color: var(--color-ink); font-weight: 600; }
+  .prose-post a {
+    color: var(--color-orange-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  /* The "Where these numbers come from" callout. */
+  .prose-post blockquote {
+    margin: 2rem 0 0;
+    padding: 1.4rem 1.6rem;
+    background: var(--color-white);
+    border-left: 3px solid var(--color-orange);
+    border-radius: var(--radius-sm);
+  }
+  .prose-post blockquote p { margin-top: 0.5rem; color: var(--color-muted); }
+  .prose-post blockquote p:first-child { margin-top: 0; }
+  .prose-post table {
+    width: 100%;
+    margin-top: 1.8rem;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+  }
+  .prose-post th, .prose-post td {
+    border-bottom: 1px solid var(--color-line);
+    padding: 0.7rem 0.9rem 0.7rem 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose-post th {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    font-weight: 500;
+  }
+  .prose-post em { color: var(--color-muted); }
+</style>

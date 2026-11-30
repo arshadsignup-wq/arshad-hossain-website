@@ -1,0 +1,204 @@
+---
+/**
+ * The thinking, one call at a time.
+ *
+ * Checkpoint 1 stacked three full Decision blocks on top of each other, which
+ * was a wall of text. Same material, but the reader picks which account to
+ * look at instead of scrolling past two they did not choose. It also shows
+ * range - three industries, three markets, three completely different calls -
+ * in the height of one card.
+ *
+ * Accessible tab pattern: roving tabindex, arrow keys, Home/End.
+ */
+
+export interface ShowcaseItem {
+  id: string;
+  client: string;
+  market: string;
+  industry: string;
+  caseHref: string;
+  decisionCount: number;
+  dimension: string;
+  call: string;
+  why: string;
+  ruledOut: { option: string; because: string }[];
+  did: string[];
+  outcome: string;
+  caveat?: string;
+}
+
+interface Props {
+  items: ShowcaseItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="mt-12">
+  {/* ---- Tabs ---- */}
+  <div
+    role="tablist"
+    aria-label="Choose an account"
+    id="dec-tabs"
+    class="flex flex-wrap gap-2"
+  >
+    {
+      items.map((it, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`dec-tab-${i}`}
+          aria-controls={`dec-panel-${i}`}
+          aria-selected={i === 0 ? "true" : "false"}
+          tabindex={i === 0 ? 0 : -1}
+          data-dec-tab={i}
+          class="dec-tab group text-left min-h-11 px-4 py-2.5 rounded-md border transition-colors"
+        >
+          {/* No opacity here. `opacity-70` on a muted token composited below AA
+              = 3.14:1 and failed AA - opacity silently defeats a measured
+              token, which is exactly the trap this palette was measured to
+              avoid. Hierarchy comes from size and case instead. */}
+          <span class="block label-mono">{it.market}</span>
+          <span class="block font-medium text-[length:var(--text-body)] mt-0.5">
+            {it.client}
+          </span>
+        </button>
+      ))
+    }
+  </div>
+
+  {/* ---- Panels ---- */}
+  <div class="mt-8">
+    {
+      items.map((it, i) => (
+        <section
+          role="tabpanel"
+          id={`dec-panel-${i}`}
+          aria-labelledby={`dec-tab-${i}`}
+          data-dec-panel={i}
+          tabindex="0"
+          hidden={i !== 0}
+          class="rounded-lg border border-white/15 bg-inverse overflow-hidden"
+        >
+          <div class="grid lg:grid-cols-12">
+            {/* Left: the call */}
+            <div class="lg:col-span-7 p-7 sm:p-9 lg:border-r border-white/15">
+              <p class="label-mono text-orange m-0">
+                {it.dimension}
+                <span class="text-on-inverse-muted"> &middot; the call</span>
+              </p>
+              <h3
+                class="text-white mt-3 mb-0"
+                style="font-size: var(--text-h3)"
+              >
+                {it.call}
+              </h3>
+              <p class="text-on-inverse-muted mt-4 mb-0 max-w-[56ch]">{it.why}</p>
+
+              {it.ruledOut.length > 0 && (
+                <div class="mt-7">
+                  <p class="label-mono text-on-inverse-muted m-0 mb-3">What I ruled out</p>
+                  <ul class="list-none m-0 p-0 flex flex-col gap-2">
+                    {it.ruledOut.map((r) => (
+                      <li class="text-[length:var(--text-small)] leading-relaxed">
+                        <span class="text-on-inverse-muted line-through decoration-orange decoration-2">
+                          {r.option}
+                        </span>{" "}
+                        <span class="text-on-inverse-muted">&mdash; {r.because}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {it.caveat && (
+                <p class="mt-7 mb-0 text-[length:var(--text-small)] text-on-inverse-muted border-l-2 border-orange-ink pl-4 max-w-[58ch]">
+                  {it.caveat}
+                </p>
+              )}
+            </div>
+
+            {/* Right: what followed */}
+            <div class="lg:col-span-5 p-7 sm:p-9 bg-black/15 flex flex-col">
+              <p class="label-mono text-on-inverse-muted m-0">What I did instead</p>
+              <ul class="list-none m-0 mt-3.5 p-0 flex flex-col gap-2.5 grow">
+                {it.did.map((d) => (
+                  <li class="flex gap-2.5 text-[length:var(--text-small)] text-on-inverse-muted">
+                    <span class="text-orange shrink-0" aria-hidden="true">
+                      &rarr;
+                    </span>
+                    <span>{d}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div class="mt-7 pt-6 border-t border-white/15">
+                <p
+                  class="font-display font-extrabold tracking-[-0.035em] leading-none m-0 text-orange"
+                  style="font-size: var(--text-metric-sm)"
+                >
+                  {it.outcome}
+                </p>
+                <a
+                  href={it.caseHref}
+                  class="link-standalone mt-4 text-white text-[length:var(--text-small)] underline decoration-1 underline-offset-4 hover:decoration-2"
+                >
+                  All {it.decisionCount} decisions on this account &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .dec-tab {
+    border-color: rgb(255 255 255 / 0.16);
+    color: var(--color-on-inverse-muted);
+  }
+  .dec-tab:hover {
+    border-color: var(--color-on-inverse-muted);
+    color: #fff;
+  }
+  .dec-tab[aria-selected="true"] {
+    background: var(--color-orange);
+    border-color: var(--color-orange);
+    /* ink on orange measures 6.04:1 */
+    color: var(--color-ink);
+  }
+</style>
+
+<script>
+  const tablist = document.getElementById("dec-tabs");
+  if (tablist) {
+    const tabs = [...tablist.querySelectorAll<HTMLElement>("[data-dec-tab]")];
+    const panels = [...document.querySelectorAll<HTMLElement>("[data-dec-panel]")];
+
+    const select = (n: number, focus = true) => {
+      tabs.forEach((t, i) => {
+        t.setAttribute("aria-selected", i === n ? "true" : "false");
+        t.tabIndex = i === n ? 0 : -1;
+      });
+      panels.forEach((p, i) => (p.hidden = i !== n));
+      if (focus) tabs[n].focus();
+    };
+
+    tabs.forEach((t, i) => t.addEventListener("click", () => select(i, false)));
+
+    tablist.addEventListener("keydown", (e) => {
+      const cur = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+      let next = -1;
+      if (e.key === "ArrowRight") next = (cur + 1) % tabs.length;
+      else if (e.key === "ArrowLeft") next = (cur - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = tabs.length - 1;
+      if (next >= 0) {
+        e.preventDefault();
+        select(next);
+      }
+    });
+  }
+</script>

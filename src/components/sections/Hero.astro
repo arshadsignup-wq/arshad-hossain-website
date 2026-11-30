@@ -1,0 +1,80 @@
+---
+import Button from "../ui/Button.astro";
+import HandNote from "../ui/HandNote.astro";
+import HeroPhones from "./HeroPhones.astro";
+import { facts, identity } from "../../data/facts";
+
+/**
+ * Hero, matching the reference site's structure: centred headline with one
+ * word in an accent blob, a lede, the CTA pair, a handwritten aside, and
+ * the device stage beneath.
+ *
+ * The "Calls I made" decision carousel that used to sit here was removed
+ * at Arshad's request - the reference has no equivalent. The decision
+ * material now lives in its own section further down the page.
+ */
+---
+
+<section class="relative overflow-hidden">
+  {/* Warm radial wash, as on the reference. Decorative. */}
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10"
+    style="background:
+      radial-gradient(70rem 40rem at 50% -8rem, var(--color-peach) 0%, transparent 62%),
+      radial-gradient(48rem 30rem at 88% 8%, #FFF3EC 0%, transparent 60%);"
+  >
+  </div>
+
+  <div class="container-content pt-14 lg:pt-20 text-center">
+    <p class="label-mono text-muted m-0">
+      Meta Ads &amp; SEO for medspas and aesthetic clinics{" "}
+      <span class="text-orange-ink">&middot; working globally</span>
+    </p>
+
+    <h1 class="mt-6 mb-0 mx-auto max-w-[17ch]" style="font-size: var(--text-h1-home)">
+      More booked treatments from <span class="blob">Google and Meta</span>
+    </h1>
+
+    <p
+      class="mt-7 mb-0 mx-auto max-w-[58ch] text-muted"
+      style="font-size: var(--text-lead)"
+    >
+      {identity.onelinePosition} I've managed{" "}
+      <strong class="text-ink font-semibold">{facts.adSpendManaged.value}</strong> in ad
+      spend across{" "}
+      <strong class="text-ink font-semibold">{facts.clients.value}</strong>{" "}
+      clients since {facts.since.value}, and every result on this site links to the
+      report it came from.
+    </p>
+
+    <div class="mt-10 flex flex-col items-center gap-4">
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <Button href="/free-audit/" variant="primary">Get a free audit</Button>
+        <Button href="/services/meta-ads-management/" variant="secondary" arrow={false}>
+          How it works
+        </Button>
+      </div>
+
+      {/* The aside repeats the plain-text line below it, so nothing lives
+          only in cursive. */}
+      <HandNote direction="up-left" class="hidden sm:flex -mt-2 ml-44 lg:ml-64">
+        Free, and you get it back within one business day.
+      </HandNote>
+
+      <p class="sm:hidden m-0 text-muted text-[length:var(--text-small)]">
+        Free. Reply within one business day.
+      </p>
+    </div>
+  </div>
+
+  {/* The device stage. */}
+  <div class="mt-12 lg:mt-16 px-4">
+    <HeroPhones
+      query="medspa near me"
+      title="Your clinic — consultations this week"
+      domain="yourclinic.com"
+      description="Book a consultation with a qualified practitioner. Same-week appointments available."
+    />
+  </div>
+</section>

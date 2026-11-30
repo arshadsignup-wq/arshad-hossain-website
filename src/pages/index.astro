@@ -1,0 +1,77 @@
+---
+import Base from "../layouts/Base.astro";
+import Hero from "../components/sections/Hero.astro";
+import ProofBar from "../components/sections/ProofBar.astro";
+import ServicesRows from "../components/sections/ServicesRows.astro";
+import FiguresFromClients from "../components/sections/FiguresFromClients.astro";
+import Testimonials from "../components/sections/Testimonials.astro";
+import FourSteps from "../components/sections/FourSteps.astro";
+import AuditCtaBlock from "../components/sections/AuditCtaBlock.astro";
+import PromiseSection from "../components/sections/PromiseSection.astro";
+import WhoYoullWorkWith from "../components/sections/WhoYoullWorkWith.astro";
+import FaqAndContact, { faqs } from "../components/sections/FaqAndContact.astro";
+import { faqPage } from "../lib/schema";
+
+/**
+ * Homepage, in the reference site's section order:
+ *
+ *   hero + devices
+ *   proof strip
+ *   services rows            (reference: "Fler forfragningar...")
+ *   figures from clients     (reference: "Siffror fran vara kunder")
+ *   testimonials             (reference: "Sa sager de som...")
+ *   four steps               (reference: "Fyra steg fran analys...")
+ *   orange audit block       (reference: "Se varfor ni inte syns...")
+ *   promise / never promise  (reference: "Vad vi lovar och inte lovar")
+ *   who you'll work with     (reference: "Webb+ grundades av Hampus")
+ *   FAQ                      (reference: "Det ni brukar undra over")
+ *   closing CTA              (reference: "Hor av er...")
+ *
+ * Backgrounds alternate paper / white / peach so no two adjacent sections
+ * share a surface.
+ */
+
+const site = Astro.site!.href;
+
+/**
+ * The homepage FAQ is imported from the component that renders it, so the
+ * markup can never describe a question the reader can't see.
+ */
+const schema = [faqPage(faqs, site)];
+
+---
+
+<Base
+  title="Meta Ads and SEO for medspas and aesthetic clinics | Arshad Hossain"
+  description="Independent Meta Ads and SEO specialist for medspas and aesthetic clinics. $1M+ in ad spend managed, working globally. Free audit within one business day."
+  rawTitle
+  schema={schema}
+>
+  <Hero />
+
+  <ProofBar />
+
+  <ServicesRows />
+
+  <div class="bg-white">
+    <FiguresFromClients />
+  </div>
+
+  <Testimonials />
+
+  <div class="bg-white">
+    <FourSteps />
+  </div>
+
+  <AuditCtaBlock />
+
+  <div class="bg-peach">
+    <PromiseSection />
+  </div>
+
+  <WhoYoullWorkWith />
+
+  <div class="bg-white">
+    <FaqAndContact />
+  </div>
+</Base>

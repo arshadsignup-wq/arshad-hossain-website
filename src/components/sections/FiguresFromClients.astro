@@ -1,0 +1,94 @@
+---
+import Button from "../ui/Button.astro";
+
+/**
+ * "Numbers from clients", matching the reference's figure section: a big
+ * accent number, a one-line qualifier, then the client and the work.
+ *
+ * Opens the way the reference does - by disclaiming the guarantee before
+ * showing the numbers. That is also Arshad's own principle 5, so it is
+ * not borrowed sentiment.
+ *
+ * Every figure is documented and links to the case that holds the
+ * screenshot. Nothing here is illustrative.
+ */
+
+const figures = [
+  {
+    value: "−95%",
+    qualifier: "cost per lead, $86 to $3.91",
+    client: "The Scalp Shop",
+    work: "Meta Ads for a US hair and scalp clinic",
+    href: "/cases/scalp-shop/",
+  },
+  {
+    value: "4.2x",
+    qualifier: "organic visits in 10 months",
+    client: "Pretty Party Platters",
+    work: "SEO and AI search visibility",
+    href: "/cases/pretty-party-platters/",
+  },
+  {
+    value: "Page 1",
+    qualifier: "in 3 months, from zero traffic",
+    client: "Alami Clinic",
+    work: "Local and medical SEO, Singapore",
+    href: "/cases/alami-clinic/",
+  },
+  {
+    value: "12,813",
+    qualifier: "conversations at $0.04 each",
+    client: "Wardrobe By Syra",
+    work: "Click-to-Messenger campaigns",
+    href: "/cases/wardrobe-by-syra/",
+  },
+];
+
+/** Only the cases that actually exist yet get a live link. */
+const built = new Set(["/cases/scalp-shop/", "/cases/pretty-party-platters/", "/cases/wardrobe-by-syra/"]);
+---
+
+<section class="container-content py-section">
+  <div class="max-w-[46ch]">
+    <h2 class="m-0" style="font-size: var(--text-h2)">Numbers from clients</h2>
+    <p class="mt-5 mb-0 text-muted" style="font-size: var(--text-lead)">
+      I never promise a particular position on Google or a particular cost per
+      lead. What I can do is show what the work produced for other clinics, with
+      the report behind each one.
+    </p>
+  </div>
+
+  <ul class="mt-14 grid gap-x-10 gap-y-12 list-none m-0 p-0 sm:grid-cols-2 lg:grid-cols-4">
+    {
+      figures.map((f) => (
+        <li class="border-t-2 border-ink pt-5">
+          <p
+            class="font-display font-extrabold tracking-[-0.04em] leading-none m-0 text-orange-ink"
+            style="font-size: var(--text-metric)"
+          >
+            {f.value}
+          </p>
+          <p class="mt-3 mb-0 font-semibold">{f.qualifier}</p>
+          <p class="mt-4 mb-0 text-muted text-[length:var(--text-small)]">
+            {built.has(f.href) ? (
+              <a href={f.href} class="font-semibold text-ink underline decoration-2 decoration-orange underline-offset-4">
+                {f.client}
+              </a>
+            ) : (
+              <span class="font-semibold text-ink">{f.client}</span>
+            )}
+            <span class="block mt-0.5">{f.work}</span>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="mt-14 flex flex-wrap items-center justify-between gap-6 border-t border-line pt-8">
+    <p class="m-0 text-muted max-w-[52ch]">
+      Want to know what could be improved on your clinic's account? Start with a
+      free audit.
+    </p>
+    <Button href="/free-audit/" variant="primary">Get a free audit</Button>
+  </div>
+</section>

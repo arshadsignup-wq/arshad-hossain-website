@@ -1,0 +1,334 @@
+@import "tailwindcss";
+
+/* ============================================================
+   FONTS
+   Display: Bricolage Grotesque (heavy, tight, characterful)
+   Body:    Figtree
+   Accent:  Caveat - handwritten annotations only, never UI text
+
+   Caveat is deliberately NOT preloaded. It decorates a handful of
+   words; blocking the critical path for it would be a poor trade.
+   ============================================================ */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage.woff2") format("woff2");
+  font-weight: 600 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("/fonts/figtree.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caveat";
+  src: url("/fonts/caveat.woff2") format("woff2");
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Metric-matched fallbacks so the swap does not shift layout. */
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Helvetica Neue"), local("Arial");
+  size-adjust: 103%;
+  ascent-override: 93%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Helvetica Neue"), local("Arial");
+  size-adjust: 107%;
+  ascent-override: 92%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+}
+
+/* ============================================================
+   ONE RULE BEFORE YOU USE THESE COLOURS
+
+   NEVER put an opacity modifier on a TEXT colour. `text-ink/80`,
+   `text-muted/70` and friends composite to a new colour that is not in
+   this file and has not been measured - and they have silently broken AA
+   three separate times on this build:
+
+     text-muted/70  on ink-800  -> 3.14:1   (tab labels)
+     text-muted/70  on paper    -> fails    (nav items)
+     text-ink/80    on orange   -> 4.28:1   (audit block lede)
+
+   If you need a softer tone, use --color-muted, which is measured. If you
+   need a softer tone ON a dark or accent surface, add a token and measure
+   it with tools/palette_warm.py first.
+   ============================================================ */
+
+@theme {
+  /* ----------------------------------------------------------
+     COLOR - warm paper and ink, with a vivid coral accent.
+
+     EVERY RATIO BELOW IS MEASURED. Run `python3 tools/palette_warm.py`;
+     the full matrix lands in qa/contrast-warm.txt.
+
+     THE ONE RULE THAT MATTERS:
+     --color-orange (#FF7F47) is a FILL, not a text colour. On paper it
+     measures 2.23:1 and on white 2.51:1 - it fails AA badly, and it
+     fails the 3:1 non-text threshold too. It is only ever:
+       - a background with --color-ink on top        (6.04:1)
+       - text on the dark surface                    (5.93:1)
+     For orange TEXT on a light surface use --color-orange-ink
+     (#BD3900), which clears 4.5:1 on paper, peach and white.
+     ---------------------------------------------------------- */
+  --color-paper: #f6f1ea; /* page background */
+  --color-peach: #ffe6da; /* tinted section */
+  --color-white: #ffffff; /* cards */
+  --color-ink: #262626; /* primary text   13.47 on paper */
+  --color-muted: #6c6760; /* secondary text  4.99 paper / 4.69 peach */
+  --color-line: #e2d9cc; /* hairline - decorative only, 1.24 */
+  --color-orange: #ff7f47; /* FILL ONLY on light surfaces */
+  --color-orange-ink: #bd3900; /* text-safe accent 4.98 / 4.69 / 5.60 */
+  --color-inverse: #2a2724; /* dark section background */
+  --color-on-inverse: #f6f1ea; /* text on dark   13.22 */
+  --color-on-inverse-muted: #c9c0b4; /* muted on dark   8.26 */
+
+  /* ----------------------------------------------------------
+     TYPE
+     ---------------------------------------------------------- */
+  --font-display: "Bricolage Grotesque", "Bricolage Fallback", system-ui, sans-serif;
+  --font-sans: "Figtree", "Figtree Fallback", system-ui, sans-serif;
+  --font-hand: "Caveat", "Segoe Print", cursive;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Big and confident. The old scale topped out at 88px and still felt
+     timid because the weight was lighter; Bricolage at 800 carries it. */
+  --text-h1-home: clamp(2.5rem, 1.1rem + 6.2vw, 5.75rem); /* 40 -> 92 */
+  --text-h1: clamp(2.5rem, 1.3rem + 5.6vw, 5.25rem); /* 40 -> 84 */
+  --text-h2: clamp(2rem, 1.2rem + 4.2vw, 3.75rem); /* 32 -> 60 */
+  --text-h3: clamp(1.5rem, 1.3rem + 1vw, 1.75rem); /* 24 -> 28 */
+  --text-h4: clamp(1.25rem, 1.15rem + 0.5vw, 1.375rem); /* 20 -> 22 */
+  --text-lead: clamp(1.125rem, 1rem + 0.5vw, 1.25rem); /* 18 -> 20 */
+  --text-body: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem); /* 16 -> 17 */
+  --text-small: 0.875rem; /* 14 */
+  --text-mono-label: 0.75rem; /* 12 */
+  --text-hand: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); /* handwriting */
+
+  --text-metric: clamp(2.25rem, 1.3rem + 4vw, 4rem); /* 36 -> 64 */
+  --text-metric-sm: clamp(1.75rem, 1.3rem + 2vw, 2.5rem); /* 28 -> 40 */
+
+  /* ----------------------------------------------------------
+     SHAPE + RHYTHM
+     Generous radii are most of why the reference reads friendly
+     rather than clinical. The previous system capped at 6px.
+     ---------------------------------------------------------- */
+  --radius-xs: 6px;
+  --radius-sm: 12px;
+  --radius-md: 24px;
+  --radius-lg: 32px;
+  --radius-pill: 999px;
+
+  --spacing-section: clamp(5rem, 2rem + 8vw, 9.5rem); /* 80 -> 152 */
+  --container-content: 78rem;
+
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    font-feature-settings: "tnum" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* One focus ring, declared once. Never remove it without replacing
+     the indicator - a border-colour change alone is colour-only. */
+  :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: var(--radius-xs);
+  }
+
+  /* Images never render squashed. This bug broke the previous site
+     twice: width:100% plus an HTML height attribute applies that
+     height as CSS height. Keep it on the base rule. */
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* 44px touch targets on touch devices. Solid controls are sized
+     unconditionally; inline links only get a box under a coarse
+     pointer, or prose line-height would blow apart. */
+  @media (pointer: coarse) {
+    :where(a, summary):not(.skip-link) {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    :where(p, li, dd, figcaption) :where(a) {
+      min-height: 0;
+      display: inline;
+    }
+    .cta-link {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+  }
+
+  /* WCAG 2.2 SC 2.5.8 wants 24x24 on EVERY pointer, and its exception
+     only covers links inline in a sentence. Standalone links take this. */
+  .link-standalone {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+
+@utility container-content {
+  width: 100%;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Uppercase mono metadata label. */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-label);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+}
+
+/* A handwritten aside. Decorative voice - never load-bearing copy,
+   because a cursive face is harder to read for many people. Anything
+   essential must also exist in normal type. */
+@utility hand {
+  font-family: var(--font-hand);
+  font-size: var(--text-hand);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-ink);
+  letter-spacing: 0;
+}
+
+/* The accent blob behind a word in a heading: orange fill, ink on top
+   at 6.04:1. This is the ONLY way orange touches a light surface. */
+@utility blob {
+  background: var(--color-orange);
+  color: var(--color-ink);
+  border-radius: var(--radius-pill);
+  padding-inline: 0.42em;
+  padding-block: 0.04em;
+
+  /* `inline`, not `inline-block`, plus clone: a blob spanning two lines
+     then gets a separate pill per line, like two marker strokes. As
+     inline-block it stretched into one giant rounded rectangle behind
+     both lines, which looked like a mistake. */
+  display: inline;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Dark section: re-scopes its own colours so children need no overrides. */
+@utility section-inverse {
+  background-color: var(--color-inverse);
+  color: var(--color-on-inverse);
+}
+
+/* Reveal on scroll, copied from the reference's own values: fade in while
+   rising 12px, 0.45s on the soft ease. The `.in` class is added by an
+   IntersectionObserver in Base.astro.
+
+   The resting state only applies under `.js`, so with JavaScript off every
+   revealed element is simply visible rather than permanently invisible -
+   the failure mode that left blank screens on the previous site. */
+@utility rv {
+  transition:
+    opacity 0.45s var(--ease-soft),
+    translate 0.45s var(--ease-soft);
+}
+
+@utility skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-small);
+  &:focus {
+    left: 0.75rem;
+    top: 0.75rem;
+  }
+}
+
+/* Resting state for scroll reveals. Gated on `.js` so a no-JS visitor
+   never sees an empty page. */
+.js .rv:not(.in) {
+  opacity: 0;
+  translate: 0 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .rv:not(.in) {
+    opacity: 1;
+    translate: none;
+  }
+}

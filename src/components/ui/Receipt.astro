@@ -1,0 +1,327 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+/**
+ * THE SIGNATURE COMPONENT (brief 7.6).
+ *
+ * One result, with everything needed to verify it. "View receipt" opens a
+ * drawer holding the original screenshot, the source, the date range, the
+ * sample size and - the field that earns the trust - what the number does
+ * NOT show.
+ *
+ * Accessibility: the drawer is a native <dialog> opened with showModal(),
+ * which gives us the focus trap, Esc-to-close, inert background and
+ * focus-return-to-opener that brief 7.6 asks for, from the platform rather
+ * than from hand-written JS.
+ *
+ * Colour is never the only signal (brief 13.5): the before value carries a
+ * strike-through and an arrow as well as the --before colour.
+ */
+
+export interface ReceiptData {
+  label: string;
+  before?: string;
+  after: string;
+  delta?: string;
+  source: string;
+  dateRange: string;
+  sampleSize: string;
+  spend?: string;
+  screenshot?: string;
+  screenshotAlt?: string;
+  caveat?: string;
+}
+
+interface Props {
+  receipt: ReceiptData;
+  /** Context line under the label: client, market. */
+  context?: string;
+  /** Which surface this sits on. Dark uses on-inverse-muted for metadata. */
+  tone?: "light" | "dark";
+  /** Compact drops the source line and the drawer trigger, for service cards. */
+  compact?: boolean;
+  /** Link to the full case study, shown in the drawer. */
+  caseHref?: string;
+  caseTitle?: string;
+  id: string;
+}
+
+const {
+  receipt: r,
+  context,
+  tone = "light",
+  compact = false,
+  caseHref,
+  caseTitle,
+  id,
+} = Astro.props;
+
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/**/*.{webp,png,jpg,jpeg,avif}",
+  { eager: true },
+);
+const shot = r.screenshot ? images[`/src/assets/${r.screenshot}`]?.default : undefined;
+
+const dark = tone === "dark";
+/* A quiet lift on hover. Enough to read as interactive, not enough to bounce.
+   Transform only, so it never triggers layout. */
+const cardCls = dark
+  ? "bg-inverse border-white/15 hover:border-on-inverse-muted"
+  : "bg-white border-line hover:border-ink";
+const metaCls = dark ? "text-on-inverse-muted" : "text-muted";
+const labelCls = dark ? "text-on-inverse-muted" : "text-muted";
+const deltaCls = dark ? "text-on-inverse-muted" : "text-muted";
+const afterCls = dark ? "text-orange" : "text-ink";
+/* The struck-through "before" value. orange-ink (#BD3900) is a LIGHT-surface
+   colour: on the dark card it measures 2.65:1 and fails. The bright orange
+   is the dark-surface counterpart at 5.93:1. */
+const beforeCls = dark ? "text-orange" : "text-orange-ink";
+
+/* A TODO placeholder must look like a problem, not like data (brief rule 1). */
+const isTodo = (s: string) => s.trim().startsWith("[TODO");
+const dialogId = `receipt-${id}`;
+---
+
+<article
+  class={`border ${cardCls} rounded-lg p-5 sm:p-6 h-full transition-[border-color,transform] duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0`}
+>
+  {/* A <p>, not a heading. This line labels the number beneath it; it is not a
+      section of the document. As an <h3> it also broke heading order wherever a
+      Receipt sat directly under the <h1> (the hero), which axe flags. The
+      drawer still carries a real <h2> for the dialog's accessible name. */}
+  <p class={`label-mono ${labelCls} m-0`}>
+    {r.label}{context && <> &middot; {context}</>}
+  </p>
+
+  {/* The numbers. Display font, tabular figures, large. */}
+  <p
+    class="font-display font-extrabold tracking-[-0.035em] leading-none my-3 flex items-baseline gap-3 flex-wrap"
+    style={`font-size: var(${compact ? "--text-metric-sm" : "--text-metric"})`}
+  >
+    {
+      r.before && (
+        <>
+          <span class={`${beforeCls} line-through decoration-2`}>{r.before}</span>
+          <span class={metaCls} aria-hidden="true" style="font-size:0.5em">&rarr;</span>
+          <span class="sr-only">reduced to</span>
+        </>
+      )
+    }
+    <span class={afterCls}><span class={dark ? "" : "marker"}>{r.after}</span></span>
+  </p>
+
+  {r.delta && <p class={`${deltaCls} m-0 text-[length:var(--text-small)]`}>{r.delta}</p>}
+
+  {
+    !compact && (
+      <>
+        <p class={`${metaCls} font-mono text-[length:var(--text-mono)] mt-4 mb-0 leading-relaxed`}>
+          Source: {r.source} &middot;{" "}
+          <span class={isTodo(r.dateRange) ? "bg-orange text-ink px-1" : ""}>
+            {r.dateRange}
+          </span>{" "}
+          &middot; {r.sampleSize}
+          {r.spend && <> &middot; {r.spend}</>}
+        </p>
+
+        {/* Brief 16: no screenshot means no broken button. */}
+        {shot ? (
+          <button
+            type="button"
+            data-receipt-open={dialogId}
+            class={`mt-4 inline-flex items-center gap-1.5 min-h-11 font-medium text-[length:var(--text-small)] underline decoration-1 underline-offset-4 hover:decoration-2 ${
+              dark ? "text-orange" : "text-orange-ink"
+            }`}
+          >
+            View receipt <span aria-hidden="true">&#8599;</span>
+          </button>
+        ) : (
+          <p class={`${metaCls} mt-4 mb-0 text-[length:var(--text-small)] italic`}>
+            Receipt coming soon
+          </p>
+        )}
+      </>
+    )
+  }
+</article>
+
+{/* ---------- The drawer ---------- */}
+{
+  !compact && shot && (
+    <dialog
+      id={dialogId}
+      class="receipt-drawer bg-white text-ink p-0 border-0 max-w-none max-h-none"
+      aria-labelledby={`${dialogId}-title`}
+    >
+      <div class="flex flex-col h-full">
+        <header class="flex items-start justify-between gap-4 border-b border-line p-5 sm:p-6">
+          <div>
+            <p class="label-mono text-muted m-0">Receipt</p>
+            <h2
+              id={`${dialogId}-title`}
+              class="m-0 mt-1 text-[length:var(--text-h3)]"
+            >
+              {r.label}
+            </h2>
+          </div>
+          <button
+            type="button"
+            data-receipt-close
+            class="shrink-0 grid place-items-center w-11 h-11 rounded-md border border-line hover:bg-paper"
+            aria-label="Close receipt"
+          >
+            <span aria-hidden="true" class="text-xl leading-none">&times;</span>
+          </button>
+        </header>
+
+        <div class="overflow-y-auto p-5 sm:p-6 grow">
+          <p
+            class="font-display font-extrabold tracking-[-0.035em] leading-none mt-0 mb-5 flex items-baseline gap-3 flex-wrap"
+            style="font-size: var(--text-metric-sm)"
+          >
+            {r.before && (
+              <>
+                <span class="text-orange-ink line-through decoration-2">{r.before}</span>
+                <span class="text-muted" aria-hidden="true" style="font-size:0.5em">&rarr;</span>
+              </>
+            )}
+            <span><span class="marker">{r.after}</span></span>
+          </p>
+
+          <Image
+            src={shot}
+            alt={r.screenshotAlt ?? `${r.label}: ${r.after}`}
+            widths={[480, 800, 1200]}
+            sizes="(min-width: 40rem) 36rem, 92vw"
+            class="w-full border border-line rounded-sm bg-white"
+            loading="lazy"
+          />
+          <p class="label-mono text-muted mt-2 mb-6">
+            Exhibit &middot; {r.source}
+          </p>
+
+          <dl class="grid grid-cols-[auto_1fr] gap-x-5 gap-y-2.5 m-0 text-[length:var(--text-small)]">
+            <dt class="label-mono text-muted pt-0.5">Source</dt>
+            <dd class="m-0">{r.source}</dd>
+            <dt class="label-mono text-muted pt-0.5">Period</dt>
+            <dd class="m-0">
+              {isTodo(r.dateRange) ? (
+                <span class="bg-orange text-ink px-1">{r.dateRange}</span>
+              ) : (
+                r.dateRange
+              )}
+            </dd>
+            <dt class="label-mono text-muted pt-0.5">Sample</dt>
+            <dd class="m-0">{r.sampleSize}</dd>
+            {r.spend && (
+              <>
+                <dt class="label-mono text-muted pt-0.5">Spend</dt>
+                <dd class="m-0">{r.spend}</dd>
+              </>
+            )}
+          </dl>
+
+          {/* The honesty field. This is the part no competitor ships. */}
+          {r.caveat && (
+            <div class="mt-6 border-l-2 border-orange-ink bg-paper p-4">
+              <p class="label-mono text-muted m-0">What this doesn't show</p>
+              <p class="m-0 mt-1.5 text-[length:var(--text-small)] text-muted">
+                {r.caveat}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {caseHref && (
+          <footer class="border-t border-line p-5 sm:p-6">
+            <a
+              href={caseHref}
+              class="text-orange-ink font-medium underline decoration-1 underline-offset-4 hover:decoration-2"
+            >
+              {/* Name the client rather than "read case study" (brief 10.4).
+                  Not "Read the {client}" - that yields "Read the The Scalp Shop". */}
+              {caseTitle ? `${caseTitle} case study` : "Read the full case study"} &rarr;
+            </a>
+          </footer>
+        )}
+      </div>
+    </dialog>
+  )
+}
+
+<style>
+  /* Right-side sheet on desktop, bottom sheet on mobile (brief 7.6). */
+  .receipt-drawer {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    max-height: 88dvh;
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
+  }
+  .receipt-drawer::backdrop {
+    background: rgb(11 12 14 / 0.55);
+  }
+  @media (width >= 48rem) {
+    .receipt-drawer {
+      inset: 0 0 0 auto;
+      width: min(34rem, 100%);
+      max-height: 100dvh;
+      height: 100dvh;
+      border-radius: 0;
+    }
+  }
+  .receipt-drawer > div {
+    max-height: inherit;
+  }
+
+  /* 200-250ms ease-out slide (brief 7.8), cancelled under reduced motion by
+     the global rule in global.css. */
+  @media (width < 48rem) {
+    .receipt-drawer[open] {
+      animation: drawer-up 220ms ease-out;
+    }
+  }
+  @media (width >= 48rem) {
+    .receipt-drawer[open] {
+      animation: drawer-in 220ms ease-out;
+    }
+  }
+  @keyframes drawer-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes drawer-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+</style>
+
+<script>
+  /* Delegated once per page, so N receipts cost no extra listeners. */
+  if (!window.__receiptWired) {
+    window.__receiptWired = true;
+    document.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement;
+      const opener = t.closest<HTMLElement>("[data-receipt-open]");
+      if (opener) {
+        const d = document.getElementById(
+          opener.dataset.receiptOpen!,
+        ) as HTMLDialogElement | null;
+        /* showModal gives focus trap + Esc + focus return for free. */
+        d?.showModal();
+        return;
+      }
+      if (t.closest("[data-receipt-close]")) {
+        t.closest("dialog")?.close();
+        return;
+      }
+      /* Click on the backdrop closes. The dialog element itself fills the
+         sheet, so a click landing ON it means outside the content. */
+      if (t.tagName === "DIALOG") (t as HTMLDialogElement).close();
+    });
+  }
+</script>

@@ -1,0 +1,93 @@
+---
+import Button from "../ui/Button.astro";
+
+/**
+ * Floating pill header. Detached from the viewport edge, white, soft
+ * shadow - the reference's most recognisable structural move, and the
+ * thing that stops the page reading as a flat document.
+ *
+ * The `built` flag existed so a half-finished nav never linked to a 404.
+ * Every page now exists, so they are all true; the flag stays because the
+ * next new page will need it again.
+ */
+
+const nav: { label: string; href: string; built: boolean }[] = [
+  { label: "Meta Ads", href: "/services/meta-ads-management/", built: true },
+  { label: "SEO & AI search", href: "/services/seo/", built: true },
+  { label: "Case studies", href: "/cases/", built: true },
+  { label: "Benchmarks", href: "/benchmarks/", built: true },
+  { label: "Blog", href: "/blog/", built: true },
+  { label: "About", href: "/about/", built: true },
+];
+
+const path = Astro.url.pathname;
+---
+
+<div class="sticky top-0 z-50 pt-3 sm:pt-5 px-3 sm:px-5">
+  <header
+    id="site-header"
+    class="container-content !px-0 rounded-pill bg-white/92 backdrop-blur-md shadow-[0_6px_28px_-10px_rgb(38_38_38/0.22)] transition-shadow duration-300"
+  >
+    <div class="flex items-center justify-between gap-4 pl-6 pr-2 py-2">
+      <a
+        href="/"
+        class="font-display font-extrabold tracking-[-0.045em] text-ink no-underline text-2xl leading-none shrink-0"
+      >
+        arshad<span class="text-orange-ink">+</span>
+      </a>
+
+      <nav aria-label="Main" class="hidden lg:block">
+        <ul class="flex items-center gap-7 list-none m-0 p-0">
+          {
+            nav.map((item) => (
+              <li>
+                {item.built ? (
+                  <a
+                    href={item.href}
+                    aria-current={path === item.href ? "page" : undefined}
+                    class="text-muted no-underline text-[length:var(--text-body)] hover:text-ink aria-[current=page]:text-ink"
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  /* Full-strength `muted` (4.99:1), not `muted/70`. An opacity
+                     modifier composites below AA - the same trap caught on the
+                     tab labels earlier. These read as not-yet-links because
+                     they do not respond to hover, not because they are faded. */
+                  <span
+                    class="text-muted text-[length:var(--text-body)] cursor-default"
+                    title="Coming in a later build phase"
+                  >
+                    {item.label}
+                  </span>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="shrink-0">
+        <Button href="/free-audit/" variant="primary">Get a free audit</Button>
+      </div>
+    </div>
+  </header>
+</div>
+
+<script>
+  /* Deepen the shadow once the page scrolls, so the bar reads as lifted
+     off the content rather than painted on it. */
+  const h = document.getElementById("site-header");
+  if (h) {
+    const onScroll = () =>
+      h.classList.toggle("is-lifted", window.scrollY > 16);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+</script>
+
+<style>
+  #site-header.is-lifted {
+    box-shadow: 0 12px 38px -12px rgb(38 38 38 / 0.3);
+  }
+</style>

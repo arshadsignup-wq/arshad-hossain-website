@@ -1,0 +1,119 @@
+---
+import Button from "../ui/Button.astro";
+
+/**
+ * Services, laid out as the reference does it: one white card holding
+ * stacked rows, each row a heading on the left and the detail on the
+ * right, separated by hairlines, with an accent-underlined link out.
+ * A small "not sure what you need?" CTA sits beneath the card.
+ *
+ * Structure copied; every word is Arshad's own work.
+ */
+
+const services = [
+  {
+    title: "Meta Ads that fill the consultation diary",
+    lede: "Facebook and Instagram campaigns pointed at booked consultations, not clicks. Tracking gets verified before any budget moves.",
+    href: "/services/meta-ads-management/",
+    linkLabel: "More on Meta Ads",
+    built: true,
+    cols: [
+      { h: "Tracking first", p: "Pixel and Conversions API with event deduplication, checked before I touch spend." },
+      { h: "Staged testing", p: "Audiences, creative and placements tested in order, not all at once." },
+      { h: "Budget follows winners", p: "Money moves to what works, weekly." },
+    ],
+  },
+  {
+    title: "SEO and AI search visibility",
+    lede: "The people searching for your treatment should find you, whether they ask Google or ask ChatGPT. Both now matter.",
+    href: "/services/seo/",
+    linkLabel: "More on SEO & AI search",
+    built: true,
+    cols: [
+      { h: "Local and map pack", p: "Google Business Profile, reviews, and the pages that win in your city." },
+      { h: "Technical and content", p: "Speed, schema, and pages built around what a patient actually types." },
+      { h: "AI answers", p: "Being the business ChatGPT, Gemini and AI Overviews name." },
+    ],
+  },
+  {
+    title: "Tracking you can trust",
+    lede: "If your reports and your bookings disagree, every decision after that is made on bad numbers. This is where I usually start.",
+    href: "/free-audit/",
+    linkLabel: "Start with a free audit",
+    built: true,
+    cols: [
+      { h: "Pixel and CAPI", p: "Server-side events with deduplication, so one booking counts once." },
+      { h: "Form and CRM events", p: "The booking you care about fires an event you can see." },
+      { h: "A test plan", p: "Written proof it works, handed over to you." },
+    ],
+  },
+];
+---
+
+<section class="container-content py-section">
+  <div class="max-w-[34ch]">
+    <h2 class="m-0" style="font-size: var(--text-h2)">
+      More booked treatments, less guessing
+    </h2>
+    <p class="mt-5 mb-0 text-muted" style="font-size: var(--text-lead)">
+      I work on the two channels that bring clinics new patients, and on the
+      tracking that tells you which one did it.
+    </p>
+  </div>
+
+  <div class="mt-12 rounded-lg bg-white overflow-hidden shadow-[0_6px_34px_-22px_rgb(38_38_38/0.3)]">
+    {
+      services.map((s, i) => (
+        <div class={i > 0 ? "border-t border-line" : ""}>
+          <div class="grid gap-6 p-7 sm:p-10 lg:grid-cols-12 lg:gap-12">
+            <h3 class="lg:col-span-5 m-0" style="font-size: var(--text-h3)">
+              {s.title}
+            </h3>
+
+            <div class="lg:col-span-7">
+              <p class="m-0 text-muted">{s.lede}</p>
+
+              <div class="mt-7 grid gap-6 sm:grid-cols-3">
+                {s.cols.map((c) => (
+                  <div>
+                    <p class="m-0 font-semibold text-[length:var(--text-small)]">{c.h}</p>
+                    <p class="m-0 mt-1.5 text-muted text-[length:var(--text-small)]">{c.p}</p>
+                  </div>
+                ))}
+              </div>
+
+              <p class="mt-7 mb-0">
+                {s.built ? (
+                  <a
+                    href={s.href}
+                    class="link-standalone font-semibold text-ink underline decoration-2 decoration-orange underline-offset-[6px] hover:decoration-orange-ink"
+                  >
+                    {s.linkLabel} <span aria-hidden="true">&rarr;</span>
+                  </a>
+                ) : (
+                  <span class="text-muted text-[length:var(--text-small)]">
+                    {s.linkLabel} &middot; page coming shortly
+                  </span>
+                )}
+              </p>
+            </div>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  {/* The reference's small "not sure?" prompt under the card. */}
+  <div class="mt-8 flex flex-wrap items-center justify-between gap-6">
+    <div>
+      <p class="m-0 font-display font-extrabold tracking-[-0.03em] text-[length:var(--text-h4)]">
+        Not sure which one you need?
+      </p>
+      <p class="m-0 mt-1.5 text-muted">
+        Tell me what you're running now and I'll say honestly whether it's worth
+        changing.
+      </p>
+    </div>
+    <Button href="/free-audit/" variant="secondary">Get in touch</Button>
+  </div>
+</section>

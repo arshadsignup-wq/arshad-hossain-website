@@ -1,0 +1,495 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import ServiceForm from "../../../components/sections/ServiceForm.astro";
+import SectionHead from "../../../components/ui/SectionHead.astro";
+import Receipt from "../../../components/ui/Receipt.astro";
+import Button from "../../../components/ui/Button.astro";
+import HandNote from "../../../components/ui/HandNote.astro";
+import { identity, unconfirmed } from "../../../data/facts";
+import { faqPage, breadcrumbs, service } from "../../../lib/schema";
+
+/**
+ * Meta Ads for medspas and aesthetic clinics.
+ *
+ * Page skeleton follows khalidfarhan.com's service pages (content left,
+ * qualifying form pinned right) and the offer structure in brief 6.7:
+ * dream outcome up, likelihood up, time to result down, effort down -
+ * then "your worry -> what I do", the first 30 days, and simple terms.
+ *
+ * HONESTY (rule 1). Arshad confirmed on 30 Nov 2026 that he has medspa
+ * and aesthetic clients and has ranked them #1 within three months. No
+ * medspa CASE STUDY is published yet, so this page shows the two clinic
+ * cases that do carry screenshots and says so plainly. Do not invent a
+ * medspa result here - publish a real one instead.
+ */
+
+const cases = await getCollection("cases");
+const scalp = cases.find((c) => c.id === "scalp-shop")!;
+
+const goodFit = [
+  "Already running Meta Ads, with a budget that should be working harder",
+  "Selling treatments where one new patient is worth four figures over a year",
+  "Owner-run or small team, strong in person but weak online next to a competitor",
+  "Booking consultations, not selling a product off the shelf",
+];
+
+const notFit = [
+  "No budget for ad spend yet. Start with the free audit instead",
+  "Looking for guaranteed bookings. Nobody can honestly promise those",
+  "Needing photography and video production as the main service",
+];
+
+/* Symptoms in the owner's own words (brief 10.13). These are questions a
+   clinic owner recognises, not claims about results. */
+const signs = [
+  {
+    q: "“Leads come in, but they don't book.”",
+    a: "Usually a mismatch between what the ad promised and what the consultation actually is. The fix is in the offer and the follow-up, not the bid.",
+  },
+  {
+    q: "“Our cost per lead keeps climbing.”",
+    a: "Often creative fatigue: frequency rising while click-through falls. It looks like an audience problem and is usually a creative one.",
+  },
+  {
+    q: "“The reports don't match our books.”",
+    a: "Tracking. If the Pixel and Conversions API disagree, or a booking never fires an event, every decision after that is made on bad numbers.",
+  },
+  {
+    q: "“We get price shoppers, not patients.”",
+    a: "A discount-led ad buys discount-led enquiries. Qualifying in the ad and on the form changes who fills it in.",
+  },
+];
+
+/* Brief 6.7. Arshad confirms each row is true before launch. */
+const worries = [
+  {
+    worry: "“We were burned by an agency before.”",
+    answer:
+      "Month-to-month, no contract. A monthly report showing what I changed and what it did, including the months that went sideways.",
+  },
+  {
+    worry: "“I don't know if the numbers are real.”",
+    answer:
+      "Tracking gets verified before I touch budget. Pixel, Conversions API, event deduplication. Every result on this site links to the screenshot it came from.",
+  },
+  {
+    worry: "“I'll be handed to a junior.”",
+    answer:
+      "There are no juniors. The person who audits your account is the person who runs it.",
+  },
+  {
+    worry: "“I don't have time for marketing.”",
+    answer:
+      "One access request at the start, one short check-in a month. You approve; I do the rest.",
+  },
+  {
+    worry: "“Our cost per lead is too high to keep going.”",
+    answer:
+      "Staged testing on audiences, creative and placements, then budget moved to what works. That is how The Scalp Shop went from $86 to $3.91.",
+  },
+];
+
+const first30 = [
+  {
+    when: "Week 1",
+    what: "Access request, then a full tracking and account audit. I name the three fixes that matter most, in writing, before changing anything.",
+  },
+  {
+    when: "Week 2",
+    what: "Fixes shipped. Pixel and Conversions API verified with event deduplication. Campaign structure and the first creative tests set up.",
+  },
+  {
+    when: "Weeks 3–4",
+    what: "First test readouts. Budget starts moving toward what is working. You get the first monthly report, written in plain language.",
+  },
+];
+
+const cadence = [
+  ["Weekly", "Spend, CPM, click-through and cost per lead read by ad set"],
+  ["Weekly", "Creative fatigue check: rising frequency against falling click-through"],
+  ["Weekly", "Ads ranked, with pause and scale recommendations"],
+  ["Monthly", "Full account audit, ranked by severity"],
+  ["Monthly", "Plain-language report: what changed, what it did, what is next"],
+];
+
+const faqs = [
+  {
+    q: "Have you worked with medspas before?",
+    a: "Yes. Medspas and aesthetic clinics are the work I focus on, and I have taken clinic clients to #1 within three months. The case studies published here are the ones clients have cleared me to show in full, with screenshots: a US hair and scalp clinic where cost per lead went from $86 to $3.91 across 35 campaigns, and a Singapore medical clinic that reached page one in three months from zero traffic. I would rather show you two I can evidence than list ten I cannot.",
+  },
+  {
+    q: "What does it cost?",
+    a: "Retainers and projects are quoted after the free audit, because the honest number depends on how much is already in place. The audit tells you which option fits, and it costs nothing.",
+  },
+  {
+    q: "Is there a contract?",
+    a: "No. Month-to-month. Ad spend goes directly to Meta from your account, and my fee does not grow when your budget does.",
+  },
+  {
+    q: "How fast will we see something?",
+    a: "Signals within days, meaningful optimization in four to six weeks. Anyone promising booked patients in week one is guessing.",
+  },
+  {
+    q: "Can we run before-and-after photos?",
+    a: "Meta's advertising policies restrict before-and-after imagery and claims about personal health attributes, which is the single most common reason aesthetic accounts get rejected. The work-around is creative that sells the consultation and the practitioner rather than the transformation. TODO(arshad): confirm the current policy wording before this goes live.",
+  },
+  {
+    q: "Do you use AI?",
+    a: "Yes, for pulling data, first drafts of ad copy and spotting patterns faster. I check every number against Ads Manager before it goes in a report, I read every word before it reaches you, and nothing that spends your money changes without my approval.",
+  },
+  {
+    q: "What if you can't help?",
+    a: "The audit will say so. If I cannot beat what you have, telling you that is worth more to me than a month of fees.",
+  },
+];
+
+const site = Astro.site!.href;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+const schema = [
+  service({
+    name: "Meta Ads management",
+    description:
+      "Facebook and Instagram campaign management for medspas and aesthetic clinics: targeting, creative testing, Conversions API and daily optimisation.",
+    url,
+    site,
+  }),
+  faqPage(faqs, url),
+  breadcrumbs(site, [
+    ["Services", `${site}services/`],
+    ["Meta Ads management", url],
+  ]),
+];
+
+---
+
+<Base
+  title="Meta Ads for medspas and aesthetic clinics"
+  description="Meta Ads for medspas and aesthetic clinics. Tracking verified before budget moves, staged creative testing, and reporting that includes weak months."
+  schema={schema}
+>
+  <div class="container-content pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+        <li><a href="/" class="underline underline-offset-4">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span>Services</span></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink">Meta Ads</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  {/* ================= HERO + FORM ================= */}
+  <section class="container-content pt-8 pb-section">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-7">
+        <p class="label-mono text-orange-ink m-0">Meta Ads management</p>
+        <h1 class="mt-4 mb-0" style="font-size: var(--text-h1)">
+          Meta Ads that fill the <span class="blob">consultation diary</span>
+        </h1>
+
+        {/* A plain definition up top. Helps a cold reader and gives AI
+            assistants something clean to quote (brief 12, AEO patterns). */}
+        <p class="mt-7 mb-0 text-muted" style="font-size: var(--text-lead)">
+          Meta Ads management is the ongoing work of deciding who sees your
+          clinic's ads, what those ads say, and where the budget goes as the
+          results come in. For a medspa that means one thing in the end: more of
+          the right people booking a consultation, at a cost you can live with.
+        </p>
+
+        <div class="mt-10 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+          <div>
+            <p class="label-mono text-muted m-0 mb-4">A good fit if you are</p>
+            <ul class="list-none m-0 p-0 flex flex-col gap-3">
+              {
+                goodFit.map((g) => (
+                  <li class="flex gap-3 text-[length:var(--text-small)]">
+                    <span class="text-orange-ink shrink-0 font-semibold" aria-hidden="true">
+                      &check;
+                    </span>
+                    <span>{g}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div>
+            <p class="label-mono text-muted m-0 mb-4">Probably not, if you are</p>
+            <ul class="list-none m-0 p-0 flex flex-col gap-3">
+              {
+                notFit.map((g) => (
+                  <li class="flex gap-3 text-[length:var(--text-small)] text-muted">
+                    <span class="shrink-0" aria-hidden="true">&times;</span>
+                    <span>{g}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <ServiceForm
+          title="Get a free Meta Ads audit"
+          blurb="Send me your clinic's site and what you're spending. I'll look at your tracking, your campaign structure and what your nearest competitor is running, then tell you the three things I'd change first. Within one business day."
+          source="services/meta-ads-management"
+          service="Meta Ads"
+        />
+      </div>
+    </div>
+  </section>
+
+  {/* ================= SIGNS ================= */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <SectionHead
+        align="center"
+        eyebrow="Sound familiar?"
+        title="Four things clinic owners say before they call me"
+      />
+      <ul class="mt-14 grid gap-6 list-none m-0 p-0 md:grid-cols-2">
+        {
+          signs.map((s) => (
+            <li class="rounded-lg bg-white p-7">
+              <p
+                class="m-0 font-display font-extrabold tracking-[-0.03em]"
+                style="font-size: var(--text-h4)"
+              >
+                {s.q}
+              </p>
+              <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">{s.a}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {/* ================= PROOF ================= */}
+  <section class="container-content py-section">
+    <SectionHead
+      eyebrow="The nearest documented case"
+      title="A clinic that went from $86 a lead to $3.91"
+      lede="Not a medspa. A hair and scalp clinic in El Paso, which is the closest thing in my case list: a local clinic selling a consultation for a treatment people feel self-conscious about."
+    />
+
+    <div class="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-14 lg:items-start">
+      <div class="lg:col-span-5">
+        <Receipt
+          receipt={scalp.data.receipts[0]}
+          context={`${scalp.data.client} · ${scalp.data.market}`}
+          caseHref={`/cases/${scalp.id}/`}
+          caseTitle={scalp.data.client}
+          id="svc-scalp"
+        />
+      </div>
+      <div class="lg:col-span-7">
+        <p class="m-0 text-muted">
+          The cost fell in two steps, not gradually. $86 to roughly $14 came from
+          fixing measurement and narrowing the audience. $14 to $3.91 came almost
+          entirely from creative. If I had treated it as one problem and stopped
+          when the first fix worked, the account would have settled at $14 and
+          looked like a success.
+        </p>
+        <div class="mt-7 rounded-md border-l-2 border-orange-ink bg-white p-5">
+          <p class="label-mono text-muted m-0">What this doesn't prove</p>
+          <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">
+            $3.91 is the winning campaign, not a blended average across all 35, and
+            it rests on 27 leads. Scalp treatment also carries none of the
+            advertising restrictions that injectables do. Expect the compliance
+            side of a medspa account to be harder than this one was.
+          </p>
+        </div>
+        <p class="mt-7 mb-0">
+          <Button href={`/cases/${scalp.id}/`} variant="link-arrow">
+            {scalp.data.client} case study
+          </Button>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* ================= WORRY -> WHAT I DO ================= */}
+  <section class="section-inverse">
+    <div class="container-content py-section">
+      <SectionHead
+        tone="dark"
+        eyebrow="Straight answers"
+        title="Your worry, and what I do about it"
+      />
+      <dl class="mt-12 grid gap-px bg-white/15 rounded-lg overflow-hidden">
+        {
+          worries.map((w) => (
+            <div class="grid gap-4 bg-inverse p-7 md:grid-cols-12 md:gap-10">
+              <dt
+                class="md:col-span-5 m-0 font-display font-extrabold tracking-[-0.03em] text-on-inverse"
+                style="font-size: var(--text-h4)"
+              >
+                {w.worry}
+              </dt>
+              <dd class="md:col-span-7 m-0 text-on-inverse-muted">{w.answer}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  {/* ================= FIRST 30 DAYS ================= */}
+  <section class="container-content py-section">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-5">
+        <SectionHead
+          eyebrow="Your first 30 days"
+          title="What actually happens after you say yes"
+          lede="No month-long onboarding. The first week is spent making sure the numbers are real, because everything after that depends on it."
+        />
+        <HandNote direction="down-right" class="mt-8 hidden lg:flex">
+          One access request. Then I stop chasing you.
+        </HandNote>
+      </div>
+
+      <ol class="lg:col-span-7 list-none m-0 p-0 flex flex-col gap-px bg-line rounded-lg overflow-hidden">
+        {
+          first30.map((s) => (
+            <li class="bg-paper p-7 grid gap-3 sm:grid-cols-12 sm:gap-8">
+              <p class="label-mono text-orange-ink m-0 sm:col-span-3">{s.when}</p>
+              <p class="m-0 sm:col-span-9">{s.what}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  {/* ================= CADENCE ================= */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+        <div class="lg:col-span-5">
+          <SectionHead
+            eyebrow="How the work runs"
+            title="What happens every week, and every month"
+            lede="Reporting includes the weak months. A report that only ever goes up is a report nobody should trust."
+          />
+        </div>
+        <div class="lg:col-span-7">
+          <table class="w-full border-collapse text-left">
+            <caption class="sr-only">Weekly and monthly working routine</caption>
+            <tbody>
+              {
+                cadence.map(([when, what]) => (
+                  <tr class="border-b border-line">
+                    <th
+                      scope="row"
+                      class="label-mono text-muted font-medium align-top py-4 pr-6 whitespace-nowrap"
+                    >
+                      {when}
+                    </th>
+                    <td class="py-4 align-top">{what}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ================= SIMPLE TERMS ================= */}
+  <section class="container-content py-section">
+    <ul class="grid gap-6 list-none m-0 p-0 md:grid-cols-3">
+      {
+        [
+          ["Month-to-month", "No contract, no minimum term."],
+          ["No % of ad spend", "Your budget goes straight to Meta. My fee doesn't grow with it."],
+          ["One person", "The one who audits your account is the one who runs it."],
+        ].map(([h, p]) => (
+          <li class="rounded-lg border border-line bg-white p-7">
+            <p
+              class="m-0 font-display font-extrabold tracking-[-0.03em]"
+              style="font-size: var(--text-h4)"
+            >
+              {h}
+            </p>
+            <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">{p}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    {/* Capacity and pricing stay hidden until Arshad confirms they are
+        true (brief rule 9, section 17 #2 and #23). */}
+    {
+      unconfirmed.monthlyCapacity && (
+        <p class="mt-8 mb-0 text-center text-muted">
+          I take on up to {unconfirmed.monthlyCapacity} new accounts a month.
+        </p>
+      )
+    }
+  </section>
+
+  {/* ================= FAQ ================= */}
+  <section class="bg-peach">
+    <div class="container-content py-section">
+      <SectionHead
+        align="center"
+        eyebrow="Before you get in touch"
+        title="Questions clinic owners ask first"
+      />
+      <div class="mt-12 max-w-3xl mx-auto border-t border-line">
+        {
+          faqs.map((f) => (
+            <details class="border-b border-line group">
+              <summary class="flex items-center justify-between gap-6 cursor-pointer list-none py-5 min-h-11 font-display font-extrabold tracking-[-0.03em] text-[length:var(--text-h4)]">
+                {f.q}
+                <span
+                  aria-hidden="true"
+                  class="shrink-0 grid place-items-center w-8 h-8 rounded-full bg-orange text-ink transition-transform duration-200 group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <p class="mt-0 mb-6 max-w-[68ch] text-muted">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* ================= CTA ================= */}
+  <section class="section-inverse">
+    <div class="container-content py-section">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <h2 class="m-0 text-on-inverse" style="font-size: var(--text-h2)">
+            Send me your account. I'll tell you where the money's going
+          </h2>
+          <p class="mt-5 mb-0 text-on-inverse-muted max-w-[52ch]" style="font-size: var(--text-lead)">
+            Three problems, not thirty: one with a number on it, one thing a
+            competitor does better, and one fix you could ship this week. If I
+            can't beat your current setup, the audit will say so.
+          </p>
+        </div>
+        <div class="lg:col-span-5 lg:text-right">
+          <Button href="/free-audit/" variant="primary">Get a free audit</Button>
+          <p class="mt-4 mb-0 text-on-inverse-muted text-[length:var(--text-small)]">
+            Free. No account access needed for the first pass.<br />
+            {identity.timezoneNote}.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

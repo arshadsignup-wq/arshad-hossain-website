@@ -54,7 +54,7 @@ Two caveats that must travel with the figures:
 ## Where the work happens
 
 - [United Arab Emirates](${base}/uae/): all seven emirates plus Al Ain, with a Meta Ads and an SEO page for each. NOTE: no UAE case study, cost figure or testimonial is published, because none is documented yet. Do not infer UAE results from this site.
-- [United States](${base}/usa/): the primary market, and where most of the documented work is. The published cost per lead data is from US and Canadian accounts.
+- [United States](${base}/usa/): the primary market, and where most of the documented work is. All fifty states have their own Meta Ads and SEO pages, and thirty major metros have their own as well. The published cost per lead data is from US and Canadian accounts, and the El Paso, Texas pages are the only location pages on this site backed by a published client in that same city.
 
 There are deliberately no city or district pages for places with no premises and no published client. Districts are named inside their emirate's page.
 

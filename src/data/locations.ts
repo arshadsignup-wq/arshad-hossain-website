@@ -548,7 +548,7 @@ export const uaeLocations: Location[] = [
       "meta-ads": {
         title: "Meta Ads for Medspas in Sharjah",
         description:
-          "Facebook and Instagram campaigns for Sharjah medspas and clinics. Built for evening enquiries, WhatsApp replies, and competing with Dubai on more than budget.",
+          "Facebook and Instagram campaigns for Sharjah medspas. Built for evening enquiries, WhatsApp replies, and competing with Dubai on more than budget.",
         h1: "I help medspas and aesthetic clinics in Sharjah book more consultations from Meta Ads",
         lede: "Your patient has already seen Dubai prices. That is the real problem to solve, and it is solved in the offer and the reply time rather than in the bid.",
       },

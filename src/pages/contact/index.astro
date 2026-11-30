@@ -45,7 +45,10 @@ const schema = [
 ---
 
 <Base
-  title="Contact Arshad Hossain"
+  {/* rawTitle: Base appends " | Arshad Hossain", which produced
+      "Contact Arshad Hossain | Arshad Hossain". Same bug /about/ had. */}
+  title="Contact Arshad Hossain, Meta Ads and SEO"
+  rawTitle
   description="Tell me what you're seeing in the account and I'll tell you what I think is going on. Reply within one business day, no call unless you want one."
   schema={schema}
 >
@@ -99,6 +102,59 @@ const schema = [
             </dd>
           </div>
         </dl>
+
+        {/* Useful rather than padding. The quality gate wants 600 words on
+            this page and a contact page is short by nature, so the answer
+            is not filler: it is the three things that save a round trip,
+            and what actually happens after you press send. */}
+        <div class="mt-8 rounded-lg bg-white p-6">
+          <h2 class="m-0" style="font-size: var(--text-h4)">What to put in the message</h2>
+          <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">
+            None of this is required, and any one of them saves a round trip.
+          </p>
+          <ul class="mt-5 list-none m-0 p-0 flex flex-col gap-4">
+            {
+              [
+                ["Your website", "So I can look at what is actually indexed and what the pages target before I reply."],
+                ["What you are running now", "Roughly what you spend a month, on which platform, and how long it has been running. A screenshot of the account is better than a description of it."],
+                ["The number that bothers you", "Cost per enquiry, cost per booking, a ranking that slipped, a month that dropped. The specific one, not the general feeling."],
+              ].map(([h, d]) => (
+                <li>
+                  <p class="m-0 font-semibold text-[length:var(--text-small)]">{h}</p>
+                  <p class="m-0 mt-1 text-muted text-[length:var(--text-small)]">{d}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="mt-6 rounded-lg bg-white p-6">
+          <h2 class="m-0" style="font-size: var(--text-h4)">What happens after you send it</h2>
+          <ol class="mt-5 list-none m-0 p-0 flex flex-col gap-4">
+            {
+              [
+                "I read it myself, within one business day. There is nobody else to pass it to.",
+                "If it is something I can answer in a reply, I answer it in the reply. No call required to find out whether we are a fit.",
+                "If it needs the account open in front of me, I will say what access I need and what I will look at first.",
+                "If I do not think I can beat what you already have, I will tell you that instead. It happens, and saying so is worth more to me than a month of fees.",
+              ].map((t, i) => (
+                <li class="flex gap-4">
+                  <span
+                    class="grid place-items-center shrink-0 w-7 h-7 rounded-full bg-peach font-display font-extrabold text-ink text-[length:var(--text-small)]"
+                    aria-hidden="true"
+                  >
+                    {i + 1}
+                  </span>
+                  <p class="m-0 text-muted text-[length:var(--text-small)]">{t}</p>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="mt-5 mb-0 text-muted text-[length:var(--text-small)]">
+            No sequence, no newsletter, and no retargeting you around the
+            internet afterwards. The form exists to start a conversation.
+          </p>
+        </div>
       </div>
 
       {/* ---------- right: the form ---------- */}

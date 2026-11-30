@@ -49,6 +49,11 @@ UAE case study, no UAE testimonial, no UAE cost per lead. Every location
 page therefore has to say plainly that its proof comes from somewhere
 else, and the hub carries a "what I can and cannot show you" block.
 
+The same gap now applies to the US pages, with one exception: El Paso,
+where The Scalp Shop is published and the page says so. Every other US
+page shows American work and states plainly that it is not from that
+city.
+
 One cleared UAE account with Ads Manager or Search Console screenshots
 would improve all seventeen pages in a single commit. If you have a UAE
 client who would agree, this is now the highest-value thing you can send
@@ -60,7 +65,8 @@ before they can be:**
 | Claim | Why it is not published |
 | --- | --- |
 | The Scalp Shop: consultations rose from 41 to 126 in 7 weeks | Nowhere in this repo, and the published receipt says 27 website leads across 35 campaigns over 2024-2025. Send the Ads Manager screenshot and the date range and it goes in as a second receipt. |
-| BrightLocal 2026: 97% read reviews, 45% use AI assistants | Third-party figures I cannot verify. Send the report link and they can be cited properly, with the study named. |
+| BrightLocal 2026: 97% read reviews, 45% use AI assistants | **Resolved 1 Dec 2026.** Verified against the published survey and now live on the US pages, cited with the publisher, the date and the sample size. |
+| Meta CPMs of "$40 to $80+" in top US markets | No source, and you have no published US CPM data. The pages say Beverly Hills costs multiples of a secondary market without inventing a range. Send a screenshot if you want the figures published. |
 
 ---
 
@@ -137,3 +143,56 @@ to hand.
 - **Thirteen links and two emphases** were silently dropped by the content
   migration, inside the "Where these numbers come from" callouts. All
   restored, and the migration script is fixed so a re-run keeps them.
+
+---
+
+## 8. Which city gets the next page
+
+All 50 states have pages, and 30 metros have their own. The next *city*
+should be chosen with evidence rather than from a list:
+
+1. Set up the Search Console Domain property (still outstanding, item 6).
+2. After a month, look at which state or city terms are already drawing
+   impressions without a page behind them.
+3. That is the next page. If nothing is, the honest answer is that we do
+   not need another one yet.
+
+A client in a city is the other qualifying reason, and it is a better one.
+
+Five city pages were written and then cut when the count came down to 30:
+Boulder, Park City, Princeton, Franklin and Cambridge. If you want any of
+them back, say so: the arguments are still on their state pages and the
+pages themselves are a short job to restore.
+
+---
+
+## 9. The SEO pass found one thing only you can fix (1 Dec 2026)
+
+**Google is still serving the old site.** A search on 1 Dec returned one
+page of yours, `/about/`, and the copy it returned said "$250,000 in ad
+spend across 40+ client accounts" and "based in Dhaka, Bangladesh". You
+replaced both on 30 Nov. A second search for the medspa positioning
+returned nothing from your domain at all.
+
+That is not a content problem and not a technical one. The build is clean.
+It is that almost nothing has been crawled since the rebuild.
+
+**So, in order:**
+
+1. **Create the Search Console Domain property and submit the sitemap.**
+   DNS TXT record at the registrar. This has been open since August and it
+   is now demonstrably the thing holding the site back. Nothing else on
+   this list comes close.
+2. **After the next deploy, run `python3 tools/submit_indexnow.py`.** That
+   pushes all 209 URLs to Bing, which is what feeds Copilot. It refuses to
+   run if the pages are not live yet, so deploy first.
+3. **Make LinkedIn and Upwork link back to `/about/`.** Your name is
+   contested in search: a Wikipedia entity of the same name and several
+   unrelated marketers outrank you for it. Reciprocal links are what turn
+   the schema claim into a confirmed entity. I added `Person.image` from
+   this side; this is the other half and I cannot do it.
+4. **Case study dates**, or confirm they stay absent. See item 1. The
+   `Article` schema now has a slot for a real `updatedDate` and it is
+   deliberately empty rather than guessed.
+
+Everything I could do from the code is in `SEO-CHANGELOG.md`.

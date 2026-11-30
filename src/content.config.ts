@@ -81,7 +81,12 @@ const cases = defineCollection({
     /** Display title, outcome-led, with the number (brief 10.5). */
     title: z.string(),
     /** <=60 char <title>; <=155 char meta description (brief 10). */
-    seoTitle: z.string().max(60).optional(),
+    /* 43, not 60: Base.astro appends " | Arshad Hossain" (17 chars),
+       so 43 is what keeps the rendered <title> inside 60. */
+    seoTitle: z.string().max(43).optional(),
+    /** Set when a case study is edited. Feeds Article dateModified.
+        Left unset until a real date exists: see TODO-ARSHAD.md item 1. */
+    updatedDate: z.coerce.date().optional(),
     description: z.string().max(155),
 
     client: z.string(),
@@ -152,7 +157,9 @@ const posts = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/posts" }),
   schema: z.object({
     title: z.string(),
-    seoTitle: z.string().max(60).optional(),
+    /* 43, not 60: Base.astro appends " | Arshad Hossain" (17 chars),
+       so 43 is what keeps the rendered <title> inside 60. */
+    seoTitle: z.string().max(43).optional(),
     description: z.string().max(155),
     category: z.enum(["Meta Ads", "Messenger", "SEO", "Strategy"]),
     publishedDate: z.coerce.date(),

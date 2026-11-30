@@ -2,6 +2,11 @@
 
 User-agent: *
 Allow: /
+# Content Signals (Cloudflare's robots.txt extension, 2025). The stance
+# below is the same one the comments have always stated, now in a form a
+# machine can read: index it, quote it in AI answers, and train on it.
+# The benchmark pages exist to be cited and carry a CC BY 4.0 licence.
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 # AI answer engines are a real referral channel for consultant queries,
 # and the whole point of the benchmark pages is to be quoted. Everything

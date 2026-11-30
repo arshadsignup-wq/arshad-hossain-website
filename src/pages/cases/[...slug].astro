@@ -1,5 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
 import Receipt from "../../components/ui/Receipt.astro";
@@ -30,6 +32,27 @@ const { Content } = await render(entry);
 const d = entry.data;
 
 const testimonials = await getCollection("testimonials");
+
+/**
+ * A real image for the Article node.
+ *
+ * Google's Article guidance wants an image that represents the piece.
+ * Every case has one already: the receipt screenshot the number came
+ * from. Astro hashes it through the image pipeline, so getImage() is the
+ * only way to get the URL that will actually be served. Falls back to the
+ * generated OG image when a case has no screenshot (brief 16: no
+ * screenshot means no broken anything).
+ *
+ * og:image is deliberately NOT switched to this. og-default.png is drawn
+ * at 1200x630 for social cards; an Ads Manager screenshot is the wrong
+ * shape and would crop badly in a share preview.
+ */
+const caseShots = import.meta.glob<{ default: ImageMetadata }>("/src/assets/cases/*.{webp,png,jpg,jpeg}");
+const firstShot = d.receipts.find((r) => r.screenshot)?.screenshot;
+const shotMeta = firstShot ? (await caseShots[`/src/assets/${firstShot}`]?.())?.default : undefined;
+const schemaImage = shotMeta
+  ? new URL((await getImage({ src: shotMeta, width: 1200, format: "webp" })).src, Astro.site).href
+  : new URL("/og-default.png", Astro.site).href;
 const quote = d.testimonialRef
   ? testimonials.find((t) => t.id === d.testimonialRef)
   : undefined;
@@ -66,7 +89,14 @@ const schema = [
     publisher: { "@id": `${site}#arshad` },
     mainEntityOfPage: url,
     about: d.industry,
+    image: schemaImage,
     inLanguage: "en",
+    /* datePublished is deliberately absent: these case studies were first
+       published on the old hand-written site and those dates were never
+       recorded (TODO-ARSHAD.md item 1). Guessing one to satisfy a rich
+       result would be exactly the kind of invented fact rule 1 forbids.
+       dateModified appears only once a real updatedDate is supplied. */
+    ...(d.updatedDate ? { dateModified: d.updatedDate.toISOString().slice(0, 10) } : {}),
   },
   {
     "@type": "BreadcrumbList",

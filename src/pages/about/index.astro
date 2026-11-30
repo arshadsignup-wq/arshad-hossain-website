@@ -122,8 +122,12 @@ const schema = [
 ---
 
 <Base
-  title="About Arshad Hossain"
-  description={identity.onelinePosition}
+  {/* rawTitle: Base appends " | Arshad Hossain", which on this page
+      produced "About Arshad Hossain | Arshad Hossain". The name twice in
+      one SERP title wastes the pixels that decide the click. */}
+  title="About Arshad Hossain, Meta Ads and SEO specialist"
+  rawTitle
+  description="Who runs this: an independent Meta Ads and SEO specialist, $1M+ in managed spend since 2020, and every figure on this site traced to a screenshot."
   schema={schema}
 >
   <div class="container-content pt-10">

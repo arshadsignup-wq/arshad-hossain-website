@@ -126,8 +126,13 @@ def check_heads() -> None:
             fail(f"{url} has no <title>")
         else:
             title = html.unescape(t.group(1))
-            if len(title) > 70:
-                warn(f"{url} title is {len(title)} chars: {title!r}")
+            # 60, not 70: Google truncates the SERP title around there, and
+            # Base.astro appends " | Arshad Hossain" (17 chars) to every
+            # page title, so `seoTitle` has a 43-character budget. The
+            # content schema caps it at 43; this catches the .astro pages
+            # the schema cannot see. 23 titles were over on 1 Dec 2026.
+            if len(title) > 60:
+                fail(f"{url} title is {len(title)} chars (max 60): {title!r}")
             if url != "/404" and title in titles:
                 fail(f"{url} duplicates the title of {titles[title]}: {title!r}")
             titles[title] = url
@@ -281,9 +286,26 @@ def check_duplicate_bodies() -> None:
 
     Measured as 8-gram containment against the smaller page, which
     ignores length differences and catches a page padded with one unique
-    paragraph. Current worst pair is about 68% (two Northern Emirates SEO
-    pages, which share a service description because the service is the
-    same). The rest of the site peaks at 33%.
+    paragraph.
+
+    CALIBRATION, measured 1 Dec 2026 rather than guessed:
+
+      91%  a find-and-replace district page (the failure mode)
+      73%  two same-tier US city pages on the same track
+      68%  two Northern Emirates SEO pages
+      60%  two US city pages in different competition tiers
+      33%  the highest pair anywhere else on the site
+
+    The 73% pairs carry about 500 words each of genuinely local argument
+    and share a conversion form, a proof bar, a scope list, a case study,
+    the method and a CTA, which are identical because the offer is
+    identical. That is not the doorway pattern, so the warning line sits
+    at 76% rather than flagging every one of them. The failure line stays
+    at 80%, which still leaves a wide margin to the 91% case.
+
+    If you find yourself wanting to raise these numbers to make a build
+    pass, that is the signal to write more local content or delete a page,
+    not to move the line.
     """
     import itertools
 
@@ -306,7 +328,7 @@ def check_duplicate_bodies() -> None:
         overlap = len(a & b) / min(len(a), len(b))
         if overlap >= 0.80:
             fail(f"{ua} and {ub} are {overlap:.0%} the same page. Give one a reason to exist or delete it")
-        elif overlap >= 0.72:
+        elif overlap >= 0.76:
             warn(f"{ua} and {ub} are {overlap:.0%} the same page, which is close to the limit")
 
 

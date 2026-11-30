@@ -96,7 +96,14 @@ const scores = [
               inputmode="url"
               required
               placeholder="yourclinic.com"
-              class="grow min-h-12 px-5 rounded-pill sm:rounded-none bg-white border border-ink sm:border-0 text-[length:var(--text-body)] placeholder:text-muted"
+              {/* Keep rounded-pill at every width. It used to drop to
+                  `sm:rounded-none` inside the white pill, on the reasoning
+                  that white-on-white needs no radius of its own. It does:
+                  the input sits at the container's left end inside 6px of
+                  padding, so its square corners punched past the pill's
+                  curve and bit a notch out of the left edge against the
+                  orange. Invisible in code review, obvious on the page. */}
+              class="grow min-h-12 px-5 rounded-pill bg-white border border-ink sm:border-0 text-[length:var(--text-body)] placeholder:text-muted"
             />
             <button
               type="submit"

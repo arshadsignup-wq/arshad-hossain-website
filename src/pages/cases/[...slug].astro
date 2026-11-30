@@ -1,0 +1,329 @@
+---
+import { getCollection, render } from "astro:content";
+import type { GetStaticPaths } from "astro";
+import Base from "../../layouts/Base.astro";
+import Receipt from "../../components/ui/Receipt.astro";
+import Decision from "../../components/ui/Decision.astro";
+import Button from "../../components/ui/Button.astro";
+import SectionHead from "../../components/ui/SectionHead.astro";
+import { identity } from "../../data/facts";
+
+/**
+ * Case study template (brief 10.5).
+ *
+ * Order: fact sheet, the lesson, the receipts, the decisions, then the
+ * written story, then what I'd flag. Reasoning above numbers, numbers
+ * above narrative.
+ *
+ * Every slug here existed on the old site and must keep working (rule 2).
+ */
+
+export const getStaticPaths = (async () => {
+  const cases = await getCollection("cases");
+  return cases
+    .filter((c) => !c.data.draft)
+    .map((c) => ({ params: { slug: c.id }, props: { entry: c } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+
+const all = (await getCollection("cases"))
+  .filter((c) => !c.data.draft)
+  .sort((a, b) => a.data.order - b.data.order);
+const idx = all.findIndex((c) => c.id === entry.id);
+const next = all[(idx + 1) % all.length];
+
+const testimonials = await getCollection("testimonials");
+const quote = d.testimonialRef
+  ? testimonials.find((t) => t.id === d.testimonialRef)
+  : undefined;
+
+const isTodo = (s?: string) => !!s && s.trim().startsWith("[TODO");
+
+/**
+ * Four accounts never had a date range published, on the old site or
+ * anywhere else, and inventing one is out (rule 1). Where that is the
+ * case the fact sheet says so once rather than rendering the sentinel
+ * twice as "Not published-Not published".
+ */
+const UNKNOWN = "Not published";
+const period =
+  d.period.start === UNKNOWN
+    ? UNKNOWN
+    : `${d.period.start}\u2013${d.period.end ?? "ongoing"}`;
+
+const site = Astro.site!.href;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+/**
+ * Article rather than CaseStudy: schema.org has no CaseStudy type, and
+ * inventing one gets ignored. The receipts carry the evidence; the schema
+ * just has to describe the page honestly.
+ */
+const schema = [
+  {
+    "@type": "Article",
+    "@id": `${url}#case`,
+    headline: d.title,
+    description: d.description,
+    author: { "@id": `${site}#arshad` },
+    publisher: { "@id": `${site}#arshad` },
+    mainEntityOfPage: url,
+    about: d.industry,
+    inLanguage: "en",
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: site },
+      { "@type": "ListItem", position: 2, name: "Case studies", item: `${site}cases/` },
+      { "@type": "ListItem", position: 3, name: d.client, item: url },
+    ],
+  },
+];
+
+const facts: [string, string | undefined][] = [
+  ["Client", d.anonymous ? "Anonymous at the client's request" : d.client],
+  ["Industry", d.industry],
+  ["Market", d.market],
+  ["Services", d.services.map((s) => s.replace(/-/g, " ")).join(", ")],
+  ["Period", period],
+  ["Spend", d.spend],
+];
+---
+
+<Base title={d.seoTitle ?? d.title} description={d.description} ogType="article" schema={schema}>
+  {/* ---------- breadcrumbs ---------- */}
+  <div class="container-content pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+        <li><a href="/" class="underline underline-offset-4">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/cases/" class="underline underline-offset-4">Case studies</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink">{d.client}</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  {/* ---------- hero ---------- */}
+  <section class="container-content pt-8 pb-14">
+    <p class="label-mono text-orange-ink m-0">
+      Case {d.caseNumber} &middot; {d.market}
+    </p>
+    <h1 class="mt-4 mb-0 max-w-[20ch]" style="font-size: var(--text-h1)">
+      {d.title}
+    </h1>
+
+    {d.freeWork && (
+      <p class="mt-5 mb-0 inline-block rounded-pill bg-peach px-4 py-2 text-[length:var(--text-small)] font-semibold">
+        Project done free of charge.
+      </p>
+    )}
+
+    {/* Fact sheet strip. */}
+    <dl class="mt-10 grid gap-x-8 gap-y-6 border-t border-line pt-8 m-0 sm:grid-cols-3 lg:grid-cols-6">
+      {
+        facts.map(([k, v]) =>
+          v ? (
+            <div>
+              <dt class="label-mono text-muted m-0">{k}</dt>
+              <dd class="m-0 mt-1.5 text-[length:var(--text-small)] font-semibold">
+                {isTodo(v) ? <span class="bg-orange px-1.5 rounded-xs">{v}</span> : v}
+              </dd>
+            </div>
+          ) : null,
+        )
+      }
+    </dl>
+  </section>
+
+  {/* ---------- the lesson, above the numbers ---------- */}
+  {
+    d.lesson && (
+      <section class="bg-inverse text-on-inverse">
+        <div class="container-content py-section">
+          <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+            <div class="lg:col-span-5">
+              <p class="label-mono text-orange m-0">What this case shows</p>
+              <h2 class="mt-4 mb-0 text-on-inverse" style="font-size: var(--text-h2)">
+                {d.lesson.headline}
+              </h2>
+            </div>
+            <p class="lg:col-span-7 m-0 text-on-inverse-muted self-end" style="font-size: var(--text-lead)">
+              {d.lesson.body}
+            </p>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {/* ---------- receipts ---------- */}
+  <section class="container-content py-section">
+    <SectionHead
+      eyebrow="The numbers"
+      title="Every figure, with its receipt"
+      lede="Source, date range and sample size on each one, plus what it doesn't show."
+    />
+    <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {
+        d.receipts.map((r, i) => (
+          <Receipt
+            receipt={r}
+            context={d.client}
+            caseHref={undefined}
+            id={`case-${entry.id}-${i}`}
+          />
+        ))
+      }
+    </div>
+  </section>
+
+  {/* ---------- decisions ---------- */}
+  {
+    d.decisions.length > 0 && (
+      <section class="bg-white">
+        <div class="container-content py-section">
+          <SectionHead
+            eyebrow="The calls"
+            title={`${d.decisions.length} decisions on this account`}
+            lede="What I chose, what I turned down, and why. The rejected options are the part worth reading."
+          />
+          <div class="mt-12 flex flex-col gap-12 max-w-4xl">
+            {d.decisions.map((dec, i) => (
+              <Decision decision={dec} index={i + 1} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {/* ---------- the written story ---------- */}
+  <section class="container-content py-section">
+    <div class="prose-case max-w-[68ch]">
+      <Content />
+    </div>
+  </section>
+
+  {/* ---------- quote ---------- */}
+  {
+    quote && (
+      <section class="bg-peach">
+        <div class="container-content py-section">
+          <figure class="m-0 max-w-3xl mx-auto text-center">
+            <blockquote class="m-0">
+              <p
+                class="m-0 font-display font-extrabold tracking-[-0.025em] leading-snug"
+                style="font-size: var(--text-h3)"
+              >
+                &ldquo;{quote.data.quote}&rdquo;
+              </p>
+            </blockquote>
+            <figcaption class="mt-7 text-[length:var(--text-small)]">
+              <strong class="font-semibold">{quote.data.fullName ?? quote.data.name}</strong>
+              <span class="block text-muted">
+                {quote.data.role}, {quote.data.company}
+                {quote.data.location && <> &middot; {quote.data.location}</>}
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    )
+  }
+
+  {/* ---------- next / CTA ---------- */}
+  <section class="section-inverse">
+    <div class="container-content py-section">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <h2 class="m-0 text-on-inverse" style="font-size: var(--text-h2)">
+            Want a read on your account like this one?
+          </h2>
+          <p class="mt-5 mb-0 text-on-inverse-muted max-w-[52ch]" style="font-size: var(--text-lead)">
+            Three problems, not thirty, within one business day. If I can't beat
+            what you already have, the audit will say so.
+          </p>
+          <p class="mt-7 mb-0">
+            <a
+              href={`/cases/${next.id}/`}
+              class="link-standalone text-orange font-semibold underline decoration-2 underline-offset-4"
+            >
+              Next case: {next.data.client} &rarr;
+            </a>
+          </p>
+        </div>
+        <div class="lg:col-span-5 lg:text-right">
+          <Button href="/free-audit/" variant="primary">Get a free audit</Button>
+          <p class="mt-4 mb-0 text-on-inverse-muted text-[length:var(--text-small)]">
+            {identity.timezoneNote}.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  /* Typography for the written body of a case study. Scoped to the
+     wrapper so it never leaks into component markup. */
+  .prose-case h2 {
+    font-size: var(--text-h3);
+    margin: 2.5rem 0 0;
+  }
+  .prose-case h2:first-child {
+    margin-top: 0;
+  }
+  .prose-case h3 {
+    font-size: var(--text-h4);
+    margin: 2rem 0 0;
+  }
+  .prose-case p,
+  .prose-case ul,
+  .prose-case ol {
+    margin: 1rem 0 0;
+    color: var(--color-muted);
+  }
+  .prose-case li {
+    margin-top: 0.4rem;
+  }
+  .prose-case ul,
+  .prose-case ol {
+    padding-left: 1.3rem;
+  }
+  .prose-case strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .prose-case a {
+    color: var(--color-orange-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .prose-case table {
+    width: 100%;
+    margin-top: 1.5rem;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+  }
+  .prose-case th,
+  .prose-case td {
+    border-bottom: 1px solid var(--color-line);
+    padding: 0.7rem 0.8rem 0.7rem 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose-case th {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    font-weight: 500;
+  }
+</style>

@@ -1,0 +1,146 @@
+---
+title: "Cutting cost per lead from $86 to $3.91 for a US hair clinic"
+seoTitle: "The Scalp Shop: $86 to $3.91 cost per lead"
+description: "A US hair clinic on a $50/day budget. 35 campaigns, two distinct drops, and why $3.91 is the winning campaign, not the average."
+caseNumber: "01"
+order: 1
+
+client: "The Scalp Shop"
+anonymous: false
+industry: "Hair & scalp clinic"
+lane: "clinics"
+market: "El Paso, TX, USA"
+services: ["meta-ads"]
+
+period:
+  # Recovered from the blog post "How I Cut a Facebook Ads Cost Per Lead
+  # From $86 to $3.91", which states the account was managed "between 2024
+  # and 2025". Arshad: confirm the exact months if you have them.
+  start: "2024"
+  end: "2025"
+  status: "completed"
+spend: "$50/day budget"
+
+headlineMetric: "$86 -> $3.91 cost per lead"
+oneLiner: "Cut a US hair clinic's cost per lead from $86 to $3.91 across 35 campaigns."
+freeWork: false
+
+testimonialRef: "scalp-shop"
+relatedBenchmark: "/benchmarks/facebook-ads-cost-per-lead/"
+relatedPosts:
+  - "meta-ads-cost-per-lead"
+  - "facebook-ads-audit"
+
+lesson:
+  headline: "The account had two problems, and fixing one would have stalled it at $14"
+  body: "The cost per lead fell in two distinct steps, not gradually. $86 to roughly $14 came from fixing measurement and narrowing the audience. $14 to $3.91 came almost entirely from creative. If I had treated it as one problem and stopped when the first fix worked, the account would have settled at $14 and looked like a success."
+
+decisions:
+  - dimension: "Sequence"
+    call: "Fix tracking before touching the budget"
+    why: "If attribution is wrong, every optimisation after it is optimising against noise. The Pixel and Conversions API went in first so the numbers the account was being judged on were real before any money moved."
+    ruledOut:
+      - option: "Raising the budget first"
+        because: "Would have scaled a campaign nobody could measure correctly."
+    did:
+      - "Set up Facebook Pixel and Conversions API for clean attribution"
+      - "Reworked audience targeting and narrowed placements"
+    outcome: "$86 to roughly $14"
+
+  - dimension: "Diagnosis"
+    call: "Treat the second plateau as a creative problem, not an audience one"
+    why: "Once measurement and audience were fixed, the cost stopped falling. Repeating the thing that produced the first win would not have produced a second one, because the remaining constraint was different."
+    did:
+      - "Swapped out underperforming creatives"
+      - "Pushed budget toward the best-performing combinations"
+    outcome: "$14 to $3.91"
+
+  - dimension: "Method"
+    call: "Test the way out, because a $50/day budget cannot buy its way out"
+    why: "Thirty-five campaigns is a lot of testing for a small account. The volume was necessary precisely because the budget was small: a large budget can absorb a mediocre audience, a $50/day budget cannot."
+    did:
+      - "35 campaigns across audiences, creatives and placements"
+      - "Staged testing, keeping what worked and shutting off what did not"
+    outcome: "94/100 Meta Opportunity Score on the final campaign"
+    caveat: "This is a local consumer service with an emotional purchase driver, which is close to the easiest case for Meta lead generation. A B2B account selling into a small, expensive market has none of those advantages."
+
+receipts:
+  - label: "Cost per lead - Meta Ads"
+    before: "$86"
+    after: "$3.91"
+    delta: "-95% on the winning campaign (not blended)"
+    source: "Meta Ads Manager"
+    dateRange: "2024-2025"
+    sampleSize: "35 campaigns tested, 27 website leads"
+    spend: "$50/day budget"
+    screenshot: "cases/scalp-shop.webp"
+    screenshotAlt: "Meta Ads Manager campaign summary showing cost per lead falling from $86 to $14 to $3.91, with a 94 out of 100 Meta Opportunity Score."
+    caveat: "$3.91 is the cost on the winning campaign, not a blended average across all 35. Most of those campaigns cost more, and several were shut off."
+
+  - label: "Meta Opportunity Score"
+    after: "94/100"
+    delta: "On the final active campaign"
+    source: "Meta Ads Manager"
+    dateRange: "2024-2025"
+    sampleSize: "Final active campaign"
+    screenshot: "cases/scalp-shop.webp"
+    screenshotAlt: "Meta Ads Manager showing a 94 out of 100 Opportunity Score on the active campaign."
+    caveat: "A 0-100 score rating how closely an account follows Meta's recommended setup. Useful as a hygiene check, but it is not a result in itself."
+
+  - label: "Website leads"
+    after: "27"
+    delta: "On the winning campaign"
+    source: "Meta Ads Manager"
+    dateRange: "2024-2025"
+    sampleSize: "27 leads"
+    caveat: "The headline cost per lead rests on these 27 leads. A larger sample could move the figure in either direction."
+---
+
+## The situation
+
+A US-based hair clinic needed consistent, low-cost leads on a **$50/day budget**.
+They had been running ads before, but the cost per lead was too high to sustain.
+
+## What I found
+
+The first round of campaigns gave a baseline of **$86 per lead**. That was clearly
+too high for the budget. Two problems sat underneath it: attribution was unreliable,
+and the audience was too broad for the spend.
+
+## What I changed and why
+
+1. Set up the Facebook Pixel and Conversions API, so attribution was clean before
+   anything else changed.
+2. Reworked audience targeting and narrowed placements.
+3. Swapped out underperforming creatives.
+4. Pushed budget toward the best-performing combinations.
+
+Across the engagement that meant **35 campaigns tested** across audiences, creatives
+and placements.
+
+## What happened
+
+The drop happened in two distinct steps, not gradually: **$86 to roughly $14, then
+$14 to $3.91**.
+
+The first step came from fixing measurement and narrowing the audience. The second
+came almost entirely from creative. That split matters, because it means the account
+had two separate problems, and solving only one of them would have stalled at $14.
+
+The final active campaign settled at **$3.91 per lead** with 27 website leads and a
+94/100 Meta Opportunity Score.
+
+On a $50/day budget, 35 campaigns is a lot of testing. The volume was necessary
+precisely because the budget was small. Small budgets can't buy their way out of a
+bad audience, so they have to test their way out.
+
+## What I'd flag
+
+$3.91 is the cost on the winning campaign, not a blended average across all 35. Most
+of those campaigns cost more, and several were shut off. The honest framing is that
+this is what the account settled at once the winners were found, not what it averaged
+while finding them.
+
+This is also a local consumer service with an emotional purchase driver, which is
+close to the easiest case for Meta lead generation. A B2B account selling into a
+small, expensive market has none of those advantages.

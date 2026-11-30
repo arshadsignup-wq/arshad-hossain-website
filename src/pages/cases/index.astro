@@ -1,0 +1,224 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Button from "../../components/ui/Button.astro";
+import { identity } from "../../data/facts";
+
+/**
+ * Case index (brief 10.4): metric-first cards, each tagged by service and
+ * market, with a link that names the client rather than saying "read case
+ * study".
+ *
+ * Filter chips are client-side and URL-synced, with no reload. They
+ * degrade to showing everything when JavaScript is off.
+ */
+
+const cases = (await getCollection("cases"))
+  .filter((c) => !c.data.draft)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const serviceLabels: Record<string, string> = {
+  "meta-ads": "Meta Ads",
+  "messenger-ads": "Messenger",
+  seo: "SEO",
+};
+
+const services = [...new Set(cases.flatMap((c) => c.data.services))];
+const markets = [...new Set(cases.map((c) => c.data.market.split(",").pop()!.trim()))];
+---
+
+<Base
+  title={`${cases.length} case studies, every number with a receipt`}
+  description={`${cases.length} documented case studies from Meta Ads and SEO work. Every figure links to the screenshot, the date range and the sample size it came from.`}
+>
+  <div class="container-content pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+        <li><a href="/" class="underline underline-offset-4">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink">Case studies</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  <section class="container-content pt-8 pb-section">
+    <h1 class="m-0 max-w-[20ch]" style="font-size: var(--text-h1)">
+      {cases.length} case studies. Every number has a receipt
+    </h1>
+    <p class="mt-7 mb-0 max-w-[62ch] text-muted" style="font-size: var(--text-lead)">
+      Each figure below opens the screenshot it came from, with the date range,
+      the sample size and what it doesn't show. Including the campaigns that
+      didn't work.
+    </p>
+
+    {/* ---------- filters ---------- */}
+    <div class="mt-10 flex flex-wrap gap-2" id="case-filters">
+      <button type="button" class="chip is-on" data-filter="all" aria-pressed="true">
+        All {cases.length}
+      </button>
+      {
+        services.map((s) => (
+          <button type="button" class="chip" data-filter={`service:${s}`} aria-pressed="false">
+            {serviceLabels[s] ?? s}
+          </button>
+        ))
+      }
+      {
+        markets.map((m) => (
+          <button type="button" class="chip" data-filter={`market:${m}`} aria-pressed="false">
+            {m}
+          </button>
+        ))
+      }
+    </div>
+
+    <p class="sr-only" role="status" id="case-count-live"></p>
+
+    {/* ---------- grid ---------- */}
+    <ul class="mt-12 grid gap-6 list-none m-0 p-0 md:grid-cols-2 lg:grid-cols-3" id="case-grid">
+      {
+        cases.map((c) => (
+          <li
+            class="case-card"
+            data-services={c.data.services.join(" ")}
+            data-market={c.data.market.split(",").pop()!.trim()}
+          >
+            <a
+              href={`/cases/${c.id}/`}
+              class="group flex flex-col h-full rounded-lg bg-white p-7 no-underline text-ink transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 shadow-[0_4px_26px_-20px_rgb(38_38_38/0.4)]"
+            >
+              <p class="label-mono text-muted m-0">
+                Case {c.data.caseNumber} &middot;{" "}
+                {c.data.services.map((s) => serviceLabels[s] ?? s).join(" + ")}
+              </p>
+
+              <p
+                class="mt-4 mb-0 font-display font-extrabold tracking-[-0.04em] leading-none text-orange-ink"
+                style="font-size: var(--text-metric-sm)"
+              >
+                {c.data.headlineMetric}
+              </p>
+
+              <p class="mt-4 mb-0 font-semibold">{c.data.title}</p>
+              <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)] grow">
+                {c.data.description}
+              </p>
+
+              <p class="mt-6 mb-0 pt-5 border-t border-line text-[length:var(--text-small)]">
+                <span class="font-semibold underline decoration-2 decoration-orange underline-offset-[6px]">
+                  Read the {c.data.client} case
+                </span>
+                <span class="block text-muted mt-1">{c.data.market}</span>
+              </p>
+
+              {c.data.anonymous && (
+                <p class="mt-3 mb-0 text-muted text-[length:var(--text-small)]">
+                  Client anonymous at their request.
+                </p>
+              )}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p id="case-empty" hidden class="mt-10 text-muted">
+      No case studies match that filter.
+    </p>
+  </section>
+
+  <section class="section-inverse">
+    <div class="container-content py-section">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <h2 class="m-0 text-on-inverse" style="font-size: var(--text-h2)">
+            Want a read on your account like these?
+          </h2>
+          <p class="mt-5 mb-0 text-on-inverse-muted max-w-[52ch]" style="font-size: var(--text-lead)">
+            Three problems, not thirty, within one business day.
+          </p>
+        </div>
+        <div class="lg:col-span-5 lg:text-right">
+          <Button href="/free-audit/" variant="primary">Get a free audit</Button>
+          <p class="mt-4 mb-0 text-on-inverse-muted text-[length:var(--text-small)]">
+            {identity.timezoneNote}.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .chip {
+    min-height: 44px;
+    padding-inline: 1.1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line);
+    background: var(--color-white);
+    font-size: var(--text-small);
+    font-weight: 600;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .chip:hover {
+    border-color: var(--color-ink);
+  }
+  /* ink on orange = 6.04:1 */
+  .chip.is-on {
+    background: var(--color-orange);
+    border-color: var(--color-orange);
+    color: var(--color-ink);
+  }
+</style>
+
+<script>
+  /**
+   * Client-side filtering, URL-synced so a filtered view can be shared
+   * (brief 10.4). No reload, and no framework.
+   */
+  const wrap = document.getElementById("case-filters");
+  const grid = document.getElementById("case-grid");
+  const empty = document.getElementById("case-empty");
+  const live = document.getElementById("case-count-live");
+
+  if (wrap && grid && empty && live) {
+    const chips = [...wrap.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+    const cards = [...grid.querySelectorAll<HTMLElement>(".case-card")];
+
+    const apply = (filter: string, push = true) => {
+      let shown = 0;
+      cards.forEach((card) => {
+        const [kind, value] = filter.split(":");
+        const match =
+          filter === "all" ||
+          (kind === "service" && (card.dataset.services ?? "").split(" ").includes(value)) ||
+          (kind === "market" && card.dataset.market === value);
+        card.hidden = !match;
+        if (match) shown++;
+      });
+
+      chips.forEach((c) => {
+        const on = c.dataset.filter === filter;
+        c.classList.toggle("is-on", on);
+        c.setAttribute("aria-pressed", String(on));
+      });
+
+      empty.hidden = shown > 0;
+      live.textContent = `${shown} case ${shown === 1 ? "study" : "studies"} shown.`;
+
+      if (push) {
+        const url = new URL(location.href);
+        if (filter === "all") url.searchParams.delete("filter");
+        else url.searchParams.set("filter", filter);
+        history.replaceState(null, "", url);
+      }
+    };
+
+    chips.forEach((c) =>
+      c.addEventListener("click", () => apply(c.dataset.filter ?? "all")),
+    );
+
+    const initial = new URL(location.href).searchParams.get("filter");
+    if (initial && chips.some((c) => c.dataset.filter === initial)) apply(initial, false);
+  }
+</script>

@@ -19,19 +19,22 @@ _migration/raw/
 
 # ---- working notes and research exports, not site content ----
 *.csv
-keyword-seeds.md
-keyword-seeds-plain.txt
-keyword-seeds-batch*.txt
-CLAUDEwebdesign copy.md
-inbox/
-qa/
+/keyword-seeds.md
+/keyword-seeds-plain.txt
+/keyword-seeds-batch*.txt
+/CLAUDEwebdesign copy.md
+/inbox/
+/qa/
 
 # ---- never commit: client material and personal documents ----
 # One of these was a 1.2GB archive containing another client's files.
-# These folders are raw source material that predates the Astro rebuild
-# and still sits in the working tree. Screenshots that DO ship live in
-# src/assets/cases/ and are committed.
+# The leading slash matters: these two are ROOT-level working folders left
+# over from the pre-Astro site. Written as bare "cases/" they also match
+# src/content/cases/, src/assets/cases/ and src/pages/projects/, which
+# silently excluded all 11 case studies, all 15 screenshots and the whole
+# projects section from the first deploy. The build still succeeded; it
+# just rendered a site with no content.
 *.zip
 *.pdf
-cases/
-projects/
+/cases/
+/projects/

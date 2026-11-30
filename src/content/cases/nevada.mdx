@@ -1,0 +1,103 @@
+---
+title: "64 B2B leads at $5.08 for a Nevada access company"
+seoTitle: "Nevada Access Solutions: $5.08 B2B cost per lead"
+description: "A B2B company selling $1K+ packages. An awareness layer on $100 first, then lead ads retargeting that warm pool."
+caseNumber: "02"
+order: 2
+
+client: "Nevada Access Solutions"
+anonymous: false
+industry: "B2B access solutions"
+lane: "home-services"
+market: "Nevada, USA"
+services: ["meta-ads"]
+
+period:
+  start: "Not published"
+  end: "Not published"
+  status: "completed"
+spend: "$100 awareness + lead spend"
+
+headlineMetric: "64 leads at $5.08"
+oneLiner: "Generated 64 B2B leads at $5.08 each for a Nevada access company, 63% below Meta's own benchmark."
+freeWork: false
+
+relatedBenchmark: "/benchmarks/facebook-ads-cost-per-lead/"
+relatedPosts: ["meta-ads-cost-per-lead"]
+
+lesson:
+  headline: "The $100 awareness layer was buying cheaper leads later, not awareness"
+  body: "The awareness campaign ran first on $100 and reached 43,927 people. The lead campaign then retargeted that warm pool. Running lead ads cold at the same audience would almost certainly have cost more, so the $100 is better understood as a discount on every lead that followed than as a brand exercise."
+
+decisions:
+  - dimension: "Structure"
+    call: "Run awareness first, then retarget it"
+    why: "A cold B2B audience is expensive to ask for a lead. Spending a small amount to build a warm pool first makes the lead ads cheaper than they would have been run cold."
+    ruledOut:
+      - option: "Lead ads straight to a cold audience"
+        because: "Simpler, and almost certainly more expensive per lead on a B2B pool this size."
+    did:
+      - "Awareness campaign: 3 ad sets, 6 creatives, $100 spend, 43,927 reach"
+      - "Lead campaign retargeting that warm audience"
+      - "Facebook Pixel and Conversions API for tracking"
+    outcome: "64 leads at $5.08"
+
+  - dimension: "Test design"
+    call: "Keep the test matrix deliberately small"
+    why: "Six lead creatives and three awareness ad sets is small on purpose. On a B2B audience this size, more variants would have split the conversion data rather than improved it."
+    ruledOut:
+      - option: "A wide creative matrix"
+        because: "Would have fragmented a limited conversion volume across too many cells to read."
+    outcome: "63% below Meta's benchmark"
+
+receipts:
+  - label: "Cost per lead - Meta Ads"
+    after: "$5.08"
+    delta: "63% below Meta's benchmark for similar ad sets"
+    source: "Meta Ads Manager"
+    dateRange: "Not published"
+    sampleSize: "64 website leads"
+    screenshot: "cases/nevada.webp"
+    screenshotAlt: "Meta Ads Manager campaign summary showing 64 website leads at $5.08 cost per lead against a $13.19 industry median."
+    caveat: "64 leads is a modest sample. At that volume cost per lead is still moving, and I would expect $5.08 to drift upward as the addressable B2B pool saturates."
+
+  - label: "Awareness reach"
+    after: "43,927"
+    delta: "On $100 of awareness spend"
+    source: "Meta Ads Manager"
+    dateRange: "Not published"
+    sampleSize: "3 ad sets, 6 creatives"
+    spend: "$100"
+    caveat: "Reach is not a result in itself. It mattered here only because the lead campaign retargeted this pool."
+---
+
+## The situation
+
+A B2B company selling high-ticket packages ($1K+) needed qualified leads at
+low cost. Their previous campaigns were not generating enough volume, and the
+leads that did come in were not converting into sales calls.
+
+## What I changed and why
+
+1. Built a full-funnel strategy with separate awareness and lead campaigns.
+2. Awareness first: 3 ad sets, 6 creatives, $100 spend, for top-of-funnel reach.
+3. Lead campaign retargeting the warm audience that awareness had built.
+4. Six lead creatives tested to find winners.
+5. Facebook Pixel and Conversions API tracking throughout.
+
+## What happened
+
+The awareness layer reached **43,927 people on $100**. The lead campaign then
+pulled in **64 website leads at $5.08 each**, which came in **63% below what
+Meta itself benchmarks** for similar ad sets.
+
+## What I'd flag
+
+64 leads is a modest sample. At that volume, cost per lead is still moving,
+and I wouldn't treat $5.08 as a stable long-run figure for this account: I'd
+expect it to drift upward as the addressable B2B pool saturates.
+
+These are form leads, not qualified opportunities. For a company selling $1K+
+packages, the number that ultimately matters is how many of the 64 became
+sales conversations, and that sits with the client's CRM rather than with Ads
+Manager.

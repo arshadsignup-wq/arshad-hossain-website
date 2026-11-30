@@ -1,0 +1,110 @@
+---
+import type { GetStaticPaths } from "astro";
+import Base from "../../layouts/Base.astro";
+import Button from "../../components/ui/Button.astro";
+import { projects } from "../../data/projects";
+
+/** noindex, follow - see src/data/projects.ts. */
+
+export const getStaticPaths = (() =>
+  projects.map((p) => ({ params: { slug: p.slug }, props: { project: p } }))) satisfies GetStaticPaths;
+
+const { project: p } = Astro.props;
+
+const idx = projects.findIndex((x) => x.slug === p.slug);
+const next = projects[(idx + 1) % projects.length];
+---
+
+<Base title={p.name} description={p.summary} noindex>
+  <div class="container-content pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-2 list-none m-0 p-0 text-[length:var(--text-small)] text-muted">
+        <li><a href="/" class="underline underline-offset-4">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/projects/" class="underline underline-offset-4">Projects</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink">{p.name}</span></li>
+      </ol>
+    </nav>
+  </div>
+
+  <article>
+    <header class="container-content pt-8 pb-14">
+      <p class="label-mono text-orange-ink m-0">{p.kicker}</p>
+      <h1 class="mt-4 mb-0 max-w-[22ch]" style="font-size: var(--text-h1)">
+        {p.name}
+        {p.nameAlt && <span class="text-muted font-normal"> ({p.nameAlt})</span>}
+      </h1>
+      <p class="mt-7 mb-0">
+        <a
+          href={p.url}
+          rel="noopener"
+          class="link-standalone font-semibold text-ink underline decoration-2 decoration-orange underline-offset-[6px]"
+        >
+          Visit the live site &rarr;
+        </a>
+      </p>
+    </header>
+
+    <div class="container-content pb-section">
+      <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div class="lg:col-span-7">
+          <h2 class="m-0" style="font-size: var(--text-h3)">{p.openingHeading}</h2>
+          <p class="mt-5 mb-0 text-muted">{p.opening}</p>
+
+          {p.whatItDoes && (
+            <>
+              <h2 class="mt-12 mb-0" style="font-size: var(--text-h3)">What it does</h2>
+              <p class="mt-5 mb-0 text-muted">{p.whatItDoes}</p>
+            </>
+          )}
+        </div>
+
+        <aside class="lg:col-span-5">
+          <div class="rounded-lg bg-white p-8">
+            <p class="label-mono text-muted m-0">Features</p>
+            <ul class="mt-5 flex flex-col gap-3 list-none m-0 p-0 text-[length:var(--text-small)]">
+              {
+                p.features.map((f) => (
+                  <li class="flex gap-3">
+                    <span aria-hidden="true" class="shrink-0 mt-2 w-1.5 h-1.5 rounded-full bg-orange" />
+                    <span class="text-muted">{f}</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="label-mono text-muted mt-9 mb-0 pt-6 border-t border-line">Built with</p>
+            <p class="mt-2 mb-0 text-[length:var(--text-small)] text-muted">{p.stack}</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+
+  <section class="section-inverse">
+    <div class="container-content py-section">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <h2 class="m-0 text-on-inverse" style="font-size: var(--text-h2)">
+            Need something like this built?
+          </h2>
+          <p class="mt-5 mb-0 text-on-inverse-muted max-w-[52ch]" style="font-size: var(--text-lead)">
+            I build these because I need them. If you need one, tell me what it
+            has to do.
+          </p>
+          <p class="mt-7 mb-0">
+            <a
+              href={`/projects/${next.slug}/`}
+              class="link-standalone text-orange font-semibold underline decoration-2 underline-offset-4"
+            >
+              Next project: {next.name} &rarr;
+            </a>
+          </p>
+        </div>
+        <div class="lg:col-span-5 lg:text-right">
+          <Button href="/contact/" variant="primary">Start a conversation</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

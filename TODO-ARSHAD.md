@@ -200,3 +200,72 @@ Google", which is the whole problem in one line.
    CLI. It would let me check all 209 URLs at once instead of five.
 
 Everything I could do from the code is in `SEO-CHANGELOG.md`.
+
+---
+
+## 10. The medspa case study: what is missing (5 Dec 2026)
+
+You pointed me at `DP Projects/Before & After Club`. I read all of it. It
+is a serious body of work and **it cannot be published as a case study
+yet**, for one reason: there are no outcome numbers in it.
+
+**What is in the folder:** the May contract and proposal, a June website
+audit with annotated screenshots, a website redesign and recommendations,
+an August competitive social strategy with a 90 day plan, and ad creative
+from August and September. Nothing is dated after 4 September 2026.
+
+**What is documented, and is real:** the August 2026 baseline. 26 Google
+reviews at 4.7, 10,100 Instagram followers, pricing anchored from
+$25/session, and, in your own words in `07_kpis_targets.csv`, tracking
+that did not exist: "Consultation bookings attributed to social: Not
+tracked (no pixel)", "Cost per booked consultation: Unknown".
+
+**What is missing:** the after. Every figure in that folder is a baseline
+or a target, and targets are not receipts. Publishing a case study off
+30/90 day targets would break rule 1 on the one page that exists to prove
+rule 1, and it would be the first unsourced number on the site.
+
+**Three things would make it publishable, and only you can get them:**
+
+1. **A Meta Ads Manager screenshot** for the campaigns that ran from about
+   August 2026: date range, spend, results, cost per result. Any objective
+   is fine as long as the screenshot shows what it was.
+2. **A current Google review count** against the 26 you recorded in
+   August. That one is independently checkable on the profile, which makes
+   it unusually strong evidence, and the review programme was an explicit
+   part of the plan.
+3. **Permission to name them.** "Before & After Wellness Center", Coral
+   Gables. If they would rather not be named, the case can run as "a
+   Miami medspa" like the roofing and lending cases do, but say which.
+
+With those three it becomes the most valuable page on the site: it closes
+the medspa proof gap that item 3 has been open on, and it is the one
+thing every clinic owner looks for before hiring.
+
+---
+
+## 11. The blog: the answer is two a month, starting about 20 December
+
+You asked whether to add blog posts, how many, and whether they bring
+visitors and hiring.
+
+**They do not bring hiring directly.** Hiring terms ("facebook ads
+consultant", "seo consultant for small business", the 38,130/mo cluster in
+your own Semrush export) are won by service pages and proof. Blog posts
+win informational terms. Their real job is topical authority that lifts
+the service pages, plus AI citations.
+
+**Two a month, roughly 12 over six months.** Not a burst: you are one
+person who also delivers client work, every post on this site carries real
+account data, and a sudden run of posts on a domain that just tripled in
+size looks like exactly what it would be.
+
+**Not yet, though.** The sitemap went in on 1 December. Around 20 December
+Search Console will show which of the 209 pages actually draw impressions,
+and the topic list should come from that rather than from guesswork. The
+new SEO benchmark published today is the better use of the gap.
+
+Rough shape of the twelve, to be corrected by real data:
+five supporting the SEO consultant cluster, three on hiring and
+comparison intent, two more benchmark or data pieces, and two medspa
+pieces once the case study above exists.

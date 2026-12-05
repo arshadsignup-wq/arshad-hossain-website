@@ -29,6 +29,13 @@ const sets = [
     body: "Three campaigns, 2025. Conversations at $0.02 to $0.04, including one producing 12,813 for $576.51.",
     href: benchmarks.messengerCost.href,
   },
+  {
+    eyebrow: "SEO & AI search &middot; 4 countries",
+    title: "SEO and AI visibility",
+    range: benchmarks.seoGrowth.range,
+    body: "Five accounts, 2024-2026. Organic growth, time to page one, and how many pages AI assistants actually cite.",
+    href: benchmarks.seoGrowth.href,
+  },
 ];
 
 const others = [
@@ -104,7 +111,7 @@ const method = [
   {/* ---------- the two sets ---------- */}
   <section class="bg-white">
     <div class="container-content py-section">
-      <SectionHead eyebrow="The benchmark sets" title="Two sets with enough accounts behind them" />
+      <SectionHead eyebrow="The benchmark sets" title="Three sets with enough accounts behind them" />
       <ul class="mt-12 grid gap-6 list-none m-0 p-0 md:grid-cols-2">
         {
           sets.map((s) => (

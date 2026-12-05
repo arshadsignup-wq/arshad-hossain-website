@@ -62,6 +62,7 @@ There are deliberately no city or district pages for places with no premises and
 
 - [${benchmarks.facebookCpl.label}](${base}${benchmarks.facebookCpl.href}): ${benchmarks.facebookCpl.range}. ${benchmarks.facebookCpl.scope}.
 - [${benchmarks.messengerCost.label}](${base}${benchmarks.messengerCost.href}): ${benchmarks.messengerCost.range}. ${benchmarks.messengerCost.scope}.
+- [${benchmarks.seoGrowth.label}](${base}${benchmarks.seoGrowth.href}): ${benchmarks.seoGrowth.range}. ${benchmarks.seoGrowth.scope}. Includes first-party counts of how many pages AI assistants cite: 262 on one account, 1 to 10 on another.
 
 Last reviewed ${benchmarks.lastReviewed}.
 

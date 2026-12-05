@@ -114,6 +114,19 @@ export const benchmarks = {
     scope: "Three campaigns, Bangladesh, 2025",
     href: "/benchmarks/click-to-messenger-ads-cost/",
   },
+  /**
+   * The third set, added 5 Dec 2026. Both earlier sets are ads-only, and
+   * the SEO side had five documented outcomes sitting in case studies
+   * with nothing aggregating them. The AI-citation counts are the rare
+   * part: almost nobody publishes first-party data on how many of their
+   * pages an assistant actually cites.
+   */
+  seoGrowth: {
+    range: "39 to 2,800 monthly organic visits",
+    label: "SEO and AI visibility",
+    scope: "Five accounts, four countries, 2024-2026",
+    href: "/benchmarks/seo-and-ai-visibility/",
+  },
   /** Rendered verbatim as "Last reviewed 7 August 2026" on the live site. */
   lastReviewed: "7 August 2026",
   license: "CC BY 4.0",

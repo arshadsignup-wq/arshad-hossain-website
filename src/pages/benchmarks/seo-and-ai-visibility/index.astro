@@ -1,0 +1,200 @@
+---
+import Benchmark from "../../../layouts/Benchmark.astro";
+
+/**
+ * The third benchmark set, and the first that is not about ads.
+ *
+ * Every figure here is lifted from a published case study on this site,
+ * which means every one already has a source, a date range and a sample
+ * size attached (rule 3). Nothing was recalculated and nothing was
+ * averaged: averaging a 39-visit start with a 670-visit start would
+ * produce a number that describes neither account.
+ *
+ * Two rows read "Not published" in the window column. That is the honest
+ * state of those engagements (TODO-ARSHAD.md item 1), not an oversight,
+ * and they stay in the table because dropping the two with the weakest
+ * provenance would make the set look tidier than it is.
+ *
+ * The AI-citation column is the reason this page is worth publishing.
+ * Operators publish organic traffic charts constantly; almost nobody
+ * publishes how many of their pages an assistant actually cites.
+ */
+
+const keyFigures = [
+  "Across five SEO accounts in four countries between 2024 and 2026, monthly organic visits grew from starting points as different as <strong class='text-on-inverse'>39</strong> and <strong class='text-on-inverse'>670</strong>, reaching <strong class='text-on-inverse'>700+</strong> and <strong class='text-on-inverse'>2,800</strong> respectively.",
+  "<strong class='text-on-inverse'>262 pages</strong> on one account were cited by AI assistants across ChatGPT, AI Overviews, AI Mode and Gemini. On a second account the count went from <strong class='text-on-inverse'>1 to 10</strong> in four months.",
+  "The fastest documented move to page one was <strong class='text-on-inverse'>three months from no ranking at all</strong>, on a Singapore medical clinic.",
+  "On the best-performing account the keyword count roughly doubled while traffic went up <strong class='text-on-inverse'>4.2x</strong>. The gain came from which keywords, not how many.",
+  "On that same account, Semrush Authority Score went <strong class='text-on-inverse'>from 11 to 10</strong> over the ten months. The metric most often sold as the goal moved backwards while the traffic that pays quadrupled.",
+];
+
+const limits = [
+  "<strong>n = 5 accounts, not a survey.</strong> One operator's book of work, with the selection bias that implies: these were accounts hired to be improved, and they are the ones clients cleared for publication.",
+  "<strong>Mixed instruments.</strong> Three rows are Semrush domain analytics, one is Google Search Console. They count visits differently and are not directly comparable to each other. Each row names its own source.",
+  "<strong>Starting points differ by more than an order of magnitude</strong>, from 39 to 670 monthly visits. That is why no average or median appears anywhere on this page: it would describe none of these accounts.",
+  "<strong>Two rows have no published date range.</strong> Those engagements predate the record-keeping on this site and the dates were never recorded, so they read &ldquo;Not published&rdquo; rather than being estimated.",
+  "<strong>The AI-citation counts come from Semrush AI visibility tracking</strong>, measured August 2026 on two accounts. That is a tracking tool's observation of pages it saw cited, not a complete census of what any assistant does, and the field is young enough that the measurement itself is still settling.",
+  "<strong>No medspa or aesthetic clinic appears in this set.</strong> The nearest is a Singapore medical clinic. If you run a medspa, judge the method here and ask for the clinic account specifically.",
+  "Every row links to the case study holding the screenshot the figure was read from.",
+];
+
+const columns = ["Organic growth", "Account", "Market", "Window", "Keywords", "AI-cited pages", "Source"];
+
+const rows = [
+  {
+    metric: "670 → 2,800 / mo",
+    cells: [
+      "Pretty Party Platters",
+      "US, catering",
+      "Oct 2025 – Aug 2026 (10 months)",
+      "669 → 1,400",
+      "262",
+    ],
+    source: "pretty-party-platters",
+  },
+  {
+    metric: "39 → 700+ / mo",
+    cells: [
+      "Hills Harvest",
+      "Western Sydney, Australia",
+      "May – Aug 2026 (3 months)",
+      "145 → 202",
+      "1 → 10",
+    ],
+    source: "hills-harvest",
+  },
+  {
+    metric: "+75% quarter on quarter",
+    cells: [
+      "Alami Clinic",
+      "Singapore, medical clinic",
+      "2024 – 2025",
+      "Page 1 within 3 months",
+      "Not tracked",
+    ],
+    source: "alami-clinic",
+  },
+  {
+    metric: "Not published",
+    cells: [
+      "GetTakaful",
+      "Canada, insurance",
+      "Not published",
+      "#1 for two national terms, 10+ high intent",
+      "Not tracked",
+    ],
+    source: "gettakaful",
+  },
+  {
+    metric: "Not published",
+    cells: [
+      "AiFarming",
+      "Toronto, Canada",
+      "Not published",
+      "Page 1 for the core term",
+      "Not tracked",
+    ],
+    source: "aifarming",
+  },
+];
+---
+
+<Benchmark
+  title="SEO and AI visibility: 5 client accounts, 2024-2026"
+  seoTitle="SEO and AI visibility: 5 accounts"
+  description="Organic growth, time to page one, and how many pages AI assistants cite, from five accounts I ran. Source, window and sample size on every row."
+  eyebrow="SEO & AI search &middot; 4 countries"
+  keyFigures={keyFigures}
+  limits={limits}
+  columns={columns}
+  rows={rows}
+  tableNote="Three rows are Semrush domain analytics and one is Google Search Console. They are not the same instrument and the table does not pretend otherwise."
+  keywords={["SEO results", "organic traffic growth", "AI search visibility", "AI Overviews citations", "generative engine optimization", "SEO benchmark"]}
+  citation="Hossain, Arshad. <em>SEO and AI Visibility: 5 Client Accounts, 2024-2026</em>. arshadhossain.com, updated 5 December 2026. https://www.arshadhossain.com/benchmarks/seo-and-ai-visibility/"
+>
+  <h2>How long does SEO take?</h2>
+  <p>
+    On the accounts above, the two honest answers are three months and ten
+    months, and the difference between them was the starting position rather
+    than the effort.
+  </p>
+  <p>
+    The Singapore clinic reached page one for several target keywords within
+    three months, from no ranking at all. It was a small site in a market with
+    thin competing content, which is the condition under which SEO moves fast.
+    Pretty Party Platters took ten months to go from 670 to 2,800 visits a
+    month, because the site was already ranking for 669 keywords and the work
+    was changing which keywords it ranked for, not adding more. Rebuilding
+    relevance takes longer than establishing it.
+  </p>
+  <p>
+    If you are told six weeks, ask what the starting position is. If you are
+    told two years, ask the same question.
+  </p>
+
+  <h2>How many pages do AI assistants actually cite?</h2>
+  <p>
+    On one account, 262. On another, ten, up from one in four months. Those are
+    the only two accounts where it was measured, so treat them as two readings
+    rather than a rate.
+  </p>
+  <p>
+    The useful part is not the number, it is what the cited pages had in common.
+    They answered a specific question in the first paragraph, named the entity
+    they were about, and carried a figure or a detail that could be quoted
+    without the surrounding sentence. Pages written to rank, with the answer
+    held back until after three paragraphs of preamble, were not the ones being
+    cited.
+  </p>
+
+  <h2>Why the keyword count is the wrong number to watch</h2>
+  <p>
+    Pretty Party Platters began with 669 keywords ranking and roughly 670 visits
+    a month. A site ranking for 669 things and receiving 670 visits does not
+    have a visibility problem, it has a relevance problem: almost none of those
+    rankings were attached to something a customer would buy.
+  </p>
+  <p>
+    Ten months later the count was 1,400 and the traffic was 2,800. The count
+    roughly doubled and the traffic went up 4.2 times, which is the signature of
+    a changed keyword mix rather than a larger one. Reporting that only shows
+    the count moving would have shown the same chart for a far worse outcome.
+  </p>
+
+  <h2>The metric that went backwards</h2>
+  <p>
+    On that account Semrush Authority Score went from 11 to 10 over the same ten
+    months, against a stated goal of improving it. Referring domains rose from
+    82 to 150 and the score still slipped a point.
+  </p>
+  <p>
+    It is published here because it is the clearest example on this site of why
+    a single vendor score is a poor target. The account quadrupled the traffic
+    that produces enquiries while the number most often sold as the objective
+    moved the wrong way. If an agency reports on Authority Score and not on what
+    the traffic does, that is a choice about which story is easier to tell.
+  </p>
+
+  <h2>What actually moved the numbers</h2>
+  <ul>
+    <li>
+      <strong>Indexation before anything else.</strong> On the Australian
+      account roughly 150 pages were not being indexed at all. No amount of
+      content or link work pays until the pages can be crawled and kept.
+    </li>
+    <li>
+      <strong>Technical debt cleared first.</strong> On the US account that
+      meant 4 errors, 402 warnings and 66 notices, plus robots.txt, redirects
+      and crawl depth, before a single new page was written.
+    </li>
+    <li>
+      <strong>Keywords chosen on buying intent, not volume.</strong> The
+      rankings that were dropped mattered as much as the ones that were added.
+    </li>
+    <li>
+      <strong>Pages written to be quotable.</strong> Answer first, entity named,
+      a figure in the open. That is what the AI-citation counts above reward,
+      and it costs nothing extra to write that way.
+    </li>
+  </ul>
+</Benchmark>

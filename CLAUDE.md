@@ -317,6 +317,12 @@ design. The previous OG image also carried superseded figures for months.
   against the `robots` meta each page actually renders. Currently
   `/projects/` (5 thin pages, no commercial intent), the two `/thanks/`
   pages and `/styleguide/`.
+- **Three benchmark sets, registered in `facts.ts`.** Cost per lead,
+  click-to-Messenger cost, and SEO and AI visibility (added 5 Dec 2026).
+  Adding one means adding it to `benchmarks` in `facts.ts`: the hub page,
+  `llms.txt` and the citation caveats all read from there. The SEO set is
+  the only page on the site carrying first-party AI-citation counts, which
+  is the whole reason it exists.
 - `/llms.txt` is generated from the content collections and `facts.ts`, so
   it can never advertise a case study that isn't published. It carries the
   CC BY 4.0 licence and, deliberately, the two caveats that must travel

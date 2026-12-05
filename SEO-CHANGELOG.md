@@ -303,3 +303,37 @@ pages deployed today that Google had never heard of.
 - No Google API credentials, so I still cannot query this from the CLI.
   `/seo google setup` would let me run `inspect-batch` across all 209 URLs
   instead of five at a time.
+
+---
+
+## 5 December 2026: the first medspa case study, and what it changed
+
+The site has led with medspas since the rebuild while its nearest
+published proof was a hair and scalp clinic. Arshad supplied two Meta Ads
+Manager screenshots for Before & After Wellness Center (Coral Gables,
+Miami), which closes that gap on the ads side.
+
+| Change | Where |
+| --- | --- |
+| New case study, 1,633 words, one screenshot, three receipts | `/cases/before-after-wellness/` |
+| Cost-per-lead benchmark goes five accounts to six, new `$9.74` row, citation redated | `/benchmarks/facebook-ads-cost-per-lead/` |
+| Proof section now leads with the medspa; El Paso kept below it | `/services/meta-ads-management/` |
+| Meta Ads track default case, so every ads location page shows it, and Miami labels it local proof | `src/data/locations.ts`, `src/data/usa-locations.ts` |
+| SEO benchmark's medspa caveat narrowed to "this SEO set", linking the ads case | `/benchmarks/seo-and-ai-visibility/` |
+
+Two things worth recording because they are the sort of error this
+changelog exists to catch:
+
+- **A market-level `caseSlug` on Florida and Miami was wrong and the
+  duplicate-body gate caught it.** The meta-ads track default was already
+  the medspa case, so the override only changed the SEO track, putting an
+  ads case on an SEO page and pushing `/usa/florida/seo/` and
+  `/usa/florida/meta-ads/` to 76% identical. Reverted; back to 0 warnings.
+- **The "and it is not a medspa" caveat is now derived from the case's own
+  `industry` field** rather than hard-coded, so Nevada and El Paso keep it
+  and the medspa does not carry a false one. Removing it outright, which
+  is what I did first, silently dropped a true caveat from four pages.
+
+Deployed and submitted to IndexNow (HTTP 200, 8 URLs). The campaign start
+date and the current Google review count are still with Arshad: see
+TODO item 10.

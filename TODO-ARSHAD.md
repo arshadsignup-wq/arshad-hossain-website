@@ -70,16 +70,19 @@ before they can be:**
 
 ---
 
-## 3. The medspa proof gap
+## 3. The medspa proof gap: half closed, 5 December 2026
 
-The homepage claims **#1 rankings for clinic clients within three months**
-and the whole site leads with medspas and aesthetic clinics. The published
-cases closest to that are Alami Clinic (page one in three months,
-Singapore) and GetTakaful (#1, Canada). Neither is a medspa.
+**Ads: closed.** Your Ads Manager screenshots for Before & After Wellness
+Center are published at `/cases/before-after-wellness/`: 160 form leads at
+$9.74 on $1,557.73, with the age and gender split. It is live on the Meta
+Ads service page, every meta-ads location page, and the cost-per-lead
+benchmark (now six accounts, not five).
 
-One medspa case study with screenshots would turn that tile from a claim
-into a receipt, which is the argument the entire site rests on. This is
-the single highest-value thing you could add.
+**SEO: still open.** The homepage tile that claims **#1 rankings for
+clinic clients within three months** is about rankings, and the nearest
+published proof is still Alami Clinic (page one in three months,
+Singapore) and GetTakaful (#1, Canada). Neither is a medspa. One medspa
+ranking screenshot, or a Search Console share, would close the other half.
 
 ---
 
@@ -203,44 +206,32 @@ Everything I could do from the code is in `SEO-CHANGELOG.md`.
 
 ---
 
-## 10. The medspa case study: what is missing (5 Dec 2026)
+## 10. The medspa case study: published, with two gaps (5 December 2026)
 
-You pointed me at `DP Projects/Before & After Club`. I read all of it. It
-is a serious body of work and **it cannot be published as a case study
-yet**, for one reason: there are no outcome numbers in it.
+It is live at `/cases/before-after-wellness/`, built entirely from the two
+Ads Manager screenshots you sent: **160 leads at $9.74 on $1,557.73**, 91%
+of them women, and 65+ the single largest age band. The case leads on that
+age finding rather than on the cost per lead, because it is the part a
+reader cannot get anywhere else, and it says plainly that the account had
+no conversion tracking at handover so no booking rate is claimed.
 
-**What is in the folder:** the May contract and proposal, a June website
-audit with annotated screenshots, a website redesign and recommendations,
-an August competitive social strategy with a 90 day plan, and ad creative
-from August and September. Nothing is dated after 4 September 2026.
+**Two things are still outstanding, and only you have them:**
 
-**What is documented, and is real:** the August 2026 baseline. 26 Google
-reviews at 4.7, 10,100 Instagram followers, pricing anchored from
-$25/session, and, in your own words in `07_kpis_targets.csv`, tracking
-that did not exist: "Consultation bookings attributed to social: Not
-tracked (no pixel)", "Cost per booked consultation: Unknown".
+1. **The campaign start date.** The campaign is named "08/11/26" in Ads
+   Manager, which could be 11 August or 8 November. Rather than guess,
+   every receipt on the page reads "campaign lifetime, read 5 December
+   2026" and `period.start` is just the year. Tell me the date and the
+   page gets a real window and an `updatedDate`.
+2. **The current Google review count**, against the 26 you recorded in
+   August. That figure is independently checkable on the profile, which
+   makes it the strongest single number available for this client, and the
+   review programme was an explicit part of the plan. It is not on the
+   page because I have not seen it.
 
-**What is missing:** the after. Every figure in that folder is a baseline
-or a target, and targets are not receipts. Publishing a case study off
-30/90 day targets would break rule 1 on the one page that exists to prove
-rule 1, and it would be the first unsourced number on the site.
-
-**Three things would make it publishable, and only you can get them:**
-
-1. **A Meta Ads Manager screenshot** for the campaigns that ran from about
-   August 2026: date range, spend, results, cost per result. Any objective
-   is fine as long as the screenshot shows what it was.
-2. **A current Google review count** against the 26 you recorded in
-   August. That one is independently checkable on the profile, which makes
-   it unusually strong evidence, and the review programme was an explicit
-   part of the plan.
-3. **Permission to name them.** "Before & After Wellness Center", Coral
-   Gables. If they would rather not be named, the case can run as "a
-   Miami medspa" like the roofing and lending cases do, but say which.
-
-With those three it becomes the most valuable page on the site: it closes
-the medspa proof gap that item 3 has been open on, and it is the one
-thing every clinic owner looks for before hiring.
+Still true, and worth saying: there are no outcome numbers anywhere in the
+`DP Projects/Before & After Club` folder. Everything in it is a baseline or
+a target, dated no later than 4 September 2026. The published case rests on
+the screenshots, not on that folder.
 
 ---
 

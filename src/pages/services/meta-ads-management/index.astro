@@ -17,11 +17,12 @@ import { faqPage, breadcrumbs, service } from "../../../lib/schema";
  * dream outcome up, likelihood up, time to result down, effort down -
  * then "your worry -> what I do", the first 30 days, and simple terms.
  *
- * HONESTY (rule 1). Arshad confirmed on 30 Nov 2026 that he has medspa
- * and aesthetic clients and has ranked them #1 within three months. No
- * medspa CASE STUDY is published yet, so this page shows the two clinic
- * cases that do carry screenshots and says so plainly. Do not invent a
- * medspa result here - publish a real one instead.
+ * HONESTY (rule 1). This page used to say there was no medspa case study
+ * and show the El Paso hair clinic as the nearest thing. That gap closed
+ * on 5 Dec 2026: before-after-wellness is a real Coral Gables medspa with
+ * an Ads Manager screenshot. The page now leads with it. The El Paso case
+ * stays further down, because it is still the bigger number and the two
+ * together say more than either alone.
  *
  * CLICK-TO-MESSENGER lived at /services/messenger-ads/ until 30 Nov 2026,
  * when Arshad said it is part of Meta Ads management rather than a service
@@ -36,6 +37,7 @@ import { faqPage, breadcrumbs, service } from "../../../lib/schema";
 
 const cases = await getCollection("cases");
 const scalp = cases.find((c) => c.id === "scalp-shop")!;
+const medspa = cases.find((c) => c.id === "before-after-wellness")!;
 const serviceCases = cases
   .filter((c) => c.data.services.some((x) => x === "meta-ads" || x === "messenger-ads"))
   .sort((a, b) => a.data.order - b.data.order);
@@ -315,41 +317,46 @@ const schema = [
   {/* ================= PROOF ================= */}
   <section class="container-content py-section">
     <SectionHead
-      eyebrow="The nearest documented case"
-      title="A clinic that went from $86 a lead to $3.91"
-      lede="Not a medspa. A hair and scalp clinic in El Paso, which is the closest thing in my case list: a local clinic selling a consultation for a treatment people feel self-conscious about."
+      eyebrow="Documented, and it is a medspa"
+      title="160 medspa leads at $9.74 each in Miami"
+      lede="A Coral Gables medspa doing non-invasive body contouring, with no conversion tracking at all when the work started. The cost per lead is good. The more useful finding was who answered: 91% women, and 55 and over was more than half."
     />
 
     <div class="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-14 lg:items-start">
       <div class="lg:col-span-5">
         <Receipt
-          receipt={scalp.data.receipts[0]}
-          context={`${scalp.data.client} · ${scalp.data.market}`}
-          caseHref={`/cases/${scalp.id}/`}
-          caseTitle={scalp.data.client}
-          id="svc-scalp"
+          receipt={medspa.data.receipts[0]}
+          context={`${medspa.data.client} · ${medspa.data.market}`}
+          caseHref={`/cases/${medspa.id}/`}
+          caseTitle={medspa.data.client}
+          id="svc-medspa"
         />
       </div>
       <div class="lg:col-span-7">
         <p class="m-0 text-muted">
-          The cost fell in two steps, not gradually. $86 to roughly $14 came from
-          fixing measurement and narrowing the audience. $14 to $3.91 came almost
-          entirely from creative. If I had treated it as one problem and stopped
-          when the first fix worked, the account would have settled at $14 and
-          looked like a success.
+          The account arrived with no conversion tracking at all, so the first
+          month could not honestly be a performance campaign. It was built as an
+          audience test instead, and the answer was not the one the clinic's
+          positioning assumed: 91% of the 160 leads were women, and the two
+          largest age bands were 65+ and 55 to 64. The pricing, the creative and
+          the service language had all been pointed at a younger buyer.
         </p>
         <div class="mt-7 rounded-md border-l-2 border-orange-ink bg-white p-5">
           <p class="label-mono text-muted m-0">What this doesn't prove</p>
           <p class="mt-2 mb-0 text-muted text-[length:var(--text-small)]">
-            $3.91 is the winning campaign, not a blended average across all 35, and
-            it rests on 27 leads. Scalp treatment also carries none of the
-            advertising restrictions that injectables do. Expect the compliance
-            side of a medspa account to be harder than this one was.
+            A lead is a completed Meta lead form, not a booked consultation and
+            not a paying patient. Because the account had no tracking when the
+            work started, there is no measured consultation rate behind these
+            160 and none is claimed. The acquisition cost is known and good; the
+            conversion rate from here is still unmeasured.
           </p>
         </div>
-        <p class="mt-7 mb-0">
+        <p class="mt-7 mb-0 flex flex-wrap gap-x-8 gap-y-3">
+          <Button href={`/cases/${medspa.id}/`} variant="link-arrow">
+            {medspa.data.client} case study
+          </Button>
           <Button href={`/cases/${scalp.id}/`} variant="link-arrow">
-            {scalp.data.client} case study
+            And the one that went $86 to $3.91
           </Button>
         </p>
       </div>

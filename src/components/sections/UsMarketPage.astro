@@ -73,6 +73,10 @@ const caseScope = kase.data.market.includes(market.name)
     ? parent.name
     : null;
 
+/* The medspa caveat only belongs on a case that is not one. Derived from
+   the case's own industry so a new medspa case never leaves it behind. */
+const caseIsMedspa = kase.data.industry.toLowerCase().includes("medspa");
+
 const proofStats = [
   facts.adSpendManaged,
   facts.bestCplReduction,
@@ -387,7 +391,7 @@ const tierLabel: Record<string, string> = {
           <p class="mt-2 mb-0 text-on-inverse-muted text-[length:var(--text-small)]">
             {
               caseScope
-                ? `This account was run in ${caseScope}, which makes it the fairest place on this site to judge me: hold your own numbers against a documented one from your own market. The caveats on the case study matter as much as the headline, and it is not a medspa.`
+                ? `This account was run in ${caseScope}, which makes it the fairest place on this site to judge me: hold your own numbers against a documented one from your own market. The caveats on the case study matter as much as the headline${caseIsMedspa ? "" : ", and it is not a medspa"}.`
                 : `This one is not from ${market.name}. It is American work with the screenshot attached, which is a weaker claim than a local result, and you should know which of the two you are looking at.`
             }
           </p>

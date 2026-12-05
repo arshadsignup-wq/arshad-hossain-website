@@ -294,7 +294,7 @@ export const tracks = {
     label: "Meta Ads",
     eyebrow: "Meta Ads",
     servicePage: "/services/meta-ads-management/",
-    caseSlug: "scalp-shop",
+    caseSlug: "before-after-wellness",
     baseFaqs: [
       {
         q: "Do you need access to my ad account?",

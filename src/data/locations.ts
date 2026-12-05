@@ -106,9 +106,9 @@ export const tracks = {
       "Lead forms and click-to-WhatsApp tested against each other.",
       "One monthly report in plain language, weak months included.",
     ],
-    caseSlug: "scalp-shop",
+    caseSlug: "before-after-wellness",
     caseIntro:
-      "A US hair and scalp clinic on a $50 a day budget, and the nearest documented case to a medspa in my case list.",
+      "A Coral Gables medspa with no conversion tracking at handover: 160 leads at $9.74, and an audience two decades older than the positioning assumed.",
     baseFaqs: [
       {
         q: "Do you need access to my ad account?",

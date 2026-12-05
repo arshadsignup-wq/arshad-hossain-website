@@ -66,11 +66,13 @@ export const facts = {
    * Confirmed by Arshad, 30 Nov 2026: he has ranked medspa and aesthetic
    * clients at #1 within three months.
    *
-   * NOTE: no medspa case study is published on the site yet - the closest
-   * public ones are Alami Clinic (page one in three months, Singapore) and
-   * GetTakaful (#1, Canada). Publishing one medspa case with screenshots
-   * would turn this tile from a claim into a receipt, which is the whole
-   * argument of the site. Logged in TODO-ARSHAD.md.
+   * NOTE: a medspa case study now exists for ADS (before-after-wellness,
+   * Coral Gables: 160 leads at $9.74, published 5 Dec 2026), which closes
+   * half the gap. This tile is about RANKINGS, and the nearest public SEO
+   * proof is still Alami Clinic (page one in three months, Singapore) and
+   * GetTakaful (#1, Canada), neither of which is a medspa. A medspa SEO
+   * result with screenshots would turn this tile from a claim into a
+   * receipt. Logged in TODO-ARSHAD.md.
    */
   rankingClaim: {
     value: "#1",
@@ -105,7 +107,7 @@ export const benchmarks = {
   facebookCpl: {
     range: "$3.91 - $12.23",
     label: "Facebook Ads cost per lead",
-    scope: "Five accounts, US & Canada, 2023-2026",
+    scope: "Six accounts, US & Canada, 2023-2026",
     href: "/benchmarks/facebook-ads-cost-per-lead/",
   },
   messengerCost: {
